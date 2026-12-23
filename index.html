@@ -334,6 +334,22 @@
       user-select: none !important;
       pointer-events: none !important;
     }
+  
+    /* === Lumina v8: iOS Standalone PWA Safe-Area & Top Mini-Player === */
+    #msChatOverlay, #msStatusViewerModal, #msMediaLightbox {
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background-color: #020617;
+    }
+    @media (display-mode: standalone) {
+      #msChatOverlay, #msStatusViewerModal, #msMediaLightbox {
+        padding-top: max(env(safe-area-inset-top, 0px), 46px);
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), 16px);
+      }
+      body {
+        padding-top: max(env(safe-area-inset-top, 0px), 42px);
+      }
+    }
   </style>
   <style id="adminCustomCssTag"></style>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
@@ -651,6 +667,21 @@
 
   <!-- LUMINA — FULL-SCREEN LIQUID GLASS WHATSAPP-STYLE MESSENGER -->
   <div id="msChatOverlay" class="fixed inset-0 z-[65] hidden lg-shell text-white flex-col overflow-hidden">
+    <!-- Sticky Top Audio/Voice Mini-Player Bar -->
+    <div id="msTopAudioBar" class="hidden w-full max-w-6xl mx-auto px-3.5 py-2 bg-slate-900/95 border-b border-emerald-400/30 flex items-center gap-2.5 z-40 shrink-0 backdrop-blur-xl">
+      <button id="msTopAudioToggleBtn" type="button" class="w-8 h-8 rounded-full bg-emerald-500 text-slate-950 font-black flex items-center justify-center shrink-0 cursor-pointer text-sm">⏸</button>
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center justify-between gap-2">
+          <span id="msTopAudioTitle" class="text-xs font-extrabold text-white truncate">Playing Audio</span>
+          <span id="msTopAudioTime" class="text-[10px] font-mono text-emerald-300 shrink-0">0:00 / 0:00</span>
+        </div>
+        <div class="w-full h-1 rounded-full bg-white/15 overflow-hidden mt-1">
+          <div id="msTopAudioFill" class="h-full bg-emerald-400 transition-all" style="width:0%"></div>
+        </div>
+      </div>
+      <button id="msTopAudioSpeedBtn" type="button" class="px-2 py-1 rounded-full bg-white/10 text-[10px] font-extrabold text-white shrink-0 cursor-pointer">1x</button>
+      <button id="msTopAudioCloseBtn" type="button" title="Stop & Close Player" class="w-8 h-8 rounded-full bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 font-bold flex items-center justify-center shrink-0 cursor-pointer">✕</button>
+    </div>
     <div class="flex-1 flex min-h-0 w-full max-w-6xl mx-auto md:my-3 md:rounded-3xl md:border md:border-white/15 md:overflow-hidden shadow-2xl relative">
 
       <!-- LEFT PANE: LUMINA TABS (Chats / Updates / Contacts / Settings) -->
@@ -979,9 +1010,13 @@
             <option value="selected">🎯 Only Selected Usernames</option>
           </select>
         </div>
-        <div id="msStatusSelectedWrap" class="hidden">
-          <input id="msStatusSelectedInput" type="text" placeholder="Enter @usernames separated by commas (e.g. kavindu, nethmi)"
-            class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-emerald-400/40 text-base text-white outline-none" />
+        <div id="msStatusSelectedWrap" class="hidden space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-emerald-300">Select Users Who Can See</span>
+            <span id="msStatusSelCount" class="text-[11px] font-bold text-slate-400">0 selected</span>
+          </div>
+          <input id="msStatusSelSearch" type="text" placeholder="Search name or @username..." class="w-full px-3 py-1.5 rounded-xl bg-slate-950 border border-white/15 text-base text-white outline-none" />
+          <div id="msStatusSelList" class="max-h-40 overflow-y-auto ms-chat-scroll space-y-1 p-1.5 rounded-xl bg-slate-950/70 border border-white/10"></div>
         </div>
         <button id="msPublishStatusBtn" type="button" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm cursor-pointer">Publish Status</button>
       </div>
@@ -1003,6 +1038,7 @@
             </div>
           </div>
           <div class="flex items-center gap-2">
+            <button id="msForwardStatusBtn" type="button" title="Forward Status" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white text-sm font-bold flex items-center justify-center">↪️</button>
             <button id="msDeleteOwnStatusBtn" type="button" class="hidden w-9 h-9 rounded-full bg-rose-500/25 hover:bg-rose-500/40 text-rose-200 text-sm font-bold flex items-center justify-center">🗑️</button>
             <button id="msCloseStatusViewerBtn" type="button" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold flex items-center justify-center">✕</button>
           </div>
@@ -1012,8 +1048,47 @@
         <div id="msStatusGesturePill" class="hidden absolute top-20 left-1/2 -translate-x-1/2 z-40 px-3.5 py-1.5 rounded-full bg-black/75 border border-white/20 text-xs font-extrabold text-emerald-300 shadow-lg backdrop-blur-md">⚡ 2x Speed</div>
 
         <!-- Stage (Tap Left/Right, Swipe Friends, Hold Right=2x Video, Drag Left=Scrub Video) -->
-        <div id="msStatusViewStage" class="relative flex-1 flex flex-col items-center justify-center overflow-hidden px-3 pb-8">
+        <div id="msStatusViewStage" class="relative flex-1 flex flex-col items-center justify-center overflow-hidden px-3 pb-12">
           <div id="msStatusViewContent" class="w-full h-full flex flex-col items-center justify-center text-center gap-3"></div>
+        </div>
+
+        <!-- Own Status Views Pill (Bottom) -->
+        <div id="msStatusViewsBar" class="hidden pb-3 flex justify-center z-30">
+          <button id="msOpenStatusViewsBtn" type="button" class="px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-extrabold text-white flex items-center gap-2 backdrop-blur-md cursor-pointer">
+            <span>👁️</span><span id="msStatusViewsCountLbl">0 views</span>
+          </button>
+        </div>
+
+        <!-- Status Viewers Slide-Up Sheet -->
+        <div id="msStatusViewsSheet" class="hidden absolute inset-x-0 bottom-0 z-50 rounded-t-3xl bg-slate-950/95 border-t border-white/15 p-4 max-h-[62vh] flex flex-col gap-3 backdrop-blur-xl">
+          <div class="flex items-center justify-between">
+            <div class="text-sm font-extrabold text-white">Viewed by <span id="msStatusViewsSheetCount" class="text-emerald-300">0</span></div>
+            <div class="flex items-center gap-2">
+              <button id="msSheetForwardStatusBtn" type="button" class="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold cursor-pointer">↪️ Forward</button>
+              <button id="msCloseStatusViewsSheetBtn" type="button" class="w-7 h-7 rounded-full bg-white/10 text-white text-xs font-bold flex items-center justify-center">✕</button>
+            </div>
+          </div>
+          <div id="msStatusViewsList" class="overflow-y-auto ms-chat-scroll space-y-2 flex-1"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WhatsApp iOS Long-Press Chat Peek Preview Modal (Read Without Marking Seen!) -->
+    <div id="msChatPeekModal" class="fixed inset-0 z-[94] hidden flex-col items-center justify-center p-4 ms-wa-blur-backdrop">
+      <div class="w-full max-w-sm flex flex-col gap-3 ms-wa-overlay-pop" onclick="event.stopPropagation()">
+        <div class="rounded-3xl bg-slate-950/95 border border-white/15 overflow-hidden shadow-2xl">
+          <div class="px-4 py-3 bg-slate-900/90 border-b border-white/10 flex items-center justify-between">
+            <div id="msPeekTitle" class="text-sm font-extrabold text-white truncate">Chat Preview</div>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">👁️ Peek (Unread)</span>
+          </div>
+          <div id="msPeekMessages" class="p-3 space-y-2 max-h-[42vh] overflow-y-auto ms-chat-scroll text-xs"></div>
+        </div>
+        <div class="w-64 mx-auto rounded-2xl bg-slate-900/95 border border-white/15 shadow-2xl overflow-hidden divide-y divide-white/10 text-sm font-semibold text-white">
+          <button id="msPeekOpenBtn" type="button" class="w-full px-4 py-3 hover:bg-white/10 text-left flex items-center gap-3 cursor-pointer"><span>💬</span><span>Open Chat</span></button>
+          <button id="msPeekMarkReadBtn" type="button" class="w-full px-4 py-3 hover:bg-white/10 text-left flex items-center gap-3 cursor-pointer"><span>✓✓</span><span>Mark as Read</span></button>
+          <button id="msPeekPinBtn" type="button" class="w-full px-4 py-3 hover:bg-white/10 text-left flex items-center gap-3 cursor-pointer"><span>📌</span><span id="msPeekPinLbl">Pin Chat</span></button>
+          <button id="msPeekInfoBtn" type="button" class="w-full px-4 py-3 hover:bg-white/10 text-left flex items-center gap-3 cursor-pointer"><span>👤</span><span>Contact Info</span></button>
+          <button id="msPeekBlockBtn" type="button" class="w-full px-4 py-3 hover:bg-rose-500/20 text-left text-rose-400 flex items-center gap-3 cursor-pointer"><span>🚫</span><span id="msPeekBlockLbl">Block</span></button>
         </div>
       </div>
     </div>
@@ -2026,7 +2101,7 @@
               restApiKey: restKey,
               heading: heading,
               content: content,
-              url: window.location.origin + window.location.pathname
+              url: window.location.origin + window.location.pathname + "?openChat=" + encodeURIComponent(currentStudent.uid)
             })
           });
           const json = await res.json();
@@ -6624,6 +6699,26 @@
         }
       });
 
+      // Auto-mark incoming DM messages as DELIVERED when user has internet/data ON
+      fbDb.ref("userChats/" + stu.uid).on("value", (snap) => {
+        const chats = snap.val() || {};
+        Object.keys(chats).forEach((peerUid) => {
+          const roomId = getDmRoomId(stu.uid, peerUid);
+          fbDb.ref("dmMessages/" + roomId).limitToLast(20).once("value", (ms) => {
+            const msgs = ms.val() || {};
+            Object.keys(msgs).forEach((mid) => {
+              const m = msgs[mid];
+              if (m && m.senderUid && m.senderUid !== stu.uid && !(m.deliveredTo && m.deliveredTo[stu.uid])) {
+                fbDb.ref(`dmMessages/${roomId}/${mid}/deliveredTo/${stu.uid}`).set(true).catch(() => {});
+              }
+            });
+          });
+        });
+      });
+
+      // Deep-link from Push Notification (?openChat=UID)
+      setTimeout(() => checkDeepLinkOpenChat(), 650);
+
       fbDb.ref("users").on("value", (snap) => {
         allChatUsersMap = snap.val() || {};
         if (allChatUsersMap[stu.uid]) {
@@ -7051,32 +7146,81 @@
       return `${m}:${s}`;
     }
 
+    function syncTopAudioBarUI(title, isPlaying, curSec, durSec) {
+      const bar = document.getElementById("msTopAudioBar");
+      if (!bar) return;
+      if (!activeAudioEl) { bar.classList.add("hidden"); return; }
+      bar.classList.remove("hidden");
+      if (title) document.getElementById("msTopAudioTitle").textContent = title;
+      document.getElementById("msTopAudioToggleBtn").textContent = isPlaying ? "⏸" : "▶";
+      document.getElementById("msTopAudioSpeedBtn").textContent = (activeAudioEl.playbackRate || 1) + "x";
+      if (durSec) {
+        const pct = Math.min(100, (curSec / durSec) * 100);
+        document.getElementById("msTopAudioFill").style.width = pct + "%";
+        document.getElementById("msTopAudioTime").textContent = `${formatMediaSec(curSec)} / ${formatMediaSec(durSec)}`;
+      }
+    }
+
+    function stopGlobalAudioPlayer() {
+      if (activeAudioEl) {
+        try { activeAudioEl.pause(); activeAudioEl.currentTime = 0; } catch (e) {}
+      }
+      const prevBtn = activeAudioMsgId ? document.querySelector(`[data-audio-player="${activeAudioMsgId}"] [data-audio-toggle]`) : null;
+      if (prevBtn) prevBtn.textContent = "▶";
+      const prevFill = activeAudioMsgId ? document.querySelector(`[data-audio-player="${activeAudioMsgId}"] [data-audio-fill]`) : null;
+      if (prevFill) prevFill.style.width = "0%";
+      activeAudioEl = null;
+      activeAudioMsgId = null;
+      const bar = document.getElementById("msTopAudioBar");
+      if (bar) bar.classList.add("hidden");
+    }
+
+    document.getElementById("msTopAudioToggleBtn").addEventListener("click", () => {
+      if (!activeAudioEl) return;
+      const boxBtn = activeAudioMsgId ? document.querySelector(`[data-audio-player="${activeAudioMsgId}"] [data-audio-toggle]`) : null;
+      if (activeAudioEl.paused) {
+        activeAudioEl.play().catch(() => {});
+        if (boxBtn) boxBtn.textContent = "⏸";
+        syncTopAudioBarUI(null, true, activeAudioEl.currentTime, activeAudioEl.duration);
+      } else {
+        activeAudioEl.pause();
+        if (boxBtn) boxBtn.textContent = "▶";
+        syncTopAudioBarUI(null, false, activeAudioEl.currentTime, activeAudioEl.duration);
+      }
+    });
+    document.getElementById("msTopAudioSpeedBtn").addEventListener("click", () => {
+      if (!activeAudioEl) return;
+      const next = activeAudioEl.playbackRate === 1 ? 1.5 : (activeAudioEl.playbackRate === 1.5 ? 2 : 1);
+      activeAudioEl.playbackRate = next;
+      document.getElementById("msTopAudioSpeedBtn").textContent = next + "x";
+      const boxSpd = activeAudioMsgId ? document.querySelector(`[data-audio-player="${activeAudioMsgId}"] [data-audio-speed]`) : null;
+      if (boxSpd) boxSpd.textContent = next + "x";
+    });
+    document.getElementById("msTopAudioCloseBtn").addEventListener("click", stopGlobalAudioPlayer);
+
     async function toggleCustomAudioPlayer(msgId) {
       const msg = activeMessagesList.find((x) => x.id === msgId);
       if (!msg || !msg.file) return;
       const box = document.querySelector(`[data-audio-player="${msgId}"]`);
-      if (!box) return;
-      const playBtn = box.querySelector("[data-audio-toggle]");
-      const barFill = box.querySelector("[data-audio-fill]");
-      const timeLbl = box.querySelector("[data-audio-time]");
+      const playBtn = box ? box.querySelector("[data-audio-toggle]") : null;
+      const barFill = box ? box.querySelector("[data-audio-fill]") : null;
+      const timeLbl = box ? box.querySelector("[data-audio-time]") : null;
+      const title = String(msg.file.fileName || "").startsWith("Voice_") ? `🎤 Voice • ${msg.senderName || "Student"}` : `🎵 ${msg.file.fileName || "Audio"}`;
 
       if (activeAudioEl && activeAudioMsgId === msgId) {
         if (activeAudioEl.paused) {
           activeAudioEl.play().catch(() => {});
           if (playBtn) playBtn.textContent = "⏸";
+          syncTopAudioBarUI(title, true, activeAudioEl.currentTime, activeAudioEl.duration);
         } else {
           activeAudioEl.pause();
           if (playBtn) playBtn.textContent = "▶";
+          syncTopAudioBarUI(title, false, activeAudioEl.currentTime, activeAudioEl.duration);
         }
         return;
       }
 
-      if (activeAudioEl) {
-        activeAudioEl.pause();
-        const prevBtn = document.querySelector(`[data-audio-player="${activeAudioMsgId}"] [data-audio-toggle]`);
-        if (prevBtn) prevBtn.textContent = "▶";
-      }
-
+      stopGlobalAudioPlayer();
       if (playBtn) playBtn.textContent = "⏳";
       const entry = await fetchChatMediaBlob(msg.file);
       const srcUrl = entry ? entry.url : getInlineMediaUrl(msg.file);
@@ -7089,30 +7233,52 @@
       const audio = new Audio(srcUrl);
       activeAudioEl = audio;
       activeAudioMsgId = msgId;
+      syncTopAudioBarUI(title, true, 0, 0);
       audio.ontimeupdate = () => {
         if (!audio.duration) return;
         const pct = Math.min(100, (audio.currentTime / audio.duration) * 100);
-        if (barFill) barFill.style.width = pct + "%";
-        if (timeLbl) timeLbl.textContent = `${formatMediaSec(audio.currentTime)} / ${formatMediaSec(audio.duration)}`;
+        const liveFill = document.querySelector(`[data-audio-player="${msgId}"] [data-audio-fill]`);
+        const liveTime = document.querySelector(`[data-audio-player="${msgId}"] [data-audio-time]`);
+        if (liveFill) liveFill.style.width = pct + "%";
+        if (liveTime) liveTime.textContent = `${formatMediaSec(audio.currentTime)} / ${formatMediaSec(audio.duration)}`;
+        syncTopAudioBarUI(title, !audio.paused, audio.currentTime, audio.duration);
       };
       audio.onloadedmetadata = () => {
         if (timeLbl) timeLbl.textContent = `0:00 / ${formatMediaSec(audio.duration)}`;
+        syncTopAudioBarUI(title, !audio.paused, 0, audio.duration);
       };
       audio.onended = () => {
-        if (playBtn) playBtn.textContent = "▶";
-        if (barFill) barFill.style.width = "0%";
+        stopGlobalAudioPlayer();
       };
       audio.onerror = () => {
-        if (playBtn) playBtn.textContent = "▶";
+        stopGlobalAudioPlayer();
         showToast("Unable to play this audio format.", "error");
       };
       try {
         await audio.play();
         if (playBtn) playBtn.textContent = "⏸";
+        syncTopAudioBarUI(title, true, 0, audio.duration || 0);
       } catch (e) {
         if (playBtn) playBtn.textContent = "▶";
+        syncTopAudioBarUI(title, false, 0, audio.duration || 0);
         showToast("Tap Play again to start audio.", "info");
       }
+    }
+
+    function checkDeepLinkOpenChat() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const targetUid = params.get("openChat");
+        if (!targetUid || !currentStudent || !fbDb) return;
+        const cleanUrl = window.location.origin + window.location.pathname;
+        window.history.replaceState({}, "", cleanUrl);
+        openCommunityChatOverlay();
+        if (targetUid === COMMUNITY_GROUP_ID) {
+          selectChatThread(COMMUNITY_GROUP_ID, "group", null);
+        } else {
+          selectChatThread(getDmRoomId(currentStudent.uid, targetUid), "dm", targetUid);
+        }
+      } catch (e) {}
     }
 
     function setReplyBanner(msg, previewText) {
@@ -7169,6 +7335,20 @@
           msgContainer.innerHTML = `<div class="text-center py-10"><div class="inline-block px-4 py-2 rounded-2xl bg-slate-900/75 border border-white/10 text-xs text-slate-300">${type === "dm" ? "🔒 Messages are end-to-end encrypted across all your devices." : "⚡ Welcome to Mind Spark LK!"}</div></div>`;
           return;
         }
+        // Mark incoming DM messages as DELIVERED & READ (triggers Blue Ticks!) ONLY when actually inside this chat
+        if (type === "dm" && currentStudent) {
+          arr.forEach((m) => {
+            if (m.senderUid && m.senderUid !== currentStudent.uid) {
+              if (!(m.deliveredTo && m.deliveredTo[currentStudent.uid])) {
+                fbDb.ref(`dmMessages/${chatId}/${m.id}/deliveredTo/${currentStudent.uid}`).set(true).catch(() => {});
+              }
+              if (!(m.readBy && m.readBy[currentStudent.uid])) {
+                fbDb.ref(`dmMessages/${chatId}/${m.id}/readBy/${currentStudent.uid}`).set(true).catch(() => {});
+              }
+            }
+          });
+        }
+
         const htmlParts = [];
         for (const m of arr) {
           if (m.deletedFor && currentStudent && m.deletedFor[currentStudent.uid]) continue;
@@ -7260,16 +7440,51 @@
             }
           }
 
+          // Real-Time WhatsApp Ticks: 1 Grey (offline/sent), 2 Grey (delivered/online), 2 Blue (read/seen!)
+          let tickHtml = "";
+          if (isMe) {
+            if (type === "dm" && peerUid) {
+              const isRead = Boolean(m.readBy && m.readBy[peerUid]);
+              const isDelivered = isRead || Boolean((m.deliveredTo && m.deliveredTo[peerUid]) || (presenceMap[peerUid] && presenceMap[peerUid].online));
+              tickHtml = isRead
+                ? `<span class="text-sky-400 font-black ml-0.5">✓✓</span>`
+                : (isDelivered ? `<span class="opacity-80 ml-0.5">✓✓</span>` : `<span class="opacity-65 ml-0.5">✓</span>`);
+            } else {
+              tickHtml = `<span class="opacity-80 ml-0.5">✓✓</span>`;
+            }
+          }
+
+          // Group Chat Sender DP + Name/Username + Phone (Tappable -> Contact Info!)
+          let grpAvatarHtml = "";
+          let grpHeaderHtml = "";
+          if (!isMe && type === "group") {
+            const senderObj = allChatUsersMap[m.senderUid] || { uid: m.senderUid, name: m.senderName || "Student" };
+            const isSaved = Boolean(myContactsMap[m.senderUid]);
+            const labelName = isSaved ? (senderObj.name || m.senderName || "Student") : (senderObj.name || ("@" + (senderObj.username || "student")));
+            const subTag = (!senderObj.hidePhone && senderObj.phone) ? ` • ${senderObj.phone}` : (senderObj.username ? ` • @${senderObj.username}` : "");
+            grpAvatarHtml = `
+              <button type="button" data-open-user-info="${m.senderUid}" class="shrink-0 mt-1 cursor-pointer hover:opacity-90">
+                ${avatarHtml(senderObj, (senderObj.name || "S").slice(0, 2).toUpperCase(), "w-8 h-8")}
+              </button>`;
+            grpHeaderHtml = `
+              <button type="button" data-open-user-info="${m.senderUid}" class="block text-left text-[10px] font-extrabold text-emerald-300 mb-0.5 hover:underline cursor-pointer">
+                ${escapeHtml(labelName)}<span class="font-normal text-slate-300/80">${escapeHtml(subTag)}</span>
+              </button>`;
+          }
+
           htmlParts.push(`
-            <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'} ms-msg-pop">
-              <div data-msg-bubble="${m.id}" class="max-w-[82%] sm:max-w-[70%] px-3.5 py-2 cursor-pointer ${isMe ? 'ms-wa-bubble-me' : 'ms-wa-bubble-them'}">
-                ${!isMe && type === "group" ? `<div class="text-[10px] font-extrabold text-emerald-300 mb-0.5">${escapeHtml(m.senderName || "Student")}</div>` : ""}
-                ${replyHtml}
-                ${mediaHtml}
-                ${displayText ? `<div class="text-sm leading-relaxed break-words whitespace-pre-wrap ${m.deletedForAll ? 'italic opacity-70' : ''}">${escapeHtml(displayText)}</div>` : ""}
-                <div class="text-[10px] opacity-70 text-right mt-0.5">${timeStr} ${isMe ? "✓✓" : ""}</div>
+            <div class="flex ${isMe ? 'justify-end' : 'justify-start items-start gap-2'} ms-msg-pop">
+              ${grpAvatarHtml}
+              <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'} max-w-[82%] sm:max-w-[70%]">
+                <div data-msg-bubble="${m.id}" class="w-full px-3.5 py-2 cursor-pointer ${isMe ? 'ms-wa-bubble-me' : 'ms-wa-bubble-them'}">
+                  ${grpHeaderHtml}
+                  ${replyHtml}
+                  ${mediaHtml}
+                  ${displayText ? `<div class="text-sm leading-relaxed break-words whitespace-pre-wrap ${m.deletedForAll ? 'italic opacity-70' : ''}">${escapeHtml(displayText)}</div>` : ""}
+                  <div class="text-[10px] opacity-80 text-right mt-0.5">${timeStr}${tickHtml}</div>
+                </div>
+                ${reactHtml}
               </div>
-              ${reactHtml}
             </div>
           `);
         }
@@ -7498,12 +7713,14 @@
     }
 
     // ---- Contact Info Modal (WhatsApp Style!) ----
-    function openContactInfoModal() {
-      if (activeChatType !== "dm" || !activePeerUid) return;
-      const peer = allChatUsersMap[activePeerUid] || { uid: activePeerUid, name: "Student" };
-      const isContact = Boolean(myContactsMap[activePeerUid]);
-      const isPinned = Boolean(myPinsMap[activeChatId]);
-      const isBlocked = Boolean(myBlockedMap[activePeerUid]);
+    function openContactInfoModal(explicitUid) {
+      const targetUid = typeof explicitUid === "string" && explicitUid ? explicitUid : (activeChatType === "dm" ? activePeerUid : null);
+      if (!targetUid) return;
+      const targetChatId = currentStudent ? getDmRoomId(currentStudent.uid, targetUid) : activeChatId;
+      const peer = allChatUsersMap[targetUid] || { uid: targetUid, name: "Student" };
+      const isContact = Boolean(myContactsMap[targetUid]);
+      const isPinned = Boolean(myPinsMap[targetChatId]);
+      const isBlocked = Boolean(myBlockedMap[targetUid]);
       const mediaItems = activeMessagesList.filter((m) => m.file && !m.deletedForAll && !m.file.viewOnce);
       pushNavState("lumina_contact_info");
 
@@ -7578,21 +7795,21 @@
       });
       document.getElementById("ciToggleContactBtn").addEventListener("click", async () => {
         if (!fbDb || !currentStudent) return;
-        if (myContactsMap[activePeerUid]) await fbDb.ref("contacts/" + currentStudent.uid + "/" + activePeerUid).remove();
-        else await fbDb.ref("contacts/" + currentStudent.uid + "/" + activePeerUid).set({ name: peer.name, addedAt: Date.now() });
-        openContactInfoModal();
+        if (myContactsMap[targetUid]) await fbDb.ref("contacts/" + currentStudent.uid + "/" + targetUid).remove();
+        else await fbDb.ref("contacts/" + currentStudent.uid + "/" + targetUid).set({ name: peer.name, addedAt: Date.now() });
+        openContactInfoModal(targetUid);
       });
       document.getElementById("ciTogglePinBtn").addEventListener("click", async () => {
         if (!fbDb || !currentStudent) return;
-        if (myPinsMap[activeChatId]) await fbDb.ref("pins/" + currentStudent.uid + "/" + activeChatId).remove();
-        else await fbDb.ref("pins/" + currentStudent.uid + "/" + activeChatId).set(true);
-        openContactInfoModal();
+        if (myPinsMap[targetChatId]) await fbDb.ref("pins/" + currentStudent.uid + "/" + targetChatId).remove();
+        else await fbDb.ref("pins/" + currentStudent.uid + "/" + targetChatId).set(true);
+        openContactInfoModal(targetUid);
       });
       document.getElementById("ciBlockBtn").addEventListener("click", async () => {
         if (!fbDb || !currentStudent) return;
-        if (myBlockedMap[activePeerUid]) await fbDb.ref("blocks/" + currentStudent.uid + "/" + activePeerUid).remove();
-        else await fbDb.ref("blocks/" + currentStudent.uid + "/" + activePeerUid).set(true);
-        openContactInfoModal();
+        if (myBlockedMap[targetUid]) await fbDb.ref("blocks/" + currentStudent.uid + "/" + targetUid).remove();
+        else await fbDb.ref("blocks/" + currentStudent.uid + "/" + targetUid).set(true);
+        openContactInfoModal(targetUid);
       });
       body.querySelectorAll("[data-chat-wp-set]").forEach((b) => {
         b.addEventListener("click", () => {
@@ -7864,15 +8081,24 @@
               <option value="except" ${currentStudent.lastSeenPrivacy === "except" ? "selected" : ""}>Everyone Except @usernames</option>
             </select>
           </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1">Hide Last Seen from @usernames (comma separated)</label>
-            <input id="setLsExcept" type="text" value="${escapeHtml(currentStudent.lastSeenExcept || '')}" placeholder="e.g. user1, user2" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-base text-white" />
+          <div id="setLsExceptWrap" class="${currentStudent.lastSeenPrivacy === "except" ? "" : "hidden"} space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="block text-xs font-bold text-emerald-300">Tick users to hide Last Seen from</label>
+              <span id="setLsExceptCount" class="text-[11px] font-bold text-slate-400">0 selected</span>
+            </div>
+            <input id="setLsExceptSearch" type="text" placeholder="Search name or @username..." class="w-full px-3 py-1.5 rounded-xl bg-slate-950 border border-white/15 text-base text-white outline-none" />
+            <div id="setLsExceptList" class="max-h-48 overflow-y-auto ms-chat-scroll space-y-1 p-1.5 rounded-xl bg-slate-950/70 border border-white/10"></div>
           </div>
           <button id="savePrivSubBtn" type="button" class="w-full py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-sm">Save Privacy</button>
         `;
+        const privSelectedSet = new Set(String(currentStudent.lastSeenExcept || "").toLowerCase().split(/[,\s]+/).map((x) => x.replace(/^@+/, "")).filter(Boolean));
+        renderUserChecklistPicker("setLsExceptList", "setLsExceptSearch", "setLsExceptCount", privSelectedSet);
+        document.getElementById("setLsPriv").addEventListener("change", (ev) => {
+          document.getElementById("setLsExceptWrap").classList.toggle("hidden", ev.target.value !== "except");
+        });
         document.getElementById("savePrivSubBtn").addEventListener("click", async () => {
           currentStudent.lastSeenPrivacy = document.getElementById("setLsPriv").value;
-          currentStudent.lastSeenExcept = document.getElementById("setLsExcept").value.trim();
+          currentStudent.lastSeenExcept = Array.from(privSelectedSet).join(", ");
           saveStoredStudent(currentStudent);
           if (fbDb) await fbDb.ref("users/" + currentStudent.uid).update({ lastSeenPrivacy: currentStudent.lastSeenPrivacy, lastSeenExcept: currentStudent.lastSeenExcept });
           document.getElementById("msSettingsSubModal").classList.add("hidden");
@@ -7956,7 +8182,161 @@
     document.getElementById("msCloseSettingsSubBtn").addEventListener("click", () => { document.getElementById("msSettingsSubModal").classList.add("hidden"); });
 
     document.getElementById("msChatSearchInput").addEventListener("input", renderChatList);
-    document.getElementById("msChatList").addEventListener("click", (e) => {
+    // Searchable Multi-Select User Checklist Picker (Unlimited 100+ Ticks)
+    function renderUserChecklistPicker(listId, searchId, countId, selectedSet) {
+      const listEl = document.getElementById(listId);
+      const searchEl = document.getElementById(searchId);
+      const countEl = document.getElementById(countId);
+      if (!listEl) return;
+      const draw = () => {
+        const q = (searchEl && searchEl.value || "").trim().toLowerCase();
+        if (countEl) countEl.textContent = `${selectedSet.size} selected`;
+        const users = Object.keys(allChatUsersMap)
+          .filter((uid) => !currentStudent || uid !== currentStudent.uid)
+          .map((uid) => ({ uid, ...allChatUsersMap[uid] }))
+          .filter((u) => !q || (u.name || "").toLowerCase().includes(q) || (u.username || "").toLowerCase().includes(q))
+          .sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+        if (users.length === 0) {
+          listEl.innerHTML = `<div class="p-3 text-center text-xs text-slate-400">No matching users found.</div>`;
+          return;
+        }
+        listEl.innerHTML = users.map((u) => {
+          const uname = String(u.username || u.uid).toLowerCase();
+          const chk = selectedSet.has(uname);
+          return `
+            <label class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-white/5 cursor-pointer">
+              <input type="checkbox" data-pick-uname="${escapeHtml(uname)}" ${chk ? "checked" : ""} class="w-4 h-4 accent-emerald-400 shrink-0" />
+              ${avatarHtml(u, (u.name || "S").slice(0, 2).toUpperCase(), "w-8 h-8")}
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-bold text-white truncate">${escapeHtml(u.name || "Student")}</div>
+                <div class="text-[10px] text-emerald-300 truncate">@${escapeHtml(u.username || "student")}</div>
+              </div>
+            </label>`;
+        }).join("");
+        listEl.querySelectorAll("[data-pick-uname]").forEach((cb) => {
+          cb.addEventListener("change", () => {
+            if (cb.checked) selectedSet.add(cb.dataset.pickUname);
+            else selectedSet.delete(cb.dataset.pickUname);
+            if (countEl) countEl.textContent = `${selectedSet.size} selected`;
+          });
+        });
+      };
+      if (searchEl) searchEl.oninput = draw;
+      draw();
+    }
+
+    // WhatsApp iOS Long-Press Chat Peek Preview (Zero Blue Ticks!)
+    let peekTarget = null;
+    let chatListHoldTimer = null;
+    let chatListDidHold = false;
+
+    async function openChatPeekPreview(chatId, type, peerUid) {
+      if (!fbDb || !currentStudent) return;
+      peekTarget = { chatId, type, peerUid };
+      const peer = peerUid ? (allChatUsersMap[peerUid] || { name: "Student" }) : null;
+      document.getElementById("msPeekTitle").textContent = type === "group" ? "⚡ Mind Spark LK" : (peer.name || "Student");
+      document.getElementById("msPeekPinLbl").textContent = myPinsMap[chatId] ? "Unpin Chat" : "Pin Chat";
+      document.getElementById("msPeekInfoBtn").classList.toggle("hidden", type !== "dm");
+      document.getElementById("msPeekBlockBtn").classList.toggle("hidden", type !== "dm");
+      if (peerUid) document.getElementById("msPeekBlockLbl").textContent = myBlockedMap[peerUid] ? "Unblock" : "Block";
+
+      const box = document.getElementById("msPeekMessages");
+      box.innerHTML = `<div class="text-center text-slate-400 py-6">Loading preview...</div>`;
+      const m = document.getElementById("msChatPeekModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+
+      const ref = type === "group"
+        ? fbDb.ref("groupMessages/" + COMMUNITY_GROUP_ID).limitToLast(8)
+        : fbDb.ref("dmMessages/" + chatId).limitToLast(8);
+      ref.once("value", async (snap) => {
+        const val = snap.val() || {};
+        const arr = Object.keys(val).map((k) => ({ id: k, ...val[k] })).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+        if (arr.length === 0) {
+          box.innerHTML = `<div class="text-center text-slate-400 py-6">No messages yet.</div>`;
+          return;
+        }
+        const parts = [];
+        for (const msg of arr) {
+          if (msg.deletedFor && msg.deletedFor[currentStudent.uid]) continue;
+          const isMe = msg.senderUid === currentStudent.uid;
+          const txt = msg.deletedForAll ? "🚫 Deleted" : (type === "dm" ? await decryptDmText(msg, chatId) : (msg.text || ""));
+          const fLbl = (!msg.deletedForAll && msg.file) ? (msg.file.viewOnce ? "① View Once Photo" : `📎 ${msg.file.fileName || "Media"}`) : "";
+          const tStr = msg.ts ? new Date(msg.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+          parts.push(`
+            <div class="flex ${isMe ? 'justify-end' : 'justify-start'}">
+              <div class="max-w-[85%] px-3 py-1.5 rounded-2xl ${isMe ? 'bg-emerald-600/45 text-white' : 'bg-white/10 text-slate-100'}">
+                ${!isMe && type === "group" ? `<div class="text-[10px] font-bold text-emerald-300">${escapeHtml(msg.senderName || "Student")}</div>` : ""}
+                ${fLbl ? `<div class="text-[11px] font-bold text-emerald-200">${escapeHtml(fLbl)}</div>` : ""}
+                ${txt ? `<div class="break-words">${escapeHtml(txt)}</div>` : ""}
+                <div class="text-[9px] opacity-65 text-right">${tStr}</div>
+              </div>
+            </div>`);
+        }
+        box.innerHTML = parts.join("");
+        box.scrollTop = box.scrollHeight;
+      });
+    }
+
+    document.getElementById("msChatPeekModal").addEventListener("click", () => { document.getElementById("msChatPeekModal").classList.add("hidden"); });
+    document.getElementById("msPeekOpenBtn").addEventListener("click", () => {
+      document.getElementById("msChatPeekModal").classList.add("hidden");
+      if (peekTarget) selectChatThread(peekTarget.chatId, peekTarget.type, peekTarget.peerUid);
+    });
+    document.getElementById("msPeekMarkReadBtn").addEventListener("click", () => {
+      document.getElementById("msChatPeekModal").classList.add("hidden");
+      if (!peekTarget || peekTarget.type !== "dm" || !fbDb || !currentStudent) return;
+      fbDb.ref("dmMessages/" + peekTarget.chatId).limitToLast(30).once("value", (s) => {
+        const val = s.val() || {};
+        Object.keys(val).forEach((mid) => {
+          if (val[mid] && val[mid].senderUid !== currentStudent.uid) {
+            fbDb.ref(`dmMessages/${peekTarget.chatId}/${mid}/readBy/${currentStudent.uid}`).set(true).catch(() => {});
+          }
+        });
+      });
+      showToast("Marked as read!", "success");
+    });
+    document.getElementById("msPeekPinBtn").addEventListener("click", async () => {
+      document.getElementById("msChatPeekModal").classList.add("hidden");
+      if (!peekTarget || !fbDb || !currentStudent) return;
+      if (myPinsMap[peekTarget.chatId]) await fbDb.ref("pins/" + currentStudent.uid + "/" + peekTarget.chatId).remove();
+      else await fbDb.ref("pins/" + currentStudent.uid + "/" + peekTarget.chatId).set(true);
+    });
+    document.getElementById("msPeekInfoBtn").addEventListener("click", () => {
+      document.getElementById("msChatPeekModal").classList.add("hidden");
+      if (peekTarget && peekTarget.peerUid) openContactInfoModal(peekTarget.peerUid);
+    });
+    document.getElementById("msPeekBlockBtn").addEventListener("click", async () => {
+      document.getElementById("msChatPeekModal").classList.add("hidden");
+      if (!peekTarget || !peekTarget.peerUid || !fbDb || !currentStudent) return;
+      if (myBlockedMap[peekTarget.peerUid]) await fbDb.ref("blocks/" + currentStudent.uid + "/" + peekTarget.peerUid).remove();
+      else await fbDb.ref("blocks/" + currentStudent.uid + "/" + peekTarget.peerUid).set(true);
+    });
+
+    const chatListEl = document.getElementById("msChatList");
+    const startChatHold = (e) => {
+      const btn = e.target.closest("[data-chat-open]");
+      if (!btn) return;
+      chatListDidHold = false;
+      clearTimeout(chatListHoldTimer);
+      chatListHoldTimer = setTimeout(() => {
+        chatListDidHold = true;
+        openChatPeekPreview(btn.dataset.chatOpen, btn.dataset.chatType, btn.dataset.peerUid || null);
+      }, 420);
+    };
+    const cancelChatHold = () => { clearTimeout(chatListHoldTimer); };
+    chatListEl.addEventListener("touchstart", startChatHold, { passive: true });
+    chatListEl.addEventListener("touchmove", cancelChatHold, { passive: true });
+    chatListEl.addEventListener("touchend", cancelChatHold, { passive: true });
+    chatListEl.addEventListener("mousedown", startChatHold);
+    chatListEl.addEventListener("mouseup", cancelChatHold);
+    chatListEl.addEventListener("mouseleave", cancelChatHold);
+    chatListEl.addEventListener("contextmenu", (e) => {
+      const btn = e.target.closest("[data-chat-open]");
+      if (btn) { e.preventDefault(); openChatPeekPreview(btn.dataset.chatOpen, btn.dataset.chatType, btn.dataset.peerUid || null); }
+    });
+    chatListEl.addEventListener("click", (e) => {
+      if (chatListDidHold) { chatListDidHold = false; return; }
       const btn = e.target.closest("[data-chat-open]");
       if (btn) selectChatThread(btn.dataset.chatOpen, btn.dataset.chatType, btn.dataset.peerUid || null);
     });
@@ -8097,20 +8477,33 @@
       await sendChatMessage(text, null);
     });
 
-    // Message Bubble Click -> Audio Player / Lightbox / WhatsApp Blurred Selection Overlay
+    // Message Bubble Click -> Group DP Contact Info / Audio Player / Lightbox / WA Blurred Overlay
     document.getElementById("msChatMessages").addEventListener("click", (e) => {
+      const userInfoBtn = e.target.closest("[data-open-user-info]");
+      if (userInfoBtn) {
+        e.stopPropagation();
+        openContactInfoModal(userInfoBtn.dataset.openUserInfo);
+        return;
+      }
       const audToggle = e.target.closest("[data-audio-toggle]");
       if (audToggle) {
+        e.stopPropagation();
         toggleCustomAudioPlayer(audToggle.dataset.audioToggle);
         return;
       }
       const audSpeed = e.target.closest("[data-audio-speed]");
       if (audSpeed) {
+        e.stopPropagation();
         if (activeAudioEl && activeAudioMsgId === audSpeed.dataset.audioSpeed) {
           const next = activeAudioEl.playbackRate === 1 ? 1.5 : (activeAudioEl.playbackRate === 1.5 ? 2 : 1);
           activeAudioEl.playbackRate = next;
           audSpeed.textContent = next + "x";
+          document.getElementById("msTopAudioSpeedBtn").textContent = next + "x";
         }
+        return;
+      }
+      if (e.target.closest("[data-audio-player]")) {
+        e.stopPropagation();
         return;
       }
       const lbBtn = e.target.closest("[data-open-lightbox]");
@@ -8265,19 +8658,25 @@
     let pendingStatusPhotoUrl = "";
     let pendingStatusVideoFile = null;
 
+    const statusSelectedUsersSet = new Set();
     function openStatusCreatorModal() {
       pendingStatusPhotoUrl = "";
       pendingStatusVideoFile = null;
+      statusSelectedUsersSet.clear();
       document.getElementById("msStatusTextInput").value = "";
       document.getElementById("msStatusPhotoInput").value = "";
       document.getElementById("msStatusPhotoName").classList.add("hidden");
+      document.getElementById("msStatusPrivacySelect").value = "everyone";
+      document.getElementById("msStatusSelectedWrap").classList.add("hidden");
       document.getElementById("msStatusCreateModal").classList.remove("hidden");
       document.getElementById("msStatusCreateModal").classList.add("flex");
     }
     document.getElementById("luminaAddStatusBtn").addEventListener("click", openStatusCreatorModal);
     document.getElementById("msCloseStatusCreateBtn").addEventListener("click", () => document.getElementById("msStatusCreateModal").classList.add("hidden"));
     document.getElementById("msStatusPrivacySelect").addEventListener("change", (e) => {
-      document.getElementById("msStatusSelectedWrap").classList.toggle("hidden", e.target.value !== "selected");
+      const show = e.target.value === "selected";
+      document.getElementById("msStatusSelectedWrap").classList.toggle("hidden", !show);
+      if (show) renderUserChecklistPicker("msStatusSelList", "msStatusSelSearch", "msStatusSelCount", statusSelectedUsersSet);
     });
     document.getElementById("msStatusPhotoInput").addEventListener("change", (e) => {
       const f = e.target.files && e.target.files[0];
@@ -8314,9 +8713,7 @@
       const text = document.getElementById("msStatusTextInput").value.trim();
       if (!text && !pendingStatusPhotoUrl && !pendingStatusVideoFile) { showToast("Enter text or attach a photo/video.", "error"); return; }
       const privacy = document.getElementById("msStatusPrivacySelect").value;
-      const allowedUsernames = privacy === "selected"
-        ? document.getElementById("msStatusSelectedInput").value.toLowerCase().split(/[,\s]+/).map((x) => x.replace(/^@+/, "")).filter(Boolean)
-        : [];
+      const allowedUsernames = privacy === "selected" ? Array.from(statusSelectedUsersSet) : [];
 
       let videoFileId = "", videoMimeType = "";
       if (pendingStatusVideoFile) {
@@ -8402,9 +8799,31 @@
       }).join("");
 
       document.getElementById("msStatusViewAvatar").innerHTML = avatarHtml(reel.user, (reel.user.name || "S").slice(0, 2).toUpperCase(), "w-9 h-9");
-      document.getElementById("msStatusViewUser").textContent = reel.uid === currentStudent.uid ? "Your Status" : (reel.user.name || "Student");
+      const isOwnStatus = Boolean(currentStudent && reel.uid === currentStudent.uid);
+      document.getElementById("msStatusViewUser").textContent = isOwnStatus ? "Your Status" : (reel.user.name || "Student");
       document.getElementById("msStatusViewTime").textContent = `${formatRelativeTime(s.ts)} • ${activeSlideIdx + 1}/${reel.items.length}`;
-      document.getElementById("msDeleteOwnStatusBtn").classList.toggle("hidden", !(currentStudent && reel.uid === currentStudent.uid));
+      document.getElementById("msDeleteOwnStatusBtn").classList.toggle("hidden", !isOwnStatus);
+      document.getElementById("msStatusViewsSheet").classList.add("hidden");
+
+      // Record viewer if viewing someone else's status
+      if (!isOwnStatus && fbDb && currentStudent) {
+        fbDb.ref(`statuses/${s.id}/views/${currentStudent.uid}`).set({
+          name: currentStudent.name || "Student",
+          username: currentStudent.username || "",
+          dpUrl: currentStudent.dpUrl || "",
+          ts: Date.now()
+        }).catch(() => {});
+      }
+
+      // Show "👁️ X views" pill on own status
+      const viewsBar = document.getElementById("msStatusViewsBar");
+      if (isOwnStatus) {
+        const viewList = s.views ? Object.values(s.views) : [];
+        document.getElementById("msStatusViewsCountLbl").textContent = `${viewList.length} view${viewList.length === 1 ? "" : "s"}`;
+        viewsBar.classList.remove("hidden");
+      } else {
+        viewsBar.classList.add("hidden");
+      }
 
       const contentEl = document.getElementById("msStatusViewContent");
       contentEl.classList.remove("ms-status-enter-next", "ms-status-enter-prev");
@@ -8501,6 +8920,46 @@
       await fbDb.ref("statuses/" + s.id).remove();
       showToast("Status deleted.", "info");
       closeStatusViewer();
+    });
+
+    function forwardCurrentStatus() {
+      const reel = groupedStatusReels[activeReelIdx];
+      const s = reel && reel.items[activeSlideIdx];
+      if (!s) return;
+      const fwdText = s.text ? `📢 Status: ${s.text}` : (s.videoFileId ? "📢 Forwarded Status Video" : "📢 Forwarded Status Photo");
+      const fwdFile = s.videoFileId
+        ? { fileId: s.videoFileId, fileName: "Status_Video.mp4", mimeType: s.videoMimeType || "video/mp4", downloadUrl: `https://drive.google.com/uc?export=download&id=${s.videoFileId}` }
+        : (s.photoUrl ? { fileName: "Status_Photo.jpg", mimeType: "image/jpeg", downloadUrl: s.photoUrl, driveUrl: s.photoUrl } : null);
+      closeStatusViewer();
+      openForwardModalForMsg({ text: fwdText, enc: false, file: fwdFile });
+    }
+    document.getElementById("msForwardStatusBtn").addEventListener("click", forwardCurrentStatus);
+    document.getElementById("msSheetForwardStatusBtn").addEventListener("click", forwardCurrentStatus);
+
+    document.getElementById("msOpenStatusViewsBtn").addEventListener("click", () => {
+      const reel = groupedStatusReels[activeReelIdx];
+      const s = reel && reel.items[activeSlideIdx];
+      if (!s) return;
+      statusPaused = true;
+      if (activeStatusVideoEl) activeStatusVideoEl.pause();
+      const views = s.views ? Object.keys(s.views).map((uid) => ({ uid, ...s.views[uid] })).sort((a, b) => (b.ts || 0) - (a.ts || 0)) : [];
+      document.getElementById("msStatusViewsSheetCount").textContent = String(views.length);
+      document.getElementById("msStatusViewsList").innerHTML = views.length === 0
+        ? `<div class="text-center text-xs text-slate-400 py-6">No one has viewed this status yet.</div>`
+        : views.map((v) => `
+            <div class="flex items-center gap-3 p-2.5 rounded-2xl bg-white/5 border border-white/10">
+              ${avatarHtml(v, (v.name || "S").slice(0, 2).toUpperCase(), "w-10 h-10")}
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-extrabold text-white truncate">${escapeHtml(v.name || "Student")}</div>
+                <div class="text-[10px] text-slate-400 truncate">${v.username ? "@" + escapeHtml(v.username) + " • " : ""}${formatRelativeTime(v.ts)}</div>
+              </div>
+            </div>`).join("");
+      document.getElementById("msStatusViewsSheet").classList.remove("hidden");
+    });
+    document.getElementById("msCloseStatusViewsSheetBtn").addEventListener("click", () => {
+      document.getElementById("msStatusViewsSheet").classList.add("hidden");
+      statusPaused = false;
+      if (activeStatusVideoEl) activeStatusVideoEl.play().catch(() => {});
     });
 
     // Status Viewer Touch/Mouse Gestures:
