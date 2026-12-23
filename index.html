@@ -6814,9 +6814,16 @@
       return true;
     }
 
-    function formatLastSeen(ts) {
-      if (!ts) return "Offline";
+    function formatLastSeen(input) {
+      if (!input) return "Offline";
+      if (typeof input === "object") {
+        if (input.online) return "Online";
+        input = input.lastSeen;
+      }
+      const ts = Number(input);
+      if (!ts || !isFinite(ts)) return "Offline";
       const d = new Date(ts);
+      if (isNaN(d.getTime())) return "Offline";
       const diff = Date.now() - ts;
       if (diff < 60000) return "Last seen just now";
       if (diff < 3600000) return `Last seen ${Math.floor(diff / 60000)}m ago`;
