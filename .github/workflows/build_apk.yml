@@ -50,7 +50,8 @@ jobs:
 
           # Generate crisp native Android launcher icons from lumina-icon.png in repo root
           if [ -f "lumina-icon.png" ]; then
-            echo "Using lumina-icon.png as Android App Launcher Icon"
+            echo "Installing Pillow & generating Android App Launcher Icons from lumina-icon.png..."
+            python3 -m pip install --quiet pillow || pip3 install --quiet --break-system-packages pillow
             python3 - << 'PYEOF'
           from PIL import Image, ImageDraw
           import os
@@ -67,7 +68,6 @@ jobs:
               os.makedirs(out_dir, exist_ok=True)
               resized = src.resize((size, size), Image.LANCZOS)
               resized.save(f"{out_dir}/ic_launcher.png")
-              # Circular round icon
               mask = Image.new("L", (size, size), 0)
               draw = ImageDraw.Draw(mask)
               draw.ellipse((0, 0, size, size), fill=255)
@@ -329,7 +329,6 @@ jobs:
                   settings.javaScriptCanOpenWindowsAutomatically = true
                   settings.setSupportMultipleWindows(false)
                   settings.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
-                  // Clean User-Agent so Google Sign-In works smoothly inside the native app
                   settings.userAgentString = settings.userAgentString.replace("; wv", "")
 
                   CookieManager.getInstance().setAcceptCookie(true)
@@ -444,7 +443,7 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 --decode > android-app/app/release.keystore
+            printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > android-app/app/release.keystore
             echo "Using permanent Release Keystore from GitHub Secrets."
           else
             echo "::warning::KEYSTORE_BASE64 secret not set. Generating a temporary Release Keystore for this build."
@@ -474,7 +473,9 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: gradle assembleRelease --no-daemon
+        run: |
+          yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          gradle assembleRelease --no-daemon
 
       - name: Upload Lumina Release APK Artifact
         uses: actions/upload-artifact@v4
