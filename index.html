@@ -350,6 +350,42 @@
         padding-top: max(env(safe-area-inset-top, 0px), 42px);
       }
     }
+  
+    /* === Lumina v11 Premium Animations, Apple Emojis, Single-Emoji Bounce & Custom Fonts === */
+    .ms-apple-emoji {
+      font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+    }
+    @keyframes msMsgSendIn {
+      0% { opacity: 0; transform: translate3d(18px, 14px, 0) scale(0.92); }
+      70% { opacity: 1; transform: translate3d(-2px, -1px, 0) scale(1.01); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes msMsgRecvIn {
+      0% { opacity: 0; transform: translate3d(-18px, 14px, 0) scale(0.92); }
+      70% { opacity: 1; transform: translate3d(2px, -1px, 0) scale(1.01); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    .ms-anim-send { animation: msMsgSendIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .ms-anim-recv { animation: msMsgRecvIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+    @keyframes msTelegramEmojiBounce {
+      0% { transform: scale(0.4) rotate(-10deg); opacity: 0; }
+      45% { transform: scale(1.28) rotate(8deg); opacity: 1; }
+      70% { transform: scale(0.92) rotate(-4deg); }
+      85% { transform: scale(1.08) rotate(2deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    @keyframes msTelegramEmojiFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-4px) scale(1.07); }
+    }
+    .ms-big-emoji {
+      font-size: 3.4rem;
+      line-height: 1.15;
+      display: inline-block;
+      animation: msTelegramEmojiBounce 0.55s cubic-bezier(0.22, 1, 0.36, 1) both, msTelegramEmojiFloat 2.4s ease-in-out 0.6s infinite;
+      filter: drop-shadow(0 6px 14px rgba(0,0,0,0.45));
+    }
   </style>
   <style id="adminCustomCssTag"></style>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
@@ -433,6 +469,9 @@
       transition-duration: 0.01ms !important;
     }
   </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Cookie&family=Courgette&family=DM+Sans:wght@400;600;700&family=Dancing+Script:wght@600&family=Great+Vibes&family=Inter:wght@400;600;700&family=Kaushan+Script&family=Lato:wght@400;700&family=Lobster&family=Montserrat:wght@400;600;700&family=Nunito:wght@400;600;700&family=Outfit:wght@400;600;700&family=Pacifico&family=Playfair+Display:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Poppins:wght@400;600;700&family=Roboto:wght@400;500;700&family=Sacramento&family=Satisfy&display=swap" rel="stylesheet" />
 </head>
 <body class="antialiased selection:bg-sky-400 selection:text-slate-950">
 
@@ -802,10 +841,10 @@
               </div>
             </button>
           </div>
-          <div class="flex items-center gap-1.5">
-            <button id="msChatMuteBtn" type="button" title="Mute / Unmute Chat" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/15 flex items-center justify-center text-xs transition cursor-pointer">🔔</button>
-            <button id="msChatPinBtn" type="button" title="Pin / Unpin Chat" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/15 flex items-center justify-center text-xs transition cursor-pointer">📌</button>
-            <button id="msChatBlockBtn" type="button" class="hidden px-2.5 py-1.5 rounded-full text-[11px] font-bold bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/35 text-rose-200 transition cursor-pointer">Block</button>
+          <div class="hidden items-center gap-1.5">
+            <button id="msChatMuteBtn" type="button"></button>
+            <button id="msChatPinBtn" type="button"></button>
+            <button id="msChatBlockBtn" type="button"></button>
           </div>
         </div>
 
@@ -875,8 +914,12 @@
             class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/15 border border-white/10 flex items-center justify-center shrink-0 transition cursor-pointer text-lg">
             ＋
           </button>
+          <button id="msEmojiToggleBtn" type="button" title="Emojis &amp; Stickers"
+            class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/15 border border-white/10 flex items-center justify-center shrink-0 transition cursor-pointer text-lg ms-apple-emoji">
+            😊
+          </button>
           <input id="msChatMsgInput" type="text" autocomplete="off" placeholder="Message"
-            class="flex-1 px-4 py-2.5 rounded-full bg-slate-950/75 border border-white/10 focus:border-emerald-400/70 outline-none text-base text-white placeholder-slate-400" />
+            class="flex-1 min-w-0 px-4 py-2.5 rounded-full bg-slate-950/75 border border-white/10 focus:border-emerald-400/70 outline-none text-base text-white placeholder-slate-400" />
           <button id="msVoiceStartBtn" type="button" title="Record Voice Message"
             class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/15 border border-white/10 flex items-center justify-center shrink-0 transition cursor-pointer">
             🎤
@@ -886,6 +929,37 @@
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
           </button>
         </form>
+        <!-- WhatsApp-Style Emoji & Sticker Drawer -->
+        <div id="msEmojiStickerDrawer" class="hidden flex-col lg-pane border-t border-white/10 h-72 z-20 shrink-0">
+          <div class="flex items-center justify-between px-3 py-2 border-b border-white/10">
+            <div class="flex items-center gap-1.5 bg-slate-950/80 p-1 rounded-full border border-white/10">
+              <button id="msDrawerTabEmoji" type="button" class="px-3.5 py-1 rounded-full text-xs font-extrabold bg-emerald-500 text-slate-950 cursor-pointer">😊 Emojis</button>
+              <button id="msDrawerTabSticker" type="button" class="px-3.5 py-1 rounded-full text-xs font-extrabold text-slate-300 cursor-pointer">✨ Stickers</button>
+              <button id="msDrawerTabFavSticker" type="button" class="px-3 py-1 rounded-full text-xs font-extrabold text-slate-300 cursor-pointer">⭐ Favs</button>
+            </div>
+            <button id="msCloseEmojiDrawerBtn" type="button" class="w-7 h-7 rounded-full bg-white/10 text-slate-300 text-xs font-bold flex items-center justify-center cursor-pointer">✕</button>
+          </div>
+          <!-- Emoji Pane (Top 30 Recently Used + Full Apple Emoji Grid) -->
+          <div id="msDrawerPaneEmoji" class="flex-1 overflow-y-auto ms-chat-scroll p-3 space-y-3 ms-apple-emoji">
+            <div id="msRecentEmojiWrap" class="hidden">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5 font-sans">Recently Used (Top 30)</div>
+              <div id="msRecentEmojiGrid" class="grid grid-cols-8 gap-1.5 text-2xl text-center"></div>
+            </div>
+            <div>
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5 font-sans">All Emojis</div>
+              <div id="msAllEmojiGrid" class="grid grid-cols-8 gap-1.5 text-2xl text-center"></div>
+            </div>
+          </div>
+          <!-- Stickers Pane (+ Create Sticker + Created Stickers) -->
+          <div id="msDrawerPaneSticker" class="hidden flex-1 overflow-y-auto ms-chat-scroll p-3">
+            <div id="msStickerGrid" class="grid grid-cols-4 gap-2.5"></div>
+            <input id="msCreateStickerFileInput" type="file" accept="image/*" class="hidden" />
+          </div>
+          <!-- Favorite Stickers Pane -->
+          <div id="msDrawerPaneFavSticker" class="hidden flex-1 overflow-y-auto ms-chat-scroll p-3">
+            <div id="msFavStickerGrid" class="grid grid-cols-4 gap-2.5"></div>
+          </div>
+        </div>
       </section>
     </div>
 
@@ -1124,6 +1198,15 @@
           </div>
           <span class="text-emerald-300 font-bold">›</span>
         </button>
+        <button id="msInviteFriendBtn" type="button"
+          class="w-full flex items-center gap-3 p-3 rounded-2xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-left transition cursor-pointer">
+          <div class="w-10 h-10 rounded-full bg-sky-500 text-slate-950 flex items-center justify-center text-lg font-black shrink-0">🔗</div>
+          <div class="min-w-0 flex-1">
+            <div class="text-sm font-extrabold text-white">Invite Friend</div>
+            <div class="text-[11px] text-sky-200">Share Mind Spark &amp; Lumina link</div>
+          </div>
+          <span class="text-sky-300 font-bold">›</span>
+        </button>
         <input id="msNewChatSearchInput" type="text" placeholder="Search by @username, name, or phone..."
           class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-white/15 focus:border-emerald-400 outline-none text-base text-white" />
         <div id="msNewChatResults" class="max-h-72 overflow-y-auto space-y-2"></div>
@@ -1163,6 +1246,65 @@
         <button id="msCloseDriveAudioFallbackBtn" type="button" class="w-7 h-7 rounded-full bg-rose-500/25 text-rose-200 text-xs font-bold flex items-center justify-center cursor-pointer">✕</button>
       </div>
       <iframe id="msDriveAudioFallbackFrame" src="about:blank" allow="autoplay" class="w-full h-16 rounded-xl border border-white/10 bg-black"></iframe>
+    </div>
+
+    
+    <!-- Full-Screen Profile Picture / Cover Photo Viewer -->
+    <div id="msFullImageModal" class="fixed inset-0 z-[97] hidden flex-col items-center justify-center p-4 bg-black/95 backdrop-blur-xl">
+      <button id="msCloseFullImageBtn" type="button" class="absolute top-12 right-4 w-10 h-10 rounded-full bg-white/15 text-white font-bold flex items-center justify-center cursor-pointer z-10">✕</button>
+      <div id="msFullImageTitle" class="text-xs font-extrabold text-slate-300 mb-3">Profile Picture</div>
+      <img id="msFullImageEl" src="" alt="" class="max-w-full max-h-[78vh] rounded-2xl object-contain shadow-2xl" />
+    </div>
+
+    <!-- High-Quality Interactive Profile Picture Cropper Modal -->
+    <div id="msProfileCropModal" class="fixed inset-0 z-[96] hidden items-center justify-center p-4 bg-black/90 backdrop-blur-xl">
+      <div class="w-full max-w-sm lg-card rounded-3xl p-5 space-y-4 text-white">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-extrabold">Crop Profile Picture (HD)</h3>
+          <button id="msCancelCropBtn" type="button" class="w-8 h-8 rounded-full bg-white/10 text-slate-300 font-bold">✕</button>
+        </div>
+        <div class="relative mx-auto w-64 h-64 rounded-full overflow-hidden border-2 border-emerald-400 bg-black touch-none cursor-grab" id="msCropStage">
+          <canvas id="msCropPreviewCanvas" width="256" height="256" class="w-full h-full"></canvas>
+        </div>
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-[11px] font-bold text-slate-300">
+            <span>Drag image to position</span><span>Zoom</span>
+          </div>
+          <input id="msCropZoomSlider" type="range" min="1" max="3" step="0.02" value="1" class="w-full accent-emerald-400" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="msCropUseOriginalBtn" type="button" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-extrabold cursor-pointer">Keep Full</button>
+          <button id="msCropSaveBtn" type="button" class="py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer">Save HD Photo</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add / Edit Contact Custom Name & Phone Modal -->
+    <div id="msContactEditModal" class="fixed inset-0 z-[95] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+      <div class="w-full max-w-sm lg-card rounded-3xl p-5 space-y-3.5 text-white">
+        <div class="flex items-center justify-between">
+          <h3 id="msContactEditTitle" class="text-base font-extrabold">Save Contact</h3>
+          <button id="msCloseContactEditBtn" type="button" class="text-slate-400 font-bold px-2">✕</button>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Custom Contact Name</label>
+          <input id="msContactEditNameIn" type="text" placeholder="Enter name..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-base text-white outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Phone Number (Optional)</label>
+          <input id="msContactEditPhoneIn" type="text" placeholder="e.g. 077 123 4567" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-base text-white outline-none" />
+        </div>
+        <button id="msSaveContactEditBtn" type="button" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm cursor-pointer">Save Contact</button>
+      </div>
+    </div>
+
+    <!-- Sticker Preview & Add to Favorites Modal -->
+    <div id="msStickerActionModal" class="fixed inset-0 z-[95] hidden items-center justify-center p-4 ms-wa-blur-backdrop">
+      <div class="w-full max-w-xs lg-card rounded-3xl p-5 space-y-3.5 text-center" onclick="event.stopPropagation()">
+        <img id="msStickerActionImg" src="" alt="" class="w-40 h-40 mx-auto object-contain rounded-2xl" />
+        <button id="msStickerFavToggleBtn" type="button" class="w-full py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-sm cursor-pointer">⭐ Add to Favorites</button>
+        <button id="msCloseStickerActionBtn" type="button" class="w-full py-2 rounded-xl bg-white/10 text-xs font-bold text-slate-300 cursor-pointer">Close</button>
+      </div>
     </div>
 
     <!-- Group Info & Admin Management Modal -->
@@ -6550,9 +6692,31 @@
       } catch (e) {}
     }
 
+    let lastBackNavTs = 0;
+    function exitActiveChatRoomToList() {
+      const mainPane = document.getElementById("msChatMain");
+      const sidePane = document.getElementById("msChatSidebar");
+      if (mainPane) { mainPane.classList.add("hidden"); mainPane.classList.remove("flex"); }
+      if (sidePane) sidePane.classList.remove("hidden");
+      document.getElementById("msEmojiStickerDrawer").classList.add("hidden");
+      if (activeMsgRef) { activeMsgRef.off(); activeMsgRef = null; }
+      activeChatId = null;
+      activePeerUid = null;
+      renderChatList();
+    }
+
     function handleGlobalBackNavigation() {
+      const now = Date.now();
+      if (now - lastBackNavTs < 420) return true; // Prevent double-fire on iOS swipe + popstate
+      lastBackNavTs = now;
+
+      const quickCloseIds = ["msFullImageModal", "msProfileCropModal", "msContactEditModal", "msStickerActionModal", "msMsgActionModal", "msChatPeekModal", "msGroupInfoModal", "msNewGroupModal", "msNewChatModal", "msForwardModal", "msMediaCaptionModal"];
+      for (const id of quickCloseIds) {
+        const el = document.getElementById(id);
+        if (el && !el.classList.contains("hidden")) { el.classList.add("hidden"); el.classList.remove("flex"); return true; }
+      }
       const lb = document.getElementById("msMediaLightbox");
-      if (lb && !lb.classList.contains("hidden")) { lb.classList.add("hidden"); lb.classList.remove("flex"); return true; }
+      if (lb && !lb.classList.contains("hidden")) { lb.classList.add("hidden"); lb.classList.remove("flex"); document.getElementById("msLightboxStage").innerHTML = ""; return true; }
       const sv = document.getElementById("msStatusViewerModal");
       if (sv && !sv.classList.contains("hidden")) { closeStatusViewer(); return true; }
       const ci = document.getElementById("msContactInfoModal");
@@ -6562,10 +6726,8 @@
       const chatOv = document.getElementById("msChatOverlay");
       if (chatOv && !chatOv.classList.contains("hidden")) {
         const mainPane = document.getElementById("msChatMain");
-        const sidePane = document.getElementById("msChatSidebar");
-        if (window.innerWidth < 768 && mainPane && !mainPane.classList.contains("hidden")) {
-          mainPane.classList.add("hidden");
-          sidePane.classList.remove("hidden");
+        if (mainPane && !mainPane.classList.contains("hidden") && window.innerWidth < 768) {
+          exitActiveChatRoomToList();
           return true;
         }
         closeCommunityChatOverlay();
@@ -7143,7 +7305,7 @@
         const unread = Math.max(0, (commG.msgSeq || 0) - (readSeq[COMMUNITY_GROUP_ID] || 0));
         rows.push(`
           <button type="button" data-chat-open="${COMMUNITY_GROUP_ID}" data-chat-type="group"
-            class="w-full flex items-center gap-3 p-3 rounded-2xl text-left transition cursor-pointer ${activeChatId === COMMUNITY_GROUP_ID ? 'bg-emerald-500/20 border border-emerald-400/40' : 'hover:bg-white/5 border border-transparent'}">
+            class="w-full flex items-center gap-3.5 px-3.5 py-3.5 border-b border-white/10 text-left transition cursor-pointer ${activeChatId === COMMUNITY_GROUP_ID ? 'bg-white/10' : 'hover:bg-white/5'}">
             <div class="w-11 h-11 rounded-full bg-gradient-to-br from-amber-400 via-emerald-500 to-sky-600 flex items-center justify-center text-lg font-black shrink-0 shadow-md">⚡</div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-2">
@@ -7172,7 +7334,7 @@
         const unread = Math.max(0, (g.msgSeq || 0) - (readSeq[g.gid] || 0));
         rows.push(`
           <button type="button" data-chat-open="${g.gid}" data-chat-type="group"
-            class="w-full flex items-center gap-3 p-3 rounded-2xl text-left transition cursor-pointer ${activeChatId === g.gid ? 'bg-emerald-500/20 border border-emerald-400/40' : 'hover:bg-white/5 border border-transparent'}">
+            class="w-full flex items-center gap-3.5 px-3.5 py-3.5 border-b border-white/10 text-left transition cursor-pointer ${activeChatId === g.gid ? 'bg-white/10' : 'hover:bg-white/5'}">
             <div class="w-11 h-11 rounded-full bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-base font-black shrink-0 shadow-md overflow-hidden">${g.dpUrl ? `<img src="${escapeHtml(g.dpUrl)}" class="w-full h-full object-cover" />` : "👥"}</div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-2">
@@ -7195,7 +7357,9 @@
       }).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.updatedAt || 0) - (a.updatedAt || 0));
 
       dmEntries.forEach((entry) => {
-        const peer = allChatUsersMap[entry.peerUid] || { name: entry.peerName || "Student", username: "" };
+        const savedC = myContactsMap[entry.peerUid];
+        const basePeer = allChatUsersMap[entry.peerUid] || { name: entry.peerName || "Student", username: "" };
+        const peer = savedC && savedC.name ? { ...basePeer, name: savedC.name } : basePeer;
         if (q && !(peer.name + " " + (peer.username || "")).toLowerCase().includes(q)) return;
         const pres = presenceMap[entry.peerUid];
         const isOnline = Boolean(pres && pres.online && canSeePeerLastSeen(peer));
@@ -7203,18 +7367,18 @@
         const unread = Number(entry.unreadCount || 0);
         rows.push(`
           <button type="button" data-chat-open="${entry.roomId}" data-chat-type="dm" data-peer-uid="${entry.peerUid}"
-            class="w-full flex items-center gap-3 p-3 rounded-2xl text-left transition cursor-pointer ${activeChatId === entry.roomId ? 'bg-emerald-500/20 border border-emerald-400/40' : 'hover:bg-white/5 border border-transparent'}">
+            class="w-full flex items-center gap-3.5 px-3.5 py-3.5 border-b border-white/10 text-left transition cursor-pointer ${activeChatId === entry.roomId ? 'bg-white/10' : 'hover:bg-white/5'}">
             <div class="relative shrink-0">
               ${avatarHtml(peer, (peer.name || "S").slice(0, 2).toUpperCase())}
               <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-slate-950 ${isOnline ? 'bg-emerald-400' : 'bg-slate-600'}"></span>
             </div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-sm font-extrabold text-white truncate">${escapeHtml(peer.name || "Student")}</span>
+                <span class="text-[15px] font-bold text-white truncate">${escapeHtml(peer.name || "Student")}</span>
                 <span class="text-[10px] ${unread > 0 ? 'text-emerald-400 font-bold' : 'text-slate-400'} shrink-0">${isMuted ? "🔇 " : ""}${entry.pinned ? "📌 " : ""}${entry.updatedAt ? new Date(entry.updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""}</span>
               </div>
               <div class="flex items-center justify-between gap-2 mt-0.5">
-                <span class="text-[11px] ${unread > 0 ? 'text-white font-semibold' : 'text-slate-400'} truncate">${escapeHtml(entry.lastPreview || "Tap to chat")}</span>
+                <span class="text-[13px] ${unread > 0 ? 'text-white font-semibold' : 'text-slate-400'} truncate">${escapeHtml(entry.lastPreview || "Tap to chat")}</span>
                 ${unread > 0 ? `<span class="min-w-[20px] h-5 px-1.5 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-black flex items-center justify-center shrink-0">${unread > 99 ? "99+" : unread}</span>` : ""}
               </div>
             </div>
@@ -7767,7 +7931,7 @@
             } else if (mt.startsWith("audio/")) {
               const isVoice = String(m.file.fileName || "").startsWith("Voice_");
               mediaHtml = `
-                <div data-audio-player="${m.id}" class="mb-1.5 p-2.5 rounded-2xl bg-black/30 border border-white/10 min-w-[220px] max-w-[260px]" onclick="event.stopPropagation()">
+                <div data-audio-player="${m.id}" class="mb-1.5 p-2.5 rounded-2xl bg-black/30 border border-white/10 min-w-[220px] max-w-[260px]">
                   <div class="text-[10px] font-bold text-emerald-300 mb-1.5 truncate">${isVoice ? "🎤 Voice Message" : "🎵 " + escapeHtml(m.file.fileName || "Audio")}</div>
                   <div class="flex items-center gap-2.5">
                     <button type="button" data-audio-toggle="${m.id}" class="w-9 h-9 rounded-full bg-emerald-500 text-slate-950 font-black flex items-center justify-center shrink-0 cursor-pointer">▶</button>
@@ -7836,15 +8000,25 @@
               </button>`;
           }
 
+          const isStickerMsg = Boolean(!m.deletedForAll && m.file && m.file.isSticker && m.file.stickerData);
+          const trimmedDisp = String(displayText || "").trim();
+          const isSingleEmoji = !m.deletedForAll && !m.file && trimmedDisp.length > 0 && trimmedDisp.length <= 8 && /^(?:\p{Extended_Pictographic}\uFE0F?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*)$/u.test(trimmedDisp);
+
+          if (isStickerMsg) {
+            mediaHtml = `<button type="button" data-open-sticker="${m.id}" class="block cursor-pointer"><img src="${escapeHtml(m.file.stickerData)}" class="w-36 h-36 object-contain rounded-2xl drop-shadow-xl" /></button>`;
+          }
+
           htmlParts.push(`
-            <div class="flex ${isMe ? 'justify-end' : 'justify-start items-start gap-2'} ms-msg-pop">
+            <div class="flex ${isMe ? 'justify-end' : 'justify-start items-start gap-2'} ${isMe ? 'ms-anim-send' : 'ms-anim-recv'}">
               ${grpAvatarHtml}
               <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'} max-w-[82%] sm:max-w-[70%]">
-                <div data-msg-bubble="${m.id}" class="w-full px-3.5 py-2 cursor-pointer ${isMe ? 'ms-wa-bubble-me' : 'ms-wa-bubble-them'}">
+                <div data-msg-bubble="${m.id}" class="w-full ${isStickerMsg || isSingleEmoji ? 'px-2 py-1 bg-transparent border-none shadow-none' : 'px-3.5 py-2 ' + (isMe ? 'ms-wa-bubble-me' : 'ms-wa-bubble-them')} cursor-pointer">
                   ${grpHeaderHtml}
                   ${replyHtml}
                   ${mediaHtml}
-                  ${displayText ? `<div class="text-sm leading-relaxed break-words whitespace-pre-wrap ${m.deletedForAll ? 'italic opacity-70' : ''}">${escapeHtml(displayText)}</div>` : ""}
+                  ${isSingleEmoji
+                    ? `<div class="ms-big-emoji ms-apple-emoji">${escapeHtml(trimmedDisp)}</div>`
+                    : (displayText ? `<div class="text-sm leading-relaxed break-words whitespace-pre-wrap ms-apple-emoji ${m.deletedForAll ? 'italic opacity-70' : ''}">${escapeHtml(displayText)}</div>` : "")}
                   <div class="text-[10px] opacity-80 text-right mt-0.5">${timeStr}${tickHtml}</div>
                 </div>
                 ${reactHtml}
@@ -8124,54 +8298,101 @@
     }
 
     // ---- Contact Info Modal (WhatsApp Style!) ----
+    function openFullImageViewer(src, title) {
+      if (!src) return;
+      document.getElementById("msFullImageTitle").textContent = title || "Photo";
+      document.getElementById("msFullImageEl").src = src;
+      const m = document.getElementById("msFullImageModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+    document.getElementById("msCloseFullImageBtn").addEventListener("click", () => { document.getElementById("msFullImageModal").classList.add("hidden"); });
+    document.getElementById("msFullImageModal").addEventListener("click", (e) => { if (e.target.id === "msFullImageModal") document.getElementById("msFullImageModal").classList.add("hidden"); });
+
+    let editingContactUid = null;
+    function openContactEditModal(uid, defaultName, defaultPhone, isEditing) {
+      editingContactUid = uid;
+      document.getElementById("msContactEditTitle").textContent = isEditing ? "✏️ Edit Contact" : "+ Add to Contacts";
+      document.getElementById("msContactEditNameIn").value = defaultName || "";
+      document.getElementById("msContactEditPhoneIn").value = defaultPhone || "";
+      const m = document.getElementById("msContactEditModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+    document.getElementById("msCloseContactEditBtn").addEventListener("click", () => document.getElementById("msContactEditModal").classList.add("hidden"));
+    document.getElementById("msSaveContactEditBtn").addEventListener("click", async () => {
+      if (!editingContactUid || !fbDb || !currentStudent) return;
+      const cName = document.getElementById("msContactEditNameIn").value.trim() || "Student";
+      const cPhone = document.getElementById("msContactEditPhoneIn").value.trim();
+      await fbDb.ref(`contacts/${currentStudent.uid}/${editingContactUid}`).set({ name: cName, phone: cPhone, addedAt: Date.now() });
+      document.getElementById("msContactEditModal").classList.add("hidden");
+      showToast("Contact saved!", "success");
+      renderChatList();
+      renderLuminaContacts();
+      openContactInfoModal(editingContactUid);
+    });
+
     function openContactInfoModal(explicitUid) {
       const targetUid = typeof explicitUid === "string" && explicitUid ? explicitUid : (activeChatType === "dm" ? activePeerUid : null);
       if (!targetUid) return;
       const targetChatId = currentStudent ? getDmRoomId(currentStudent.uid, targetUid) : activeChatId;
-      const peer = allChatUsersMap[targetUid] || { uid: targetUid, name: "Student" };
-      const isContact = Boolean(myContactsMap[targetUid]);
+      const rawPeer = allChatUsersMap[targetUid] || { uid: targetUid, name: "Student" };
+      const savedContact = myContactsMap[targetUid] || null;
+      const peer = { ...rawPeer, name: (savedContact && savedContact.name) ? savedContact.name : (rawPeer.name || "Student") };
+      const isContact = Boolean(savedContact);
       const isPinned = Boolean(myPinsMap[targetChatId]);
+      const isMuted = Boolean(myMutedMap[targetChatId]);
       const isBlocked = Boolean(myBlockedMap[targetUid]);
-      const mediaItems = activeMessagesList.filter((m) => m.file && !m.deletedForAll && !m.file.viewOnce);
+      const mediaItems = activeMessagesList.filter((m) => m.file && !m.deletedForAll && !m.file.viewOnce && !m.file.isSticker);
       pushNavState("lumina_contact_info");
+
+      const displayPhone = (savedContact && savedContact.phone) ? savedContact.phone : (!rawPeer.hidePhone && rawPeer.phone ? rawPeer.phone : "");
 
       const body = document.getElementById("msContactInfoBody");
       body.innerHTML = `
         <div class="relative">
-          <div class="h-32 w-full bg-gradient-to-r from-emerald-600 via-teal-600 to-sky-700 bg-cover bg-center" style="${peer.coverUrl ? `background-image:url(${escapeHtml(peer.coverUrl)})` : ''}"></div>
-          <button id="msCloseContactInfoBtn" type="button" class="absolute top-3 left-3 w-9 h-9 rounded-full bg-black/55 text-white font-bold flex items-center justify-center">←</button>
-          <div class="flex flex-col items-center -mt-12 px-5 pb-4 text-center">
-            <div class="w-24 h-24 rounded-full border-4 border-slate-950 overflow-hidden bg-slate-800 shadow-xl flex items-center justify-center text-2xl font-black">
-              ${peer.dpUrl ? `<img src="${escapeHtml(peer.dpUrl)}" class="w-full h-full object-cover" />` : escapeHtml((peer.name || "S").slice(0, 2).toUpperCase())}
+          <div id="ciCoverTap" class="h-36 w-full bg-gradient-to-r from-emerald-600 via-teal-600 to-sky-700 bg-cover bg-center ${rawPeer.coverUrl ? 'cursor-pointer' : ''}" style="${rawPeer.coverUrl ? `background-image:url(${escapeHtml(rawPeer.coverUrl)})` : ''}"></div>
+          <button id="msCloseContactInfoBtn" type="button" class="absolute top-3 left-3 w-9 h-9 rounded-full bg-black/55 text-white font-bold flex items-center justify-center cursor-pointer">←</button>
+          <div class="absolute top-3 right-3">
+            <button id="ciThreeDotsBtn" type="button" class="w-9 h-9 rounded-full bg-black/55 text-white font-bold flex items-center justify-center cursor-pointer text-lg">⋮</button>
+            <div id="ciThreeDotsMenu" class="hidden absolute right-0 mt-1.5 w-44 rounded-2xl bg-slate-900/95 border border-white/15 shadow-2xl overflow-hidden text-xs font-bold z-20">
+              <button id="ciEditContactMenuBtn" type="button" class="w-full px-3.5 py-2.5 text-left hover:bg-white/10 flex items-center gap-2 cursor-pointer">✏️ ${isContact ? "Edit Contact" : "Save Contact"}</button>
+              ${isContact ? `<button id="ciRemoveContactMenuBtn" type="button" class="w-full px-3.5 py-2.5 text-left hover:bg-rose-500/20 text-rose-300 flex items-center gap-2 cursor-pointer">🗑️ Remove Contact</button>` : ""}
             </div>
+          </div>
+          <div class="flex flex-col items-center -mt-12 px-5 pb-4 text-center">
+            <button id="ciDpTap" type="button" class="w-24 h-24 rounded-full border-4 border-slate-950 overflow-hidden bg-slate-800 shadow-xl flex items-center justify-center text-2xl font-black cursor-pointer">
+              ${rawPeer.dpUrl ? `<img src="${escapeHtml(rawPeer.dpUrl)}" class="w-full h-full object-cover" />` : escapeHtml((peer.name || "S").slice(0, 2).toUpperCase())}
+            </button>
             <h3 class="text-xl font-black text-white mt-2">${escapeHtml(peer.name || "Student")}</h3>
-            <div class="text-xs font-bold text-emerald-300">@${escapeHtml(peer.username || "student")} ${peer.year ? "• " + escapeHtml(peer.year) + " A/L" : ""}</div>
-            ${!peer.hidePhone && peer.phone ? `<div class="text-xs font-mono text-slate-300 mt-1">📞 ${escapeHtml(peer.phone)}</div>` : `<div class="text-[11px] text-slate-400 mt-1">Phone number hidden</div>`}
+            <div class="text-xs font-bold text-emerald-300">@${escapeHtml(rawPeer.username || "student")} ${rawPeer.year ? "• " + escapeHtml(rawPeer.year) + " A/L" : ""}</div>
+            ${displayPhone ? `<div class="text-xs font-mono text-slate-300 mt-1">📞 ${escapeHtml(displayPhone)}</div>` : `<div class="text-[11px] text-slate-400 mt-1">Phone number hidden</div>`}
           </div>
         </div>
 
         <div class="px-5 pb-5 space-y-3">
           <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-white/10">
             <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">About</div>
-            <div class="text-xs text-slate-200 leading-relaxed">${escapeHtml(peer.about || "Using Lumina on Mind Spark ⚡")}</div>
-            ${(peer.tiktok || peer.facebook) ? `
+            <div class="text-xs text-slate-200 leading-relaxed">${escapeHtml(rawPeer.about || "Using Lumina on Mind Spark ⚡")}</div>
+            ${(rawPeer.tiktok || rawPeer.facebook) ? `
               <div class="flex flex-wrap gap-2 mt-2.5">
-                ${peer.tiktok ? `<a href="${escapeHtml(peer.tiktok)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-full text-[11px] font-bold bg-pink-500/20 border border-pink-400/35 text-pink-200">🎵 TikTok</a>` : ""}
-                ${peer.facebook ? `<a href="${escapeHtml(peer.facebook)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-full text-[11px] font-bold bg-blue-500/20 border border-blue-400/35 text-blue-200">📘 Facebook</a>` : ""}
+                ${rawPeer.tiktok ? `<a href="${escapeHtml(rawPeer.tiktok)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-full text-[11px] font-bold bg-pink-500/20 border border-pink-400/35 text-pink-200">🎵 TikTok</a>` : ""}
+                ${rawPeer.facebook ? `<a href="${escapeHtml(rawPeer.facebook)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-full text-[11px] font-bold bg-blue-500/20 border border-blue-400/35 text-blue-200">📘 Facebook</a>` : ""}
               </div>
             ` : ""}
           </div>
 
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" id="ciToggleContactBtn" class="py-2.5 rounded-xl text-xs font-extrabold ${isContact ? 'bg-slate-800 text-slate-200' : 'bg-emerald-500 text-slate-950'}">${isContact ? "✓ In Contacts" : "+ Add to Contacts"}</button>
-            <button type="button" id="ciTogglePinBtn" class="py-2.5 rounded-xl text-xs font-extrabold bg-white/10 text-white">${isPinned ? "📌 Unpin Chat" : "📌 Pin Chat"}</button>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" id="ciToggleContactBtn" class="py-2.5 rounded-xl text-[11px] font-extrabold cursor-pointer ${isContact ? 'bg-slate-800 text-slate-200' : 'bg-emerald-500 text-slate-950'}">${isContact ? "✓ Saved" : "+ Add"}</button>
+            <button type="button" id="ciToggleMuteBtn" class="py-2.5 rounded-xl text-[11px] font-extrabold bg-white/10 text-white cursor-pointer">${isMuted ? "🔔 Unmute" : "🔕 Mute"}</button>
+            <button type="button" id="ciTogglePinBtn" class="py-2.5 rounded-xl text-[11px] font-extrabold bg-white/10 text-white cursor-pointer">${isPinned ? "📌 Unpin" : "📌 Pin"}</button>
           </div>
 
           <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-white/10 space-y-2">
             <div class="text-xs font-extrabold text-white">🎨 Custom Wallpaper for This Chat</div>
             <div class="grid grid-cols-3 gap-1.5">
               ${["ms-wp-default", "ms-wp-emerald", "ms-wp-midnight", "ms-wp-aurora", "ms-wp-ocean", "ms-wp-obsidian"].map((w) =>
-                `<button type="button" data-chat-wp-set="${w}" class="h-8 rounded-lg ${w} border border-white/25 text-[9px] font-bold">${w.replace("ms-wp-", "")}</button>`
+                `<button type="button" data-chat-wp-set="${w}" class="h-8 rounded-lg ${w} border border-white/25 text-[9px] font-bold cursor-pointer">${w.replace("ms-wp-", "")}</button>`
               ).join("")}
             </div>
             <label class="block text-center py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-[11px] font-bold cursor-pointer">
@@ -8183,18 +8404,18 @@
           <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-white/10 space-y-2">
             <div class="flex items-center justify-between"><span class="text-xs font-extrabold text-white">Media, Music &amp; Docs</span><span class="text-xs font-bold text-emerald-300">${mediaItems.length}</span></div>
             ${mediaItems.length === 0 ? `<div class="text-[11px] text-slate-400">No media shared in this chat yet.</div>` : `
-              <div class="grid grid-cols-3 gap-1.5 max-h-40 overflow-y-auto">
-                ${mediaItems.slice(-12).reverse().map((m) => {
+              <div class="grid grid-cols-3 gap-1.5 max-h-44 overflow-y-auto">
+                ${mediaItems.slice(-18).reverse().map((m) => {
                   const mt = String(m.file.mimeType || "");
                   return mt.startsWith("image/")
-                    ? `<button type="button" data-open-lightbox="${m.id}" class="h-20 rounded-lg overflow-hidden border border-white/10"><img src="${escapeHtml(getInlineMediaUrl(m.file))}" class="w-full h-full object-cover" /></button>`
-                    : `<button type="button" data-open-lightbox="${m.id}" class="h-20 rounded-lg bg-slate-800 p-1.5 flex flex-col items-center justify-center text-center border border-white/10"><span class="text-lg">${mt.startsWith("video/") ? "🎥" : mt.startsWith("audio/") ? "🎵" : "📄"}</span><span class="text-[9px] truncate w-full">${escapeHtml(m.file.fileName || "File")}</span></button>`;
+                    ? `<button type="button" data-ci-media="${m.id}" class="h-20 rounded-lg overflow-hidden border border-white/10 cursor-pointer"><img src="${escapeHtml(getInlineMediaUrl(m.file))}" class="w-full h-full object-cover" /></button>`
+                    : `<button type="button" data-ci-media="${m.id}" class="h-20 rounded-lg bg-slate-800 p-1.5 flex flex-col items-center justify-center text-center border border-white/10 cursor-pointer"><span class="text-lg">${mt.startsWith("video/") ? "🎥" : mt.startsWith("audio/") ? "🎵" : "📄"}</span><span class="text-[9px] truncate w-full">${escapeHtml(m.file.fileName || "File")}</span></button>`;
                 }).join("")}
               </div>
             `}
           </div>
 
-          <button type="button" id="ciBlockBtn" class="w-full py-2.5 rounded-xl text-xs font-extrabold bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/35 text-rose-200">
+          <button type="button" id="ciBlockBtn" class="w-full py-2.5 rounded-xl text-xs font-extrabold bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/35 text-rose-200 cursor-pointer">
             ${isBlocked ? "Unblock " : "Block "}${escapeHtml(peer.name || "User")}
           </button>
         </div>
@@ -8204,10 +8425,36 @@
         document.getElementById("msContactInfoModal").classList.add("hidden");
         document.getElementById("msContactInfoModal").classList.remove("flex");
       });
-      document.getElementById("ciToggleContactBtn").addEventListener("click", async () => {
+      document.getElementById("ciThreeDotsBtn").addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        document.getElementById("ciThreeDotsMenu").classList.toggle("hidden");
+      });
+      document.getElementById("ciEditContactMenuBtn").addEventListener("click", () => {
+        document.getElementById("ciThreeDotsMenu").classList.add("hidden");
+        openContactEditModal(targetUid, peer.name, displayPhone, isContact);
+      });
+      const remBtn = document.getElementById("ciRemoveContactMenuBtn");
+      if (remBtn) {
+        remBtn.addEventListener("click", async () => {
+          document.getElementById("ciThreeDotsMenu").classList.add("hidden");
+          if (fbDb && currentStudent) await fbDb.ref(`contacts/${currentStudent.uid}/${targetUid}`).remove();
+          showToast("Removed from Contacts.", "info");
+          openContactInfoModal(targetUid);
+        });
+      }
+      if (rawPeer.dpUrl) {
+        document.getElementById("ciDpTap").addEventListener("click", () => openFullImageViewer(rawPeer.dpUrl, `${peer.name} — Profile Picture`));
+      }
+      if (rawPeer.coverUrl) {
+        document.getElementById("ciCoverTap").addEventListener("click", () => openFullImageViewer(rawPeer.coverUrl, `${peer.name} — Cover Photo`));
+      }
+      document.getElementById("ciToggleContactBtn").addEventListener("click", () => {
+        openContactEditModal(targetUid, peer.name, displayPhone, isContact);
+      });
+      document.getElementById("ciToggleMuteBtn").addEventListener("click", async () => {
         if (!fbDb || !currentStudent) return;
-        if (myContactsMap[targetUid]) await fbDb.ref("contacts/" + currentStudent.uid + "/" + targetUid).remove();
-        else await fbDb.ref("contacts/" + currentStudent.uid + "/" + targetUid).set({ name: peer.name, addedAt: Date.now() });
+        if (myMutedMap[targetChatId]) await fbDb.ref(`users/${currentStudent.uid}/mutedChats/${targetChatId}`).remove();
+        else await fbDb.ref(`users/${currentStudent.uid}/mutedChats/${targetChatId}`).set(true);
         openContactInfoModal(targetUid);
       });
       document.getElementById("ciTogglePinBtn").addEventListener("click", async () => {
@@ -8222,10 +8469,22 @@
         else await fbDb.ref("blocks/" + currentStudent.uid + "/" + targetUid).set(true);
         openContactInfoModal(targetUid);
       });
+      body.querySelectorAll("[data-ci-media]").forEach((b) => {
+        b.addEventListener("click", () => {
+          const msg = activeMessagesList.find((x) => x.id === b.dataset.ciMedia);
+          if (!msg || !msg.file) return;
+          document.getElementById("msContactInfoModal").classList.add("hidden");
+          if (String(msg.file.mimeType || "").startsWith("audio/")) {
+            toggleCustomAudioPlayer(msg.id);
+          } else {
+            openMediaLightbox(msg);
+          }
+        });
+      });
       body.querySelectorAll("[data-chat-wp-set]").forEach((b) => {
         b.addEventListener("click", () => {
-          try { localStorage.setItem(CHAT_WP_KEY + "_" + activeChatId, b.dataset.chatWpSet); } catch (e) {}
-          applyChatWallpaperFor(activeChatId);
+          try { localStorage.setItem(CHAT_WP_KEY + "_" + targetChatId, b.dataset.chatWpSet); } catch (e) {}
+          applyChatWallpaperFor(targetChatId);
           showToast("Chat wallpaper updated!", "success");
         });
       });
@@ -8235,8 +8494,8 @@
         const r = new FileReader();
         r.onload = () => {
           try {
-            localStorage.setItem(CHAT_WP_KEY + "_" + activeChatId, r.result);
-            applyChatWallpaperFor(activeChatId);
+            localStorage.setItem(CHAT_WP_KEY + "_" + targetChatId, r.result);
+            applyChatWallpaperFor(targetChatId);
             showToast("Custom wallpaper set for this chat!", "success");
           } catch (e) { showToast("Image too large.", "error"); }
         };
@@ -8395,73 +8654,190 @@
       `;
     }
 
+    const LUMINA_FONT_KEY = "lumina_selected_font_v1";
+    const LUMINA_FONTS_FANCY = [
+      "Pacifico", "Dancing Script", "Great Vibes", "Satisfy", "Caveat",
+      "Lobster", "Sacramento", "Kaushan Script", "Cookie", "Courgette"
+    ];
+    const LUMINA_FONTS_PRO = [
+      "Inter", "Poppins", "Montserrat", "Plus Jakarta Sans", "DM Sans",
+      "Roboto", "Lato", "Outfit", "Nunito", "Playfair Display"
+    ];
+
+    function applySavedLuminaFont() {
+      let f = "";
+      try { f = localStorage.getItem(LUMINA_FONT_KEY) || ""; } catch (e) {}
+      const ov = document.getElementById("msChatOverlay");
+      if (ov) ov.style.fontFamily = f ? `'${f}', system-ui, sans-serif` : "";
+    }
+    applySavedLuminaFont();
+
+    // High-Quality Interactive Circular Cropper for Profile Picture
+    let cropImgObj = null, cropZoom = 1, cropOffX = 0, cropOffY = 0, cropDragging = false, cropStartX = 0, cropStartY = 0;
+    function drawCropPreview() {
+      if (!cropImgObj) return;
+      const c = document.getElementById("msCropPreviewCanvas");
+      const ctx = c.getContext("2d");
+      ctx.clearRect(0, 0, c.width, c.height);
+      const baseScale = Math.max(c.width / cropImgObj.width, c.height / cropImgObj.height);
+      const s = baseScale * cropZoom;
+      const w = cropImgObj.width * s, h = cropImgObj.height * s;
+      const x = (c.width - w) / 2 + cropOffX;
+      const y = (c.height - h) / 2 + cropOffY;
+      ctx.drawImage(cropImgObj, x, y, w, h);
+    }
+
+    function openProfilePictureCropper(file) {
+      const r = new FileReader();
+      r.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          cropImgObj = img; cropZoom = 1; cropOffX = 0; cropOffY = 0;
+          document.getElementById("msCropZoomSlider").value = "1";
+          drawCropPreview();
+          const m = document.getElementById("msProfileCropModal");
+          m.classList.remove("hidden");
+          m.classList.add("flex");
+        };
+        img.src = r.result;
+      };
+      r.readAsDataURL(file);
+    }
+
+    async function saveHdProfilePictureDataUrl(dataUrl) {
+      currentStudent.dpUrl = dataUrl;
+      saveStoredStudent(currentStudent);
+      if (fbDb) await fbDb.ref("users/" + currentStudent.uid + "/dpUrl").set(dataUrl);
+      renderLuminaSettingsProfile();
+      showToast("HD Profile Picture updated!", "success");
+      if (cloudApiUrl) {
+        try {
+          const b64 = dataUrl.split(",")[1];
+          const resp = await fetch(cloudApiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "uploadChatFile", fileName: `DP_${currentStudent.uid}.jpg`, mimeType: "image/jpeg", base64Data: b64 })
+          });
+          const json = await resp.json();
+          if (json && json.status === "ok" && json.fileId) {
+            const pubUrl = `https://lh3.googleusercontent.com/d/${json.fileId}=w600`;
+            currentStudent.dpPublicUrl = pubUrl;
+            saveStoredStudent(currentStudent);
+            if (fbDb) await fbDb.ref("users/" + currentStudent.uid + "/dpPublicUrl").set(pubUrl);
+          }
+        } catch (err) {}
+      }
+    }
+
+    (function wireProfileCropper() {
+      const stage = document.getElementById("msCropStage");
+      const slider = document.getElementById("msCropZoomSlider");
+      if (!stage || !slider) return;
+      slider.addEventListener("input", () => { cropZoom = Number(slider.value) || 1; drawCropPreview(); });
+      const startD = (x, y) => { cropDragging = true; cropStartX = x - cropOffX; cropStartY = y - cropOffY; };
+      const moveD = (x, y) => { if (!cropDragging) return; cropOffX = x - cropStartX; cropOffY = y - cropStartY; drawCropPreview(); };
+      const endD = () => { cropDragging = false; };
+      stage.addEventListener("mousedown", (e) => startD(e.clientX, e.clientY));
+      window.addEventListener("mousemove", (e) => moveD(e.clientX, e.clientY));
+      window.addEventListener("mouseup", endD);
+      stage.addEventListener("touchstart", (e) => { if (e.touches[0]) startD(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      stage.addEventListener("touchmove", (e) => { if (e.touches[0]) moveD(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      stage.addEventListener("touchend", endD, { passive: true });
+
+      document.getElementById("msCancelCropBtn").addEventListener("click", () => document.getElementById("msProfileCropModal").classList.add("hidden"));
+      document.getElementById("msCropUseOriginalBtn").addEventListener("click", async () => {
+        if (!cropImgObj) return;
+        const c = document.createElement("canvas");
+        const max = 900;
+        const sc = Math.min(1, max / Math.max(cropImgObj.width, cropImgObj.height));
+        c.width = cropImgObj.width * sc; c.height = cropImgObj.height * sc;
+        c.getContext("2d").drawImage(cropImgObj, 0, 0, c.width, c.height);
+        document.getElementById("msProfileCropModal").classList.add("hidden");
+        await saveHdProfilePictureDataUrl(c.toDataURL("image/jpeg", 0.94));
+      });
+      document.getElementById("msCropSaveBtn").addEventListener("click", async () => {
+        if (!cropImgObj) return;
+        const out = document.createElement("canvas");
+        out.width = 768; out.height = 768;
+        const ctx = out.getContext("2d");
+        const ratio = 768 / 256;
+        const baseScale = Math.max(256 / cropImgObj.width, 256 / cropImgObj.height);
+        const s = baseScale * cropZoom * ratio;
+        const w = cropImgObj.width * s, h = cropImgObj.height * s;
+        const x = (768 - w) / 2 + cropOffX * ratio;
+        const y = (768 - h) / 2 + cropOffY * ratio;
+        ctx.drawImage(cropImgObj, x, y, w, h);
+        document.getElementById("msProfileCropModal").classList.add("hidden");
+        await saveHdProfilePictureDataUrl(out.toDataURL("image/jpeg", 0.94));
+      });
+    })();
+
     function openSettingsSubModal(section) {
       const titleEl = document.getElementById("msSettingsSubTitle");
       const body = document.getElementById("msSettingsSubBody");
       const prefs = getUserEffectsPrefs();
 
       if (section === "account") {
-        titleEl.textContent = "👤 My Account & Profile";
+        titleEl.textContent = "Edit Profile";
         body.innerHTML = `
-          <div class="grid grid-cols-2 gap-2">
-            <label class="py-2 px-3 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-center cursor-pointer">📷 Change DP<input id="setDpFile" type="file" accept="image/*" class="hidden" /></label>
-            <label class="py-2 px-3 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-center cursor-pointer">🖼️ Cover Photo<input id="setCoverFile" type="file" accept="image/*" class="hidden" /></label>
+          <!-- WhatsApp-Style Cover + Overlapping Circular Profile Picture -->
+          <div class="relative rounded-2xl overflow-hidden bg-slate-950 border border-white/10 pb-4">
+            <div class="h-32 w-full bg-gradient-to-r from-emerald-600 via-teal-600 to-sky-700 bg-cover bg-center relative" style="${currentStudent.coverUrl ? `background-image:url(${escapeHtml(currentStudent.coverUrl)})` : ''}">
+              <label title="Change Cover Photo" class="absolute bottom-2.5 right-2.5 w-9 h-9 rounded-full bg-black/65 hover:bg-black/80 border border-white/25 text-white flex items-center justify-center cursor-pointer shadow-lg">
+                📷
+                <input id="setCoverFile" type="file" accept="image/*" class="hidden" />
+              </label>
+            </div>
+            <div class="flex flex-col items-center -mt-12 px-4 text-center">
+              <div class="w-24 h-24 rounded-full border-4 border-slate-950 bg-slate-800 overflow-hidden shadow-2xl flex items-center justify-center text-2xl font-black">
+                ${currentStudent.dpUrl ? `<img src="${escapeHtml(currentStudent.dpUrl)}" class="w-full h-full object-cover" />` : escapeHtml((currentStudent.name || "S").slice(0, 2).toUpperCase())}
+              </div>
+              <label class="mt-2 px-3.5 py-1 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-xs font-extrabold text-emerald-300 cursor-pointer">
+                Edit Profile Picture
+                <input id="setDpFile" type="file" accept="image/*" class="hidden" />
+              </label>
+              <div class="text-lg font-black text-white mt-1.5">${escapeHtml(currentStudent.name || "Student")}</div>
+            </div>
           </div>
-          <div><label class="block text-xs font-bold text-slate-300 mb-1">@username</label><input id="setUsernameIn" type="text" value="${escapeHtml(currentStudent.username || '')}" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-base text-white" /></div>
-          <div><label class="block text-xs font-bold text-slate-300 mb-1">About / Bio</label><textarea id="setAboutIn" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-base text-white">${escapeHtml(currentStudent.about || '')}</textarea></div>
-          <div class="grid grid-cols-2 gap-2">
-            <div><label class="block text-xs font-bold text-slate-300 mb-1">TikTok Link</label><input id="setTiktokIn" type="text" value="${escapeHtml(currentStudent.tiktok || '')}" placeholder="https://tiktok.com/@..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-base text-white" /></div>
-            <div><label class="block text-xs font-bold text-slate-300 mb-1">Facebook Link</label><input id="setFbIn" type="text" value="${escapeHtml(currentStudent.facebook || '')}" placeholder="https://facebook.com/..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-base text-white" /></div>
-          </div>
-          <label class="flex items-center justify-between p-3 rounded-xl bg-slate-950/70 border border-white/10 cursor-pointer"><span class="text-xs font-bold">Hide my Phone Number</span><input id="setHidePhIn" type="checkbox" ${currentStudent.hidePhone ? "checked" : ""} class="w-4 h-4 accent-emerald-400" /></label>
-          <button id="saveAccountSubBtn" type="button" class="w-full py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-sm">Save Profile</button>
-        `;
-        const bindImgUpload = (id, field) => {
-          document.getElementById(id).addEventListener("change", (e) => {
-            const f = e.target.files && e.target.files[0];
-            if (!f) return;
-            const r = new FileReader();
-            r.onload = async () => {
-              const img = new Image();
-              img.onload = async () => {
-                const c = document.createElement("canvas");
-                const max = field === "dpUrl" ? 280 : 640;
-                const scale = Math.min(1, max / Math.max(img.width, img.height));
-                c.width = img.width * scale; c.height = img.height * scale;
-                c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-                const dataUrl = c.toDataURL("image/jpeg", 0.8);
-                currentStudent[field] = dataUrl;
-                saveStoredStudent(currentStudent);
-                if (fbDb) await fbDb.ref("users/" + currentStudent.uid + "/" + field).set(dataUrl);
-                renderLuminaSettingsProfile();
-                showToast(field === "dpUrl" ? "Profile photo updated!" : "Cover photo updated!", "success");
 
-                // Also upload DP to Google Drive to get public HTTPS URL for Push Notification Avatar!
-                if (field === "dpUrl" && cloudApiUrl) {
-                  try {
-                    const b64 = dataUrl.split(",")[1];
-                    const resp = await fetch(cloudApiUrl, {
-                      method: "POST",
-                      headers: { "Content-Type": "text/plain;charset=utf-8" },
-                      body: JSON.stringify({ action: "uploadChatFile", fileName: `DP_${currentStudent.uid}.jpg`, mimeType: "image/jpeg", base64Data: b64 })
-                    });
-                    const json = await resp.json();
-                    if (json && json.status === "ok" && json.fileId) {
-                      const pubUrl = `https://lh3.googleusercontent.com/d/${json.fileId}=w400`;
-                      currentStudent.dpPublicUrl = pubUrl;
-                      saveStoredStudent(currentStudent);
-                      if (fbDb) await fbDb.ref("users/" + currentStudent.uid + "/dpPublicUrl").set(pubUrl);
-                    }
-                  } catch (err) {}
-                }
-              };
-              img.src = r.result;
+          <div class="rounded-2xl bg-slate-950/80 border border-white/10 p-3.5 space-y-3">
+            <div><label class="block text-[11px] font-bold text-slate-400 mb-1">@username</label><input id="setUsernameIn" type="text" value="${escapeHtml(currentStudent.username || '')}" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-base text-white" /></div>
+            <div><label class="block text-[11px] font-bold text-slate-400 mb-1">About / Bio</label><textarea id="setAboutIn" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-base text-white">${escapeHtml(currentStudent.about || '')}</textarea></div>
+            <div class="grid grid-cols-2 gap-2">
+              <div><label class="block text-[11px] font-bold text-slate-400 mb-1">TikTok Link</label><input id="setTiktokIn" type="text" value="${escapeHtml(currentStudent.tiktok || '')}" placeholder="https://tiktok.com/@..." class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-base text-white" /></div>
+              <div><label class="block text-[11px] font-bold text-slate-400 mb-1">Facebook Link</label><input id="setFbIn" type="text" value="${escapeHtml(currentStudent.facebook || '')}" placeholder="https://facebook.com/..." class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-base text-white" /></div>
+            </div>
+            <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900 border border-white/10 cursor-pointer"><span class="text-xs font-bold">Hide my Phone Number</span><input id="setHidePhIn" type="checkbox" ${currentStudent.hidePhone ? "checked" : ""} class="w-4 h-4 accent-emerald-400" /></label>
+          </div>
+          <button id="saveAccountSubBtn" type="button" class="w-full py-3 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-sm cursor-pointer">Save Profile</button>
+        `;
+        document.getElementById("setDpFile").addEventListener("change", (e) => {
+          const f = e.target.files && e.target.files[0];
+          e.target.value = "";
+          if (f) openProfilePictureCropper(f);
+        });
+        document.getElementById("setCoverFile").addEventListener("change", (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          const r = new FileReader();
+          r.onload = () => {
+            const img = new Image();
+            img.onload = async () => {
+              const c = document.createElement("canvas");
+              const s = Math.min(1, 1080 / Math.max(img.width, img.height));
+              c.width = img.width * s; c.height = img.height * s;
+              c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+              const dataUrl = c.toDataURL("image/jpeg", 0.9);
+              currentStudent.coverUrl = dataUrl;
+              saveStoredStudent(currentStudent);
+              if (fbDb) await fbDb.ref("users/" + currentStudent.uid + "/coverUrl").set(dataUrl);
+              showToast("HD Cover photo updated!", "success");
+              openSettingsSubModal("account");
             };
-            r.readAsDataURL(f);
-          });
-        };
-        bindImgUpload("setDpFile", "dpUrl");
-        bindImgUpload("setCoverFile", "coverUrl");
+            img.src = r.result;
+          };
+          r.readAsDataURL(f);
+        });
         document.getElementById("saveAccountSubBtn").addEventListener("click", async () => {
           currentStudent.username = document.getElementById("setUsernameIn").value.trim().replace(/^@+/, "").toLowerCase().replace(/[^a-z0-9._]/g, "") || currentStudent.username;
           currentStudent.about = document.getElementById("setAboutIn").value.trim();
@@ -8515,22 +8891,78 @@
           document.getElementById("msSettingsSubModal").classList.add("hidden");
           showToast("Privacy settings saved!", "success");
         });
+      } else if (section === "fonts") {
+        titleEl.textContent = "🔤 Chat Fonts";
+        let activeFont = "";
+        try { activeFont = localStorage.getItem(LUMINA_FONT_KEY) || ""; } catch (e) {}
+        body.innerHTML = `
+          <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-950 border border-white/10">
+            <button id="msFontTabFancy" type="button" class="py-2 rounded-xl text-xs font-extrabold bg-emerald-500 text-slate-950 cursor-pointer">✨ Fancy (10)</button>
+            <button id="msFontTabPro" type="button" class="py-2 rounded-xl text-xs font-extrabold text-slate-300 cursor-pointer">💼 Professional (10)</button>
+          </div>
+          <div id="msFontListBox" class="space-y-2 max-h-72 overflow-y-auto ms-chat-scroll"></div>
+          <button id="msResetFontBtn" type="button" class="w-full py-2 rounded-xl bg-white/10 text-xs font-bold text-slate-300 cursor-pointer">Reset to System Default</button>
+        `;
+        const drawFonts = (cat) => {
+          const list = cat === "fancy" ? LUMINA_FONTS_FANCY : LUMINA_FONTS_PRO;
+          const isF = cat === "fancy";
+          document.getElementById("msFontTabFancy").className = isF ? "py-2 rounded-xl text-xs font-extrabold bg-emerald-500 text-slate-950 cursor-pointer" : "py-2 rounded-xl text-xs font-extrabold text-slate-300 cursor-pointer";
+          document.getElementById("msFontTabPro").className = !isF ? "py-2 rounded-xl text-xs font-extrabold bg-emerald-500 text-slate-950 cursor-pointer" : "py-2 rounded-xl text-xs font-extrabold text-slate-300 cursor-pointer";
+          const box = document.getElementById("msFontListBox");
+          box.innerHTML = list.map((fn) => `
+            <button type="button" data-pick-font="${escapeHtml(fn)}" class="w-full p-3 rounded-2xl border text-left transition cursor-pointer flex items-center justify-between ${activeFont === fn ? 'bg-emerald-500/20 border-emerald-400' : 'bg-slate-950/80 border-white/10 hover:bg-white/5'}">
+              <div>
+                <div class="text-base text-white" style="font-family:'${escapeHtml(fn)}',sans-serif">${escapeHtml(fn)}</div>
+                <div class="text-xs text-slate-400" style="font-family:'${escapeHtml(fn)}',sans-serif">Hello! Mind Spark Lumina ⚡</div>
+              </div>
+              ${activeFont === fn ? `<span class="text-emerald-400 font-black text-sm">✓</span>` : ""}
+            </button>`).join("");
+          box.querySelectorAll("[data-pick-font]").forEach((b) => {
+            b.addEventListener("click", () => {
+              activeFont = b.dataset.pickFont;
+              try { localStorage.setItem(LUMINA_FONT_KEY, activeFont); } catch (e) {}
+              applySavedLuminaFont();
+              drawFonts(cat);
+              showToast(`Font set to ${activeFont}!`, "success");
+            });
+          });
+        };
+        document.getElementById("msFontTabFancy").addEventListener("click", () => drawFonts("fancy"));
+        document.getElementById("msFontTabPro").addEventListener("click", () => drawFonts("pro"));
+        document.getElementById("msResetFontBtn").addEventListener("click", () => {
+          activeFont = "";
+          try { localStorage.removeItem(LUMINA_FONT_KEY); } catch (e) {}
+          applySavedLuminaFont();
+          drawFonts("pro");
+          showToast("Default font restored.", "info");
+        });
+        drawFonts("fancy");
       } else {
         titleEl.textContent = "🎨 Chats & Performance";
+        let curFont = "System Default";
+        try { curFont = localStorage.getItem(LUMINA_FONT_KEY) || "System Default"; } catch (e) {}
         body.innerHTML = `
+          <button id="openFontsSubBtn" type="button" class="w-full flex items-center justify-between p-3.5 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-left cursor-pointer">
+            <div>
+              <div class="text-xs font-extrabold text-white">🔤 Fonts</div>
+              <div class="text-[11px] text-emerald-300">Current: ${escapeHtml(curFont)} • 10 Fancy &amp; 10 Professional</div>
+            </div>
+            <span class="text-emerald-300 font-bold">›</span>
+          </button>
           <div class="space-y-2">
             <div class="text-xs font-bold text-slate-300">Default Wallpaper (All Chats)</div>
             <div class="grid grid-cols-3 gap-2">
               ${["ms-wp-default", "ms-wp-emerald", "ms-wp-midnight", "ms-wp-aurora", "ms-wp-ocean", "ms-wp-obsidian"].map((w) =>
-                `<button type="button" data-global-wp="${w}" class="h-10 rounded-xl ${w} border border-white/25 text-[10px] font-bold">${w.replace("ms-wp-", "")}</button>`
+                `<button type="button" data-global-wp="${w}" class="h-10 rounded-xl ${w} border border-white/25 text-[10px] font-bold cursor-pointer">${w.replace("ms-wp-", "")}</button>`
               ).join("")}
             </div>
             <label class="block text-center py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold cursor-pointer">🖼️ Upload Custom Photo (All Chats)<input id="setGlobalWpFile" type="file" accept="image/*" class="hidden" /></label>
           </div>
           <label class="flex items-center justify-between p-3 rounded-xl bg-slate-950/70 border border-white/10 cursor-pointer"><span class="text-xs font-bold">❄️ Disable Snowfall Effect (My Device)</span><input id="setDisableSnow" type="checkbox" ${prefs.disableSnow ? "checked" : ""} class="w-4 h-4 accent-emerald-400" /></label>
           <label class="flex items-center justify-between p-3 rounded-xl bg-slate-950/70 border border-white/10 cursor-pointer"><span class="text-xs font-bold">⚡ Reduce Animations (Zero-Lag Mode)</span><input id="setReduceMotion" type="checkbox" ${prefs.reduceMotion ? "checked" : ""} class="w-4 h-4 accent-emerald-400" /></label>
-          <button id="saveChatsSubBtn" type="button" class="w-full py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-sm">Apply Settings</button>
+          <button id="saveChatsSubBtn" type="button" class="w-full py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-sm cursor-pointer">Apply Settings</button>
         `;
+        document.getElementById("openFontsSubBtn").addEventListener("click", () => openSettingsSubModal("fonts"));
         body.querySelectorAll("[data-global-wp]").forEach((b) => {
           b.addEventListener("click", () => {
             try { localStorage.setItem(CHAT_WP_KEY, b.dataset.globalWp); } catch (e) {}
@@ -8571,10 +9003,7 @@
     document.getElementById("authLoginGoogleBtn").addEventListener("click", () => handleGoogleAuthFlow("login"));
 
     document.getElementById("msChatCloseBtn").addEventListener("click", closeCommunityChatOverlay);
-    document.getElementById("msChatMobileBackBtn").addEventListener("click", () => {
-      document.getElementById("msChatMain").classList.add("hidden");
-      document.getElementById("msChatSidebar").classList.remove("hidden");
-    });
+    document.getElementById("msChatMobileBackBtn").addEventListener("click", exitActiveChatRoomToList);
     document.getElementById("msChatHeaderInfoBtn").addEventListener("click", () => {
       if (activeChatType === "group") openGroupInfoModal(activeChatId);
       else openContactInfoModal();
@@ -9203,6 +9632,12 @@
         e.stopPropagation();
         return;
       }
+      const stBtn = e.target.closest("[data-open-sticker]");
+      if (stBtn) {
+        const msg = activeMessagesList.find((x) => x.id === stBtn.dataset.openSticker);
+        if (msg && msg.file && msg.file.stickerData) openStickerActionModal(msg.file.stickerData);
+        return;
+      }
       const lbBtn = e.target.closest("[data-open-lightbox]");
       if (lbBtn) {
         const msg = activeMessagesList.find((x) => x.id === lbBtn.dataset.openLightbox);
@@ -9242,8 +9677,8 @@
       document.getElementById("msExtraReactionRow").classList.toggle("hidden");
     });
 
-    // Emoji Reactions Handler
-    document.getElementById("msMsgActionModal").addEventListener("click", async (e) => {
+    // Emoji Reactions Handler (wired directly inside inner bars so stopPropagation never blocks it!)
+    async function handleReactionPick(e) {
       const rBtn = e.target.closest("[data-react-emoji]");
       if (!rBtn || !activeActionMsg || !fbDb || !currentStudent) return;
       e.stopPropagation();
@@ -9253,7 +9688,9 @@
       if (cur === emoji) await fbDb.ref(`${base}/${activeActionMsg.id}/reactions/${currentStudent.uid}`).remove();
       else await fbDb.ref(`${base}/${activeActionMsg.id}/reactions/${currentStudent.uid}`).set(emoji);
       document.getElementById("msMsgActionModal").classList.add("hidden");
-    });
+    }
+    document.getElementById("msReactionBar").addEventListener("click", handleReactionPick);
+    document.getElementById("msExtraReactionRow").addEventListener("click", handleReactionPick);
 
     // Reply & Copy Handlers
     document.getElementById("msActReplyBtn").addEventListener("click", async () => {
@@ -9474,6 +9911,7 @@
     let statusSlideDurationMs = 8000;
     let statusPaused = false;
     let activeStatusVideoEl = null;
+    let statusRenderToken = 0;
 
     function stopStatusTimer() {
       if (statusRafId) { cancelAnimationFrame(statusRafId); statusRafId = null; }
@@ -9535,23 +9973,43 @@
 
       const activeBar = barsEl.querySelector(`[data-st-bar="${activeSlideIdx}"]`);
 
+      const myRenderToken = ++statusRenderToken;
       if (s.videoFileId) {
         contentEl.innerHTML = `<div class="text-xs text-slate-300 animate-pulse">Loading status video...</div>`;
         const entry = await fetchChatMediaBlob({ fileId: s.videoFileId, mimeType: s.videoMimeType || "video/mp4", fileName: "status.mp4" });
+        if (myRenderToken !== statusRenderToken) return;
         const vUrl = entry ? entry.url : `https://drive.google.com/uc?export=download&id=${s.videoFileId}`;
         contentEl.innerHTML = `
-          <video id="msStatusActiveVideo" src="${escapeHtml(vUrl)}" autoplay playsinline webkit-playsinline class="max-h-[72vh] max-w-full rounded-2xl object-contain"></video>
+          <video id="msStatusActiveVideo" src="${escapeHtml(vUrl)}" playsinline webkit-playsinline preload="auto" class="max-h-[72vh] max-w-full rounded-2xl object-contain"></video>
+          <button id="msStatusVidUnmuteBtn" type="button" class="hidden px-3 py-1 rounded-full bg-black/70 border border-white/25 text-xs font-bold text-white">🔊 Tap for Sound</button>
           ${s.text ? `<div class="text-sm font-bold text-white px-4 py-1.5 rounded-xl bg-black/55 backdrop-blur-md">${escapeHtml(s.text)}</div>` : ""}
         `;
         const vid = document.getElementById("msStatusActiveVideo");
+        const unmuteBtn = document.getElementById("msStatusVidUnmuteBtn");
         activeStatusVideoEl = vid;
         vid.ontimeupdate = () => {
-          if (vid.duration && activeBar) {
+          if (myRenderToken !== statusRenderToken) return;
+          if (vid.duration && isFinite(vid.duration) && activeBar) {
             activeBar.style.width = Math.min(100, (vid.currentTime / vid.duration) * 100) + "%";
           }
         };
-        vid.onended = () => nextStatusSlide();
-        vid.play().catch(() => {});
+        vid.onended = () => { if (myRenderToken === statusRenderToken) nextStatusSlide(); };
+        vid.onerror = () => {
+          if (myRenderToken !== statusRenderToken) return;
+          contentEl.innerHTML = `<iframe src="https://drive.google.com/file/d/${s.videoFileId}/preview" allow="autoplay" class="w-full h-[64vh] rounded-2xl border border-white/15 bg-black"></iframe>`;
+        };
+        const p = vid.play();
+        if (p && p.catch) {
+          p.catch(() => {
+            // iOS autoplay policy: start muted so it NEVER closes, show Tap for Sound pill!
+            vid.muted = true;
+            vid.play().catch(() => {});
+            if (unmuteBtn) {
+              unmuteBtn.classList.remove("hidden");
+              unmuteBtn.onclick = (ev) => { ev.stopPropagation(); vid.muted = false; vid.play().catch(() => {}); unmuteBtn.classList.add("hidden"); };
+            }
+          });
+        }
       } else {
         contentEl.innerHTML = `
           ${s.photoUrl ? `<img src="${escapeHtml(s.photoUrl)}" class="max-h-[72vh] max-w-full rounded-2xl object-contain shadow-2xl" />` : ""}
@@ -9759,6 +10217,201 @@
       stage.addEventListener("mousemove", (e) => { if (e.buttons === 1) onMove(e.clientX); });
       stage.addEventListener("mouseup", (e) => onUp(e.clientX));
     })();
+
+    
+    // ---- Invite Friend (Auto-Share Official Mind Spark Link) ----
+    document.getElementById("msInviteFriendBtn").addEventListener("click", async () => {
+      const shareUrl = "https://exreixyfreefire-creator.github.io/mindspark-telegram-new-/";
+      const shareText = "Join me on Mind Spark & Lumina Chat! ⚡";
+      document.getElementById("msNewChatModal").classList.add("hidden");
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: "Mind Spark — Lumina", text: shareText, url: shareUrl });
+          return;
+        } catch (e) {
+          if (e && e.name === "AbortError") return;
+        }
+      }
+      if (navigator.clipboard) {
+        await navigator.clipboard.writeText(shareUrl).catch(() => {});
+        showToast("Invite link copied! Share it with your friends 🔗", "success");
+      }
+    });
+
+    // ---- Apple-Style Emoji Drawer (Top 30 Recently Used) + Sticker Maker & Favorites ----
+    const RECENT_EMOJIS_KEY = "lumina_recent_emojis_30";
+    const MY_STICKERS_KEY = "lumina_my_stickers_v1";
+    const FAV_STICKERS_KEY = "lumina_fav_stickers_v1";
+    const LUMINA_ALL_EMOJIS = [
+      "😀","😃","😄","😁","😆","😅","😂","🤣","😊","😇","🙂","🙃","😉","😌","😍","🥰","😘","😗","😙","😚","😋","😛","😝","😜","🤪","🤨","🧐","🤓","😎","🥸","🤩","🥳",
+      "😏","😒","😞","😔","😟","😕","🙁","☹️","😣","😖","😫","😩","🥺","😢","😭","😤","😠","😡","🤬","🤯","😳","🥵","🥶","😱","😨","😰","😥","😓","🤗","🤔","🤭","🤫",
+      "🤥","😶","😐","😑","😬","🙄","😯","😦","😧","😮","😲","🥱","😴","🤤","😪","😵","🤐","🥴","🤢","🤮","🤧","😷","🤒","🤕","🤑","🤠","😈","👿","👻","💀","👽","🤖",
+      "❤️","🧡","💛","💚","💙","💜","🖤","🤍","🤎","💔","❣️","💕","💞","💓","💗","💖","💘","💝","💟","🔥","✨","⚡","🌟","💫","🎉","🎊","💯","👑","🏆","🎯","📚","🎓",
+      "👍","👎","👌","✌️","🤞","🤟","🤘","🤙","👈","👉","👆","👇","☝️","✋","🤚","🖐️","🖖","👋","👏","🙌","👐","🤲","🤝","🙏","💪","🫶","👀","🧠","💐","🌹","🌸","🦋"
+    ];
+
+    function getStoredArr(key) { try { return JSON.parse(localStorage.getItem(key) || "[]"); } catch (e) { return []; } }
+    function saveStoredArr(key, arr) { try { localStorage.setItem(key, JSON.stringify(arr)); } catch (e) {} }
+
+    function recordRecentEmoji(emoji) {
+      let arr = getStoredArr(RECENT_EMOJIS_KEY).filter((x) => x !== emoji);
+      arr.unshift(emoji);
+      arr = arr.slice(0, 30);
+      saveStoredArr(RECENT_EMOJIS_KEY, arr);
+      renderEmojiDrawerGrids();
+    }
+
+    function renderEmojiDrawerGrids() {
+      const rec = getStoredArr(RECENT_EMOJIS_KEY);
+      const recWrap = document.getElementById("msRecentEmojiWrap");
+      const recGrid = document.getElementById("msRecentEmojiGrid");
+      const allGrid = document.getElementById("msAllEmojiGrid");
+      if (recWrap && recGrid) {
+        recWrap.classList.toggle("hidden", rec.length === 0);
+        recGrid.innerHTML = rec.map((em) => `<button type="button" data-insert-emoji="${em}" class="p-1 rounded-xl hover:bg-white/10 active:scale-125 transition cursor-pointer">${em}</button>`).join("");
+      }
+      if (allGrid && !allGrid.dataset.filled) {
+        allGrid.dataset.filled = "1";
+        allGrid.innerHTML = LUMINA_ALL_EMOJIS.map((em) => `<button type="button" data-insert-emoji="${em}" class="p-1 rounded-xl hover:bg-white/10 active:scale-125 transition cursor-pointer">${em}</button>`).join("");
+      }
+    }
+
+    function renderStickerGrids() {
+      const myStickers = getStoredArr(MY_STICKERS_KEY);
+      const favStickers = getStoredArr(FAV_STICKERS_KEY);
+      const grid = document.getElementById("msStickerGrid");
+      const favGrid = document.getElementById("msFavStickerGrid");
+      if (grid) {
+        grid.innerHTML = `
+          <button type="button" id="msTriggerCreateStickerBtn" class="aspect-square rounded-2xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-dashed border-emerald-400/50 flex flex-col items-center justify-center gap-1 text-emerald-300 cursor-pointer">
+            <span class="text-2xl font-black">+</span>
+            <span class="text-[10px] font-extrabold">Create Sticker</span>
+          </button>` +
+          myStickers.map((st, i) => `
+            <button type="button" data-send-sticker-idx="${i}" data-sticker-src="my" class="aspect-square rounded-2xl bg-white/5 hover:bg-white/10 p-1.5 flex items-center justify-center cursor-pointer">
+              <img src="${st}" class="w-full h-full object-contain rounded-xl" />
+            </button>`).join("");
+        const crBtn = document.getElementById("msTriggerCreateStickerBtn");
+        if (crBtn) crBtn.onclick = () => document.getElementById("msCreateStickerFileInput").click();
+      }
+      if (favGrid) {
+        favGrid.innerHTML = favStickers.length === 0
+          ? `<div class="col-span-4 py-8 text-center text-xs text-slate-400">No favorite stickers yet. Tap any sticker in a chat → ⭐ Add to Favorites!</div>`
+          : favStickers.map((st, i) => `
+              <button type="button" data-send-sticker-idx="${i}" data-sticker-src="fav" class="aspect-square rounded-2xl bg-white/5 hover:bg-white/10 p-1.5 flex items-center justify-center cursor-pointer">
+                <img src="${st}" class="w-full h-full object-contain rounded-xl" />
+              </button>`).join("");
+      }
+    }
+
+    function switchEmojiDrawerTab(tab) {
+      const isE = tab === "emoji", isS = tab === "sticker", isF = tab === "fav";
+      document.getElementById("msDrawerPaneEmoji").classList.toggle("hidden", !isE);
+      document.getElementById("msDrawerPaneSticker").classList.toggle("hidden", !isS);
+      document.getElementById("msDrawerPaneFavSticker").classList.toggle("hidden", !isF);
+      document.getElementById("msDrawerTabEmoji").className = isE ? "px-3.5 py-1 rounded-full text-xs font-extrabold bg-emerald-500 text-slate-950 cursor-pointer" : "px-3.5 py-1 rounded-full text-xs font-extrabold text-slate-300 cursor-pointer";
+      document.getElementById("msDrawerTabSticker").className = isS ? "px-3.5 py-1 rounded-full text-xs font-extrabold bg-emerald-500 text-slate-950 cursor-pointer" : "px-3.5 py-1 rounded-full text-xs font-extrabold text-slate-300 cursor-pointer";
+      document.getElementById("msDrawerTabFavSticker").className = isF ? "px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500 text-slate-950 cursor-pointer" : "px-3 py-1 rounded-full text-xs font-extrabold text-slate-300 cursor-pointer";
+      if (isE) renderEmojiDrawerGrids();
+      else renderStickerGrids();
+    }
+
+    document.getElementById("msEmojiToggleBtn").addEventListener("click", () => {
+      const dr = document.getElementById("msEmojiStickerDrawer");
+      const opening = dr.classList.contains("hidden");
+      dr.classList.toggle("hidden");
+      dr.classList.toggle("flex", opening);
+      if (opening) switchEmojiDrawerTab("emoji");
+    });
+    document.getElementById("msCloseEmojiDrawerBtn").addEventListener("click", () => {
+      document.getElementById("msEmojiStickerDrawer").classList.add("hidden");
+      document.getElementById("msEmojiStickerDrawer").classList.remove("flex");
+    });
+    document.getElementById("msDrawerTabEmoji").addEventListener("click", () => switchEmojiDrawerTab("emoji"));
+    document.getElementById("msDrawerTabSticker").addEventListener("click", () => switchEmojiDrawerTab("sticker"));
+    document.getElementById("msDrawerTabFavSticker").addEventListener("click", () => switchEmojiDrawerTab("fav"));
+
+    document.getElementById("msDrawerPaneEmoji").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-insert-emoji]");
+      if (!btn) return;
+      const em = btn.dataset.insertEmoji;
+      recordRecentEmoji(em);
+      const inp = document.getElementById("msChatMsgInput");
+      inp.value = (inp.value || "") + em;
+      inp.focus();
+    });
+
+    document.getElementById("msCreateStickerFileInput").addEventListener("change", (e) => {
+      const f = e.target.files && e.target.files[0];
+      e.target.value = "";
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        const img = new Image();
+        img.onload = async () => {
+          const c = document.createElement("canvas");
+          c.width = 256; c.height = 256;
+          const ctx = c.getContext("2d");
+          // Draw crisp rounded-square sticker
+          const rad = 36;
+          ctx.beginPath();
+          ctx.moveTo(rad, 0); ctx.lineTo(256 - rad, 0); ctx.quadraticCurveTo(256, 0, 256, rad);
+          ctx.lineTo(256, 256 - rad); ctx.quadraticCurveTo(256, 256, 256 - rad, 256);
+          ctx.lineTo(rad, 256); ctx.quadraticCurveTo(0, 256, 0, 256 - rad);
+          ctx.lineTo(0, rad); ctx.quadraticCurveTo(0, 0, rad, 0); ctx.closePath(); ctx.clip();
+          const sc = Math.max(256 / img.width, 256 / img.height);
+          const w = img.width * sc, h = img.height * sc;
+          ctx.drawImage(img, (256 - w) / 2, (256 - h) / 2, w, h);
+          const stickerData = c.toDataURL("image/webp", 0.82);
+          const arr = getStoredArr(MY_STICKERS_KEY);
+          arr.unshift(stickerData);
+          saveStoredArr(MY_STICKERS_KEY, arr.slice(0, 30));
+          renderStickerGrids();
+          showToast("Sticker created! Tap it to send ✨", "success");
+        };
+        img.src = r.result;
+      };
+      r.readAsDataURL(f);
+    });
+
+    const handleStickerGridSend = async (e) => {
+      const btn = e.target.closest("[data-send-sticker-idx]");
+      if (!btn) return;
+      const arr = getStoredArr(btn.dataset.stickerSrc === "fav" ? FAV_STICKERS_KEY : MY_STICKERS_KEY);
+      const stData = arr[Number(btn.dataset.sendStickerIdx)];
+      if (!stData) return;
+      await sendChatMessage("", { isSticker: true, stickerData: stData, fileName: "Sticker", mimeType: "image/webp" });
+    };
+    document.getElementById("msDrawerPaneSticker").addEventListener("click", handleStickerGridSend);
+    document.getElementById("msDrawerPaneFavSticker").addEventListener("click", handleStickerGridSend);
+
+    let activeStickerModalData = "";
+    function openStickerActionModal(stData) {
+      activeStickerModalData = stData;
+      const favs = getStoredArr(FAV_STICKERS_KEY);
+      const isFav = favs.includes(stData);
+      document.getElementById("msStickerActionImg").src = stData;
+      document.getElementById("msStickerFavToggleBtn").textContent = isFav ? "★ Remove from Favorites" : "⭐ Add to Favorites";
+      const m = document.getElementById("msStickerActionModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+    document.getElementById("msCloseStickerActionBtn").addEventListener("click", () => document.getElementById("msStickerActionModal").classList.add("hidden"));
+    document.getElementById("msStickerActionModal").addEventListener("click", () => document.getElementById("msStickerActionModal").classList.add("hidden"));
+    document.getElementById("msStickerFavToggleBtn").addEventListener("click", () => {
+      if (!activeStickerModalData) return;
+      let favs = getStoredArr(FAV_STICKERS_KEY);
+      if (favs.includes(activeStickerModalData)) {
+        favs = favs.filter((x) => x !== activeStickerModalData);
+        showToast("Removed from Favorite Stickers.", "info");
+      } else {
+        favs.unshift(activeStickerModalData);
+        showToast("Added to Favorite Stickers ⭐", "success");
+      }
+      saveStoredArr(FAV_STICKERS_KEY, favs.slice(0, 40));
+      renderStickerGrids();
+      document.getElementById("msStickerActionModal").classList.add("hidden");
+    });
 
     // New Chat Modal
     function renderNewChatUsers() {
