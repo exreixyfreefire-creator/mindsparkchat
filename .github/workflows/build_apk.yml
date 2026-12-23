@@ -268,7 +268,7 @@ jobs:
               private var fileUploadCallback: ValueCallback<Array<Uri>>? = null
               private var pendingPermissionRequest: PermissionRequest? = null
 
-              private val appUrl = "https://exreixyfreefire-creator.github.io/mindspark-telegram-new-/"
+              private val appUrl = "https://exreixyfreefire-creator.github.io/mindsparkchat/"
 
               private val fileChooserLauncher = registerForActivityResult(
                   ActivityResultContracts.StartActivityForResult()
