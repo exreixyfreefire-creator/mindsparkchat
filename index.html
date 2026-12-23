@@ -1155,6 +1155,82 @@
     </div>
   </div>
 
+    
+    <!-- Embedded Drive Audio Fallback Bar (for legacy .webm or huge MP3 files on iOS) -->
+    <div id="msDriveAudioFallbackBar" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-[96] w-[92%] max-w-md rounded-2xl bg-slate-950/95 border border-emerald-400/40 shadow-2xl p-2.5 backdrop-blur-xl">
+      <div class="flex items-center justify-between mb-1.5 px-1">
+        <span id="msDriveAudioFallbackTitle" class="text-xs font-extrabold text-emerald-300 truncate">🎵 Audio Player</span>
+        <button id="msCloseDriveAudioFallbackBtn" type="button" class="w-7 h-7 rounded-full bg-rose-500/25 text-rose-200 text-xs font-bold flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+      <iframe id="msDriveAudioFallbackFrame" src="about:blank" allow="autoplay" class="w-full h-16 rounded-xl border border-white/10 bg-black"></iframe>
+    </div>
+
+    <!-- Group Info & Admin Management Modal -->
+    <div id="msGroupInfoModal" class="fixed inset-0 z-[88] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+      <div class="w-full max-w-md max-h-[88vh] overflow-y-auto ms-chat-scroll lg-card rounded-3xl p-5 space-y-4">
+        <div id="msGroupInfoBody"></div>
+      </div>
+    </div>
+
+    <!-- Onboarding Popup 2: Add to Home Screen Guide (iPhone & Android) -->
+    <div id="msInstallGuideModal" class="fixed inset-0 z-[72] hidden items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
+      <div class="relative w-full max-w-md rounded-3xl bg-slate-900/95 border border-emerald-400/35 shadow-2xl p-5 space-y-4 text-white">
+        <button id="msCloseInstallGuideBtn" type="button" title="Close"
+          class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 font-bold flex items-center justify-center cursor-pointer">✕</button>
+        <div class="text-center pt-1">
+          <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-emerald-400 to-sky-500 text-slate-950 text-2xl font-black flex items-center justify-center shadow-lg mb-2.5">📲</div>
+          <h3 class="text-lg font-black text-white">Add Mind Spark to Home Screen</h3>
+          <p class="text-xs text-slate-300 mt-1">App එකක් වගේ ලස්සනට පාවිච්චි කරන්න Home Screen එකට දාගන්න!</p>
+        </div>
+
+        <!-- Device Selector Buttons: iPhone / Android -->
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-950/80 border border-white/10">
+          <button id="msGuideTabIphone" type="button" class="py-2.5 rounded-xl text-xs font-extrabold bg-emerald-500 text-slate-950 transition cursor-pointer">🍎 iPhone</button>
+          <button id="msGuideTabAndroid" type="button" class="py-2.5 rounded-xl text-xs font-extrabold text-slate-300 hover:text-white transition cursor-pointer">🤖 Android</button>
+        </div>
+
+        <!-- iPhone Steps -->
+        <div id="msGuidePaneIphone" class="p-3.5 rounded-2xl bg-slate-950/75 border border-white/10 space-y-2.5 text-xs text-slate-200 leading-relaxed">
+          <div class="font-extrabold text-emerald-300 text-sm">🍎 iPhone (Safari) පියවර:</div>
+          <div class="flex items-start gap-2"><span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-300 font-black flex items-center justify-center shrink-0">1</span><span>මේ Website එක <b>Safari</b> browser එකෙන් open කරගන්න.</span></div>
+          <div class="flex items-start gap-2"><span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-300 font-black flex items-center justify-center shrink-0">2</span><span>යටම තියෙන <b>Share Button (⬆️)</b> එක tap කරන්න.</span></div>
+          <div class="flex items-start gap-2"><span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-300 font-black flex items-center justify-center shrink-0">3</span><span>පහළට scroll කරලා <b>"Add to Home Screen"</b> තෝරලා උඩ <b>Add</b> ඔබන්න!</span></div>
+        </div>
+
+        <!-- Android Steps -->
+        <div id="msGuidePaneAndroid" class="hidden p-3.5 rounded-2xl bg-slate-950/75 border border-white/10 space-y-2.5 text-xs text-slate-200 leading-relaxed">
+          <div class="font-extrabold text-emerald-300 text-sm">🤖 Android (Chrome) පියවර:</div>
+          <div class="flex items-start gap-2"><span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-300 font-black flex items-center justify-center shrink-0">1</span><span>මේ Website එක <b>Google Chrome</b> එකෙන් open කරගන්න.</span></div>
+          <div class="flex items-start gap-2"><span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-300 font-black flex items-center justify-center shrink-0">2</span><span>උඩ දකුණු කෙළවරේ තියෙන <b>තිත් 3 (⋮)</b> menu එක tap කරන්න.</span></div>
+          <div class="flex items-start gap-2"><span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-300 font-black flex items-center justify-center shrink-0">3</span><span><b>"Add to Home screen"</b> හෝ <b>"Install app"</b> ඔබලා <b>Install</b> කරන්න!</span></div>
+        </div>
+
+        <button id="msInstallGuideNextBtn" type="button"
+          class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:opacity-95 text-slate-950 font-extrabold text-sm cursor-pointer">
+          Continue →
+        </button>
+      </div>
+    </div>
+
+    <!-- Onboarding Popup 3: Allow Notifications Prompt (Sinhala + English) -->
+    <div id="msNotifGuideModal" class="fixed inset-0 z-[73] hidden items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
+      <div class="relative w-full max-w-md rounded-3xl bg-slate-900/95 border border-amber-400/35 shadow-2xl p-5 space-y-4 text-white text-center">
+        <button id="msCloseNotifGuideBtn" type="button" title="Close"
+          class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 font-bold flex items-center justify-center cursor-pointer">✕</button>
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 text-3xl flex items-center justify-center shadow-lg mt-1">🔔</div>
+        <h3 class="text-lg font-black text-white">Allow Notifications</h3>
+        <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-400/30 space-y-1.5 text-xs leading-relaxed">
+          <p class="font-bold text-amber-200">⚠️ මෙම Notification පහසුකම වැඩ කරන්නේ App එක "Add to Home Screen" දුන්නොත් පමණි.</p>
+          <p class="text-slate-300">Note: Push notifications only work after you <b>Add to Home Screen</b> and open the app from your Home Screen.</p>
+        </div>
+        <button id="msAllowNotifGuideBtn" type="button"
+          class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-emerald-400 hover:opacity-95 text-slate-950 font-extrabold text-sm shadow-lg cursor-pointer">
+          🔔 Allow Notifications Now
+        </button>
+        <button id="msSkipNotifGuideBtn" type="button" class="text-xs font-bold text-slate-400 hover:text-white cursor-pointer">Maybe Later</button>
+      </div>
+    </div>
+
     <!-- ADMIN LOGIN MODAL -->
   <div id="adminLoginModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
     <div class="glass-panel w-full max-w-md rounded-2xl p-6 sm:p-7 shadow-2xl border border-slate-700/80 view-enter">
@@ -6169,12 +6245,49 @@
       modal.classList.add("flex");
     }
 
+    function openInstallGuidePopup() {
+      const m = document.getElementById("msInstallGuideModal");
+      if (!m) return;
+      const isIOS = /iPad|iPhone|iPod/i.test(navigator.userAgent);
+      setInstallGuideDevice(isIOS ? "iphone" : "android");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+    function setInstallGuideDevice(dev) {
+      const isIp = dev === "iphone";
+      const tIp = document.getElementById("msGuideTabIphone");
+      const tAn = document.getElementById("msGuideTabAndroid");
+      const pIp = document.getElementById("msGuidePaneIphone");
+      const pAn = document.getElementById("msGuidePaneAndroid");
+      if (!tIp || !tAn || !pIp || !pAn) return;
+      tIp.className = isIp ? "py-2.5 rounded-xl text-xs font-extrabold bg-emerald-500 text-slate-950 transition cursor-pointer" : "py-2.5 rounded-xl text-xs font-extrabold text-slate-300 hover:text-white transition cursor-pointer";
+      tAn.className = !isIp ? "py-2.5 rounded-xl text-xs font-extrabold bg-emerald-500 text-slate-950 transition cursor-pointer" : "py-2.5 rounded-xl text-xs font-extrabold text-slate-300 hover:text-white transition cursor-pointer";
+      pIp.classList.toggle("hidden", !isIp);
+      pAn.classList.toggle("hidden", isIp);
+    }
+    function closeInstallGuidePopup(openNotifAfter) {
+      const m = document.getElementById("msInstallGuideModal");
+      if (m) { m.classList.add("hidden"); m.classList.remove("flex"); }
+      if (openNotifAfter) setTimeout(openNotifGuidePopup, 220);
+    }
+    function openNotifGuidePopup() {
+      const m = document.getElementById("msNotifGuideModal");
+      if (!m) return;
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+    function closeNotifGuidePopup() {
+      const m = document.getElementById("msNotifGuideModal");
+      if (m) { m.classList.add("hidden"); m.classList.remove("flex"); }
+    }
+
     function closeWhatsAppGroupPopup() {
       const modal = document.getElementById("whatsappGroupPopupModal");
       if (!modal) return;
       modal.classList.add("hidden");
       modal.classList.remove("flex");
       try { sessionStorage.setItem("mind_spark_wa_popup_closed", "1"); } catch (e) {}
+      setTimeout(openInstallGuidePopup, 220);
     }
 
     const closeWaBtn = document.getElementById("closeWaPopupBtn");
@@ -7060,7 +7173,7 @@
         rows.push(`
           <button type="button" data-chat-open="${g.gid}" data-chat-type="group"
             class="w-full flex items-center gap-3 p-3 rounded-2xl text-left transition cursor-pointer ${activeChatId === g.gid ? 'bg-emerald-500/20 border border-emerald-400/40' : 'hover:bg-white/5 border border-transparent'}">
-            <div class="w-11 h-11 rounded-full bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-base font-black shrink-0 shadow-md">👥</div>
+            <div class="w-11 h-11 rounded-full bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-base font-black shrink-0 shadow-md overflow-hidden">${g.dpUrl ? `<img src="${escapeHtml(g.dpUrl)}" class="w-full h-full object-cover" />` : "👥"}</div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-sm font-extrabold text-white truncate">${escapeHtml(g.name || "Group")}</span>
@@ -7139,7 +7252,7 @@
         } else {
           const g = allGroupsMap[activeChatId] || { name: "Group", members: {} };
           nameEl.textContent = g.name || "Group";
-          avatarEl.innerHTML = "👥";
+          avatarEl.innerHTML = g.dpUrl ? `<img src="${escapeHtml(g.dpUrl)}" class="w-full h-full object-cover" />` : "👥";
           avatarEl.style.backgroundImage = "";
           const mUids = g.members ? Object.keys(g.members) : [];
           const online = mUids.filter((k) => presenceMap[k] && presenceMap[k].online).length;
@@ -7240,15 +7353,40 @@
       if (cacheKey && chatMediaBlobCache.has(cacheKey)) {
         return chatMediaBlobCache.get(cacheKey);
       }
+      if (file.inlineAudioData && String(file.inlineAudioData).startsWith("data:")) {
+        try {
+          const parts = String(file.inlineAudioData).split(",");
+          const mime = (parts[0].match(/data:([^;]+)/) || [])[1] || "audio/wav";
+          const bin = atob(parts[1] || "");
+          const arr = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+          const blob = new Blob([arr], { type: mime });
+          const url = URL.createObjectURL(blob);
+          const entry = { blob, url, mime, fileName: file.fileName || "voice.wav" };
+          if (cacheKey) chatMediaBlobCache.set(cacheKey, entry);
+          return entry;
+        } catch (e) {}
+      }
       if (file.fileId && cloudApiUrl) {
         try {
-          const resp = await fetch(`${cloudApiUrl}?action=getChatFile&fileId=${encodeURIComponent(file.fileId)}`);
-          const json = await resp.json();
+          // Use CORS-safe POST first (same as uploadChatFile), with GET fallback
+          let json = null;
+          try {
+            const resp = await fetch(cloudApiUrl, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({ action: "getChatFile", fileId: file.fileId })
+            });
+            json = await resp.json();
+          } catch (e1) {
+            const resp2 = await fetch(`${cloudApiUrl}?action=getChatFile&fileId=${encodeURIComponent(file.fileId)}`);
+            json = await resp2.json();
+          }
           if (json && json.status === "ok" && json.base64Data) {
             const bin = atob(json.base64Data);
             const arr = new Uint8Array(bin.length);
             for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-            const mime = file.mimeType || json.mimeType || "application/octet-stream";
+            const mime = file.mimeType || json.mimeType || "audio/mpeg";
             const blob = new Blob([arr], { type: mime });
             const url = URL.createObjectURL(blob);
             const entry = { blob, url, mime, fileName: file.fileName || json.fileName || "media" };
@@ -7400,20 +7538,39 @@
       activeAudioEl = audio;
       activeAudioMsgId = msgId;
 
-      // 1. Instant 0ms source: inlineAudioData OR warm cache
-      let srcUrl = msg.file.inlineAudioData || "";
-      if (!srcUrl && msg.file.fileId && chatMediaBlobCache.has(msg.file.fileId)) {
-        srcUrl = chatMediaBlobCache.get(msg.file.fileId).url;
+      const openDriveAudioFallback = () => {
+        stopGlobalAudioPlayer();
+        if (msg.file && msg.file.fileId) {
+          const fbBar = document.getElementById("msDriveAudioFallbackBar");
+          const fbFrame = document.getElementById("msDriveAudioFallbackFrame");
+          document.getElementById("msDriveAudioFallbackTitle").textContent = title;
+          fbFrame.src = `https://drive.google.com/file/d/${msg.file.fileId}/preview`;
+          fbBar.classList.remove("hidden");
+        } else {
+          showToast("Could not play this audio file.", "error");
+        }
+      };
+
+      // 1. Instant 0ms source: warm Blob cache OR convert inlineAudioData -> Blob URL (iOS-safe!)
+      let srcUrl = "";
+      const cacheKey = msg.file.fileId || msg.id;
+      if (chatMediaBlobCache.has(cacheKey)) {
+        srcUrl = chatMediaBlobCache.get(cacheKey).url;
+      } else if (msg.file.inlineAudioData) {
+        const entry = await fetchChatMediaBlob(msg.file);
+        if (entry && entry.url) {
+          chatMediaBlobCache.set(cacheKey, entry);
+          srcUrl = entry.url;
+        }
       }
-      // 2. Otherwise fetch via Apps Script proxy (Code.gs v5 getChatFile)
+      // 2. Otherwise fetch via Apps Script proxy (Code.gs v5 getChatFile), fallback to Drive embed player
       if (!srcUrl) {
         if (playBtn) playBtn.textContent = "⏳";
         const entry = await fetchChatMediaBlob(msg.file);
         if (entry && entry.url) {
           srcUrl = entry.url;
         } else {
-          stopGlobalAudioPlayer();
-          showToast("Audio failed to load. Make sure Code.gs v5 is deployed as a New Version!", "error");
+          openDriveAudioFallback();
           return;
         }
       }
@@ -7433,8 +7590,7 @@
       };
       audio.onended = () => { stopGlobalAudioPlayer(); };
       audio.onerror = () => {
-        stopGlobalAudioPlayer();
-        showToast("This audio file format cannot be played on this device.", "error");
+        openDriveAudioFallback();
       };
 
       audio.src = srcUrl;
@@ -8419,7 +8575,175 @@
       document.getElementById("msChatMain").classList.add("hidden");
       document.getElementById("msChatSidebar").classList.remove("hidden");
     });
-    document.getElementById("msChatHeaderInfoBtn").addEventListener("click", openContactInfoModal);
+    document.getElementById("msChatHeaderInfoBtn").addEventListener("click", () => {
+      if (activeChatType === "group") openGroupInfoModal(activeChatId);
+      else openContactInfoModal();
+    });
+
+    // Wire Onboarding Popups 2 & 3 + Drive Audio Fallback Close
+    document.getElementById("msGuideTabIphone").addEventListener("click", () => setInstallGuideDevice("iphone"));
+    document.getElementById("msGuideTabAndroid").addEventListener("click", () => setInstallGuideDevice("android"));
+    document.getElementById("msCloseInstallGuideBtn").addEventListener("click", () => closeInstallGuidePopup(true));
+    document.getElementById("msInstallGuideNextBtn").addEventListener("click", () => closeInstallGuidePopup(true));
+    document.getElementById("msCloseNotifGuideBtn").addEventListener("click", closeNotifGuidePopup);
+    document.getElementById("msSkipNotifGuideBtn").addEventListener("click", closeNotifGuidePopup);
+    document.getElementById("msAllowNotifGuideBtn").addEventListener("click", () => {
+      closeNotifGuidePopup();
+      if (typeof openNotifModal === "function") openNotifModal();
+    });
+    document.getElementById("msCloseDriveAudioFallbackBtn").addEventListener("click", () => {
+      document.getElementById("msDriveAudioFallbackFrame").src = "about:blank";
+      document.getElementById("msDriveAudioFallbackBar").classList.add("hidden");
+    });
+
+    // Group Info & Admin Management Modal
+    function openGroupInfoModal(gid) {
+      if (!gid || !currentStudent) return;
+      const isCommunity = gid === COMMUNITY_GROUP_ID;
+      const g = allGroupsMap[gid] || { name: isCommunity ? "Mind Spark LK" : "Group", members: {}, admins: {} };
+      const adminsMap = g.admins || (g.createdBy ? { [g.createdBy]: true } : {});
+      const isMeAdmin = !isCommunity && Boolean(adminsMap[currentStudent.uid] || g.createdBy === currentStudent.uid);
+      const memberUids = isCommunity ? Object.keys(allChatUsersMap) : Object.keys(g.members || {});
+      const isMuted = Boolean(myMutedMap[gid]);
+      const isPinned = Boolean(myPinsMap[gid]);
+
+      const body = document.getElementById("msGroupInfoBody");
+      body.innerHTML = `
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-base font-extrabold text-white">👥 Group Info</h3>
+          <button id="msCloseGroupInfoBtn" type="button" class="w-8 h-8 rounded-full bg-white/10 text-white font-bold flex items-center justify-center">✕</button>
+        </div>
+        <div class="flex flex-col items-center text-center gap-2 pb-3 border-b border-white/10">
+          <div class="w-24 h-24 rounded-full bg-gradient-to-br from-emerald-500 to-teal-700 border-4 border-slate-950 shadow-xl flex items-center justify-center text-3xl font-black overflow-hidden">
+            ${g.dpUrl ? `<img src="${escapeHtml(g.dpUrl)}" class="w-full h-full object-cover" />` : (isCommunity ? "⚡" : "👥")}
+          </div>
+          <div class="text-xl font-black text-white">${escapeHtml(isCommunity ? "Mind Spark LK" : (g.name || "Group"))}</div>
+          <div class="text-xs text-emerald-300 font-bold">${memberUids.length} members ${isMeAdmin ? "• You are Admin ⭐" : ""}</div>
+          ${isMeAdmin ? `
+            <div class="w-full space-y-2 mt-2">
+              <label class="block w-full py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-center cursor-pointer">
+                📷 Change Group DP (Admin Only)
+                <input id="grpAdminDpInput" type="file" accept="image/*" class="hidden" />
+              </label>
+              <div class="flex items-center gap-2">
+                <input id="grpAdminNameInput" type="text" value="${escapeHtml(g.name || "")}" placeholder="New group name..."
+                  class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-base text-white outline-none" />
+                <button id="grpAdminSaveNameBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs cursor-pointer shrink-0">Save</button>
+              </div>
+            </div>
+          ` : (!isCommunity ? `<div class="text-[11px] text-slate-400">Only Group Admins can edit group name &amp; DP.</div>` : "")}
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 my-3">
+          <button id="grpInfoMuteBtn" type="button" class="py-2 rounded-xl bg-white/10 text-xs font-bold">${isMuted ? "🔔 Unmute" : "🔕 Mute"}</button>
+          <button id="grpInfoPinBtn" type="button" class="py-2 rounded-xl bg-white/10 text-xs font-bold">${isPinned ? "📌 Unpin" : "📌 Pin"}</button>
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Members (${memberUids.length})</div>
+          <div class="space-y-1.5 max-h-60 overflow-y-auto ms-chat-scroll">
+            ${memberUids.map((uid) => {
+              const u = allChatUsersMap[uid] || { name: "Student", username: "" };
+              const uIsAdmin = !isCommunity && Boolean(adminsMap[uid] || g.createdBy === uid);
+              const isSelf = uid === currentStudent.uid;
+              return `
+                <div class="flex items-center gap-2.5 p-2 rounded-2xl bg-slate-900/75 border border-white/10">
+                  <button type="button" data-grp-member-info="${uid}" class="flex items-center gap-2.5 flex-1 min-w-0 text-left cursor-pointer">
+                    ${avatarHtml(u, (u.name || "S").slice(0, 2).toUpperCase(), "w-9 h-9")}
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center gap-1.5">
+                        <span class="text-xs font-extrabold text-white truncate">${escapeHtml(u.name || "Student")}${isSelf ? " (You)" : ""}</span>
+                        ${uIsAdmin ? `<span class="px-1.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[9px] font-black shrink-0">Admin</span>` : ""}
+                      </div>
+                      <div class="text-[10px] text-slate-400 truncate">@${escapeHtml(u.username || "student")}</div>
+                    </div>
+                  </button>
+                  ${(isMeAdmin && !isSelf) ? `
+                    <button type="button" data-toggle-grp-admin="${uid}" class="px-2.5 py-1 rounded-xl text-[10px] font-extrabold shrink-0 cursor-pointer ${uIsAdmin ? 'bg-rose-500/20 text-rose-200 border border-rose-400/35' : 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/35'}">
+                      ${uIsAdmin ? "Remove Admin" : "⭐ Make Admin"}
+                    </button>
+                  ` : ""}
+                </div>`;
+            }).join("")}
+          </div>
+        </div>
+      `;
+
+      document.getElementById("msCloseGroupInfoBtn").addEventListener("click", () => {
+        document.getElementById("msGroupInfoModal").classList.add("hidden");
+      });
+      document.getElementById("grpInfoMuteBtn").addEventListener("click", async () => {
+        if (!fbDb) return;
+        if (myMutedMap[gid]) await fbDb.ref(`users/${currentStudent.uid}/mutedChats/${gid}`).remove();
+        else await fbDb.ref(`users/${currentStudent.uid}/mutedChats/${gid}`).set(true);
+        openGroupInfoModal(gid);
+      });
+      document.getElementById("grpInfoPinBtn").addEventListener("click", async () => {
+        if (!fbDb) return;
+        if (myPinsMap[gid]) await fbDb.ref(`pins/${currentStudent.uid}/${gid}`).remove();
+        else await fbDb.ref(`pins/${currentStudent.uid}/${gid}`).set(true);
+        openGroupInfoModal(gid);
+      });
+      body.querySelectorAll("[data-grp-member-info]").forEach((b) => {
+        b.addEventListener("click", () => {
+          document.getElementById("msGroupInfoModal").classList.add("hidden");
+          if (b.dataset.grpMemberInfo !== currentStudent.uid) openContactInfoModal(b.dataset.grpMemberInfo);
+        });
+      });
+      if (isMeAdmin) {
+        const dpIn = document.getElementById("grpAdminDpInput");
+        if (dpIn) {
+          dpIn.addEventListener("change", (ev) => {
+            const f = ev.target.files && ev.target.files[0];
+            if (!f) return;
+            const r = new FileReader();
+            r.onload = () => {
+              const img = new Image();
+              img.onload = async () => {
+                const c = document.createElement("canvas");
+                const s = Math.min(1, 300 / Math.max(img.width, img.height));
+                c.width = img.width * s; c.height = img.height * s;
+                c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+                const dpData = c.toDataURL("image/jpeg", 0.8);
+                await fbDb.ref(`groups/${gid}/dpUrl`).set(dpData);
+                showToast("Group DP updated!", "success");
+                openGroupInfoModal(gid);
+              };
+              img.src = r.result;
+            };
+            r.readAsDataURL(f);
+          });
+        }
+        const saveNameBtn = document.getElementById("grpAdminSaveNameBtn");
+        if (saveNameBtn) {
+          saveNameBtn.addEventListener("click", async () => {
+            const newName = document.getElementById("grpAdminNameInput").value.trim();
+            if (!newName) return;
+            await fbDb.ref(`groups/${gid}/name`).set(newName);
+            showToast("Group name updated!", "success");
+            openGroupInfoModal(gid);
+          });
+        }
+        body.querySelectorAll("[data-toggle-grp-admin]").forEach((b) => {
+          b.addEventListener("click", async () => {
+            const targetUid = b.dataset.toggleGrpAdmin;
+            const currentlyAdmin = Boolean(adminsMap[targetUid]);
+            if (currentlyAdmin) {
+              await fbDb.ref(`groups/${gid}/admins/${targetUid}`).remove();
+              showToast("Admin removed.", "info");
+            } else {
+              await fbDb.ref(`groups/${gid}/admins/${targetUid}`).set(true);
+              showToast("Promoted to Group Admin ⭐", "success");
+            }
+            openGroupInfoModal(gid);
+          });
+        });
+      }
+
+      const m = document.getElementById("msGroupInfoModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
     document.getElementById("msChatMuteBtn").addEventListener("click", async () => {
       if (!fbDb || !currentStudent || !activeChatId) return;
       if (myMutedMap[activeChatId]) {
@@ -8504,6 +8828,7 @@
         id: gid,
         name: gName,
         createdBy: currentStudent.uid,
+        admins: { [currentStudent.uid]: true },
         createdAt: nowTs,
         updatedAt: nowTs,
         msgSeq: 0,
@@ -8774,6 +9099,7 @@
         wavStream = await navigator.mediaDevices.getUserMedia({ audio: true });
         const AC = window.AudioContext || window.webkitAudioContext;
         wavAudioCtx = new AC();
+        if (wavAudioCtx.state === "suspended") await wavAudioCtx.resume();
         wavInputSampleRate = wavAudioCtx.sampleRate || 44100;
         wavBuffers = [];
         wavSource = wavAudioCtx.createMediaStreamSource(wavStream);
