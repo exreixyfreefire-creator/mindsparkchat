@@ -1,0 +1,484 @@
+name: Build Lumina Signed Release APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: 'App Version Name (e.g., 1.0.0)'
+        required: false
+        default: '1.0.0'
+      version_code:
+        description: 'App Version Code (integer, increment for updates)'
+        required: false
+        default: '1'
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Generate Native Android Project (Lumina)
+        env:
+          VERSION_NAME: ${{ github.event.inputs.version_name || '1.0.0' }}
+          VERSION_CODE: ${{ github.event.inputs.version_code || '1' }}
+          ADI_SNIPPET: ${{ secrets.ADI_REGISTRATION_SNIPPET }}
+        run: |
+          mkdir -p android-app/app/src/main/java/lk/lumina/app
+          mkdir -p android-app/app/src/main/res/values
+          mkdir -p android-app/app/src/main/res/drawable
+          mkdir -p android-app/app/src/main/assets
+
+          # Optional: Google Android Developer Verification ownership snippet
+          if [ -n "$ADI_SNIPPET" ]; then
+            printf '%s' "$ADI_SNIPPET" > android-app/app/src/main/assets/adi-registration
+            echo "Included assets/adi-registration for Google Developer Verification"
+          fi
+
+          # Generate crisp native Android launcher icons from lumina-icon.png in repo root
+          if [ -f "lumina-icon.png" ]; then
+            echo "Using lumina-icon.png as Android App Launcher Icon"
+            python3 - << 'PYEOF'
+          from PIL import Image, ImageDraw
+          import os
+          src = Image.open("lumina-icon.png").convert("RGBA")
+          densities = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192,
+          }
+          for folder, size in densities.items():
+              out_dir = f"android-app/app/src/main/res/{folder}"
+              os.makedirs(out_dir, exist_ok=True)
+              resized = src.resize((size, size), Image.LANCZOS)
+              resized.save(f"{out_dir}/ic_launcher.png")
+              # Circular round icon
+              mask = Image.new("L", (size, size), 0)
+              draw = ImageDraw.Draw(mask)
+              draw.ellipse((0, 0, size, size), fill=255)
+              round_img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+              round_img.paste(resized, (0, 0), mask)
+              round_img.save(f"{out_dir}/ic_launcher_round.png")
+          PYEOF
+          else
+            echo "::warning::lumina-icon.png not found in repo root; using fallback vector icon."
+            mkdir -p android-app/app/src/main/res/mipmap-anydpi-v26
+            cat << 'ICONEOF' > android-app/app/src/main/res/drawable/ic_launcher_background.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#F6F6EC" />
+          </shape>
+          ICONEOF
+            cat << 'ICONEOF' > android-app/app/src/main/res/drawable/ic_launcher_foreground.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp"
+              android:height="108dp"
+              android:viewportWidth="108"
+              android:viewportHeight="108">
+              <path
+                  android:fillColor="#214E1E"
+                  android:pathData="M54,22 Q54,54 86,54 Q54,54 54,86 Q54,54 22,54 Q54,54 54,22 Z" />
+          </vector>
+          ICONEOF
+            cat << 'ICONEOF' > android-app/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@drawable/ic_launcher_background" />
+              <foreground android:drawable="@drawable/ic_launcher_foreground" />
+          </adaptive-icon>
+          ICONEOF
+            cp android-app/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android-app/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          fi
+
+          cat << 'EOF' > android-app/settings.gradle
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = "Lumina"
+          include(":app")
+          EOF
+
+          cat << 'EOF' > android-app/gradle.properties
+          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+          android.useAndroidX=true
+          android.nonTransitiveRClass=true
+          EOF
+
+          cat << 'EOF' > android-app/build.gradle
+          plugins {
+              id 'com.android.application' version '8.5.2' apply false
+              id 'org.jetbrains.kotlin.android' version '1.9.24' apply false
+          }
+          EOF
+
+          cat << EOF > android-app/app/build.gradle
+          plugins {
+              id 'com.android.application'
+              id 'org.jetbrains.kotlin.android'
+          }
+
+          android {
+              namespace 'lk.lumina.app'
+              compileSdk 35
+
+              defaultConfig {
+                  applicationId "lk.lumina.app"
+                  minSdk 24
+                  targetSdk 35
+                  versionCode ${VERSION_CODE}
+                  versionName "${VERSION_NAME}"
+              }
+
+              signingConfigs {
+                  release {
+                      storeFile file("release.keystore")
+                      storePassword System.getenv("KEYSTORE_PASSWORD") ?: "Lumina2026!"
+                      keyAlias System.getenv("KEY_ALIAS") ?: "lumina"
+                      keyPassword System.getenv("KEY_PASSWORD") ?: "Lumina2026!"
+                      enableV1Signing true
+                      enableV2Signing true
+                      enableV3Signing true
+                  }
+              }
+
+              buildTypes {
+                  release {
+                      minifyEnabled false
+                      shrinkResources false
+                      signingConfig signingConfigs.release
+                  }
+              }
+
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+              kotlinOptions {
+                  jvmTarget = '17'
+              }
+          }
+
+          dependencies {
+              implementation 'androidx.core:core-ktx:1.13.1'
+              implementation 'androidx.appcompat:appcompat:1.7.0'
+              implementation 'androidx.webkit:webkit:1.11.0'
+          }
+          EOF
+
+          cat << 'EOF' > android-app/app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+              <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+              <uses-permission android:name="android.permission.CAMERA" />
+              <uses-permission android:name="android.permission.RECORD_AUDIO" />
+              <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+              <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+              <uses-feature android:name="android.hardware.camera" android:required="false" />
+              <uses-feature android:name="android.hardware.microphone" android:required="false" />
+
+              <application
+                  android:allowBackup="true"
+                  android:icon="@mipmap/ic_launcher"
+                  android:roundIcon="@mipmap/ic_launcher_round"
+                  android:label="Lumina"
+                  android:supportsRtl="true"
+                  android:usesCleartextTraffic="false"
+                  android:hardwareAccelerated="true"
+                  android:theme="@style/Theme.Lumina">
+
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:launchMode="singleTask"
+                      android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize"
+                      android:windowSoftInputMode="adjustResize">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
+          cat << 'EOF' > android-app/app/src/main/res/values/styles.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <style name="Theme.Lumina" parent="Theme.AppCompat.DayNight.NoActionBar">
+                  <item name="android:statusBarColor">#070B17</item>
+                  <item name="android:navigationBarColor">#070B17</item>
+                  <item name="android:windowBackground">#070B17</item>
+              </style>
+          </resources>
+          EOF
+
+          cat << 'EOF' > android-app/app/src/main/java/lk/lumina/app/MainActivity.kt
+          package lk.lumina.app
+
+          import android.Manifest
+          import android.annotation.SuppressLint
+          import android.app.Activity
+          import android.app.DownloadManager
+          import android.content.Intent
+          import android.content.pm.PackageManager
+          import android.net.Uri
+          import android.os.Build
+          import android.os.Bundle
+          import android.os.Environment
+          import android.webkit.*
+          import android.widget.Toast
+          import androidx.activity.OnBackPressedCallback
+          import androidx.activity.result.contract.ActivityResultContracts
+          import androidx.appcompat.app.AppCompatActivity
+          import androidx.core.content.ContextCompat
+
+          class MainActivity : AppCompatActivity() {
+
+              private lateinit var webView: WebView
+              private var fileUploadCallback: ValueCallback<Array<Uri>>? = null
+              private var pendingPermissionRequest: PermissionRequest? = null
+
+              private val appUrl = "https://exreixyfreefire-creator.github.io/mindspark-telegram-new-/"
+
+              private val fileChooserLauncher = registerForActivityResult(
+                  ActivityResultContracts.StartActivityForResult()
+              ) { result ->
+                  val cb = fileUploadCallback ?: return@registerForActivityResult
+                  fileUploadCallback = null
+                  if (result.resultCode == Activity.RESULT_OK && result.data != null) {
+                      val data = result.data!!
+                      val clipData = data.clipData
+                      if (clipData != null && clipData.itemCount > 0) {
+                          val uris = Array(clipData.itemCount) { i -> clipData.getItemAt(i).uri }
+                          cb.onReceiveValue(uris)
+                      } else if (data.data != null) {
+                          cb.onReceiveValue(arrayOf(data.data!!))
+                      } else {
+                          cb.onReceiveValue(null)
+                      }
+                  } else {
+                      cb.onReceiveValue(null)
+                  }
+              }
+
+              private val runtimePermissionLauncher = registerForActivityResult(
+                  ActivityResultContracts.RequestMultiplePermissions()
+              ) { results ->
+                  val req = pendingPermissionRequest
+                  pendingPermissionRequest = null
+                  if (req != null) {
+                      if (results.values.any { it }) {
+                          req.grant(req.resources)
+                      } else {
+                          req.deny()
+                      }
+                  }
+              }
+
+              @SuppressLint("SetJavaScriptEnabled")
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+
+                  webView = WebView(this)
+                  setContentView(webView)
+
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                      if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                          != PackageManager.PERMISSION_GRANTED) {
+                          runtimePermissionLauncher.launch(arrayOf(Manifest.permission.POST_NOTIFICATIONS))
+                      }
+                  }
+
+                  val settings = webView.settings
+                  settings.javaScriptEnabled = true
+                  settings.domStorageEnabled = true
+                  settings.databaseEnabled = true
+                  settings.allowFileAccess = true
+                  settings.allowContentAccess = true
+                  settings.mediaPlaybackRequiresUserGesture = false
+                  settings.javaScriptCanOpenWindowsAutomatically = true
+                  settings.setSupportMultipleWindows(false)
+                  settings.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
+                  // Clean User-Agent so Google Sign-In works smoothly inside the native app
+                  settings.userAgentString = settings.userAgentString.replace("; wv", "")
+
+                  CookieManager.getInstance().setAcceptCookie(true)
+                  CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true)
+
+                  webView.webViewClient = object : WebViewClient() {
+                      override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
+                          val uri = request?.url ?: return false
+                          val host = uri.host?.lowercase() ?: ""
+
+                          if (host.contains("exreixyfreefire-creator.github.io") ||
+                              host.contains("firebaseapp.com") ||
+                              host.contains("accounts.google.com") ||
+                              host.contains("script.google.com") ||
+                              host.contains("googleusercontent.com") ||
+                              host.contains("onesignal.com")) {
+                              return false
+                          }
+
+                          return try {
+                              startActivity(Intent(Intent.ACTION_VIEW, uri))
+                              true
+                          } catch (_: Exception) {
+                              false
+                          }
+                      }
+                  }
+
+                  webView.webChromeClient = object : WebChromeClient() {
+                      override fun onShowFileChooser(
+                          webView: WebView?,
+                          filePathCallback: ValueCallback<Array<Uri>>?,
+                          fileChooserParams: FileChooserParams?
+                      ): Boolean {
+                          fileUploadCallback?.onReceiveValue(null)
+                          fileUploadCallback = filePathCallback
+                          val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+                              addCategory(Intent.CATEGORY_OPENABLE)
+                              type = "*/*"
+                              putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                          }
+                          return try {
+                              fileChooserLauncher.launch(Intent.createChooser(intent, "Select Media / Files"))
+                              true
+                          } catch (_: Exception) {
+                              fileUploadCallback = null
+                              false
+                          }
+                      }
+
+                      override fun onPermissionRequest(request: PermissionRequest?) {
+                          if (request == null) return
+                          runOnUiThread {
+                              val needed = mutableListOf<String>()
+                              if (request.resources.contains(PermissionRequest.RESOURCE_AUDIO_CAPTURE) &&
+                                  ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.RECORD_AUDIO)
+                                  != PackageManager.PERMISSION_GRANTED) {
+                                  needed.add(Manifest.permission.RECORD_AUDIO)
+                              }
+                              if (request.resources.contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE) &&
+                                  ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.CAMERA)
+                                  != PackageManager.PERMISSION_GRANTED) {
+                                  needed.add(Manifest.permission.CAMERA)
+                              }
+                              if (needed.isEmpty()) {
+                                  request.grant(request.resources)
+                              } else {
+                                  pendingPermissionRequest = request
+                                  runtimePermissionLauncher.launch(needed.toTypedArray())
+                              }
+                          }
+                      }
+                  }
+
+                  webView.setDownloadListener { url, userAgent, contentDisposition, mimeType, _ ->
+                      try {
+                          val dmRequest = DownloadManager.Request(Uri.parse(url)).apply {
+                              setMimeType(mimeType)
+                              addRequestHeader("User-Agent", userAgent)
+                              setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                              val fileName = URLUtil.guessFileName(url, contentDisposition, mimeType)
+                              setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName)
+                          }
+                          val dm = getSystemService(DOWNLOAD_SERVICE) as DownloadManager
+                          dm.enqueue(dmRequest)
+                          Toast.makeText(this, "Downloading file...", Toast.LENGTH_SHORT).show()
+                      } catch (_: Exception) {
+                          startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                      }
+                  }
+
+                  onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+                      override fun handleOnBackPressed() {
+                          if (webView.canGoBack()) {
+                              webView.goBack()
+                          } else {
+                              finish()
+                          }
+                      }
+                  })
+
+                  webView.loadUrl(appUrl)
+              }
+          }
+          EOF
+
+      - name: Prepare Release Keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > android-app/app/release.keystore
+            echo "Using permanent Release Keystore from GitHub Secrets."
+          else
+            echo "::warning::KEYSTORE_BASE64 secret not set. Generating a temporary Release Keystore for this build."
+            keytool -genkeypair -v \
+              -keystore android-app/app/release.keystore \
+              -alias "${KEY_ALIAS:-lumina}" \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "${KEYSTORE_PASSWORD:-Lumina2026!}" \
+              -keypass "${KEY_PASSWORD:-Lumina2026!}" \
+              -dname "CN=Lumina LK, OU=Education, O=Lumina, L=Balangoda, S=Sabaragamuwa, C=LK"
+          fi
+
+          SHA256=$(keytool -list -v \
+            -keystore android-app/app/release.keystore \
+            -alias "${KEY_ALIAS:-lumina}" \
+            -storepass "${KEYSTORE_PASSWORD:-Lumina2026!}" \
+            | grep -m 1 "SHA256:" | sed 's/.*SHA256: //')
+
+          echo "### Lumina APK Signing Info" >> $GITHUB_STEP_SUMMARY
+          echo "- **App Name:** Lumina" >> $GITHUB_STEP_SUMMARY
+          echo "- **Package Name:** \`lk.lumina.app\`" >> $GITHUB_STEP_SUMMARY
+          echo "- **Signing SHA-256:** \`$SHA256\`" >> $GITHUB_STEP_SUMMARY
+
+      - name: Build Signed Release APK
+        working-directory: android-app
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: gradle assembleRelease --no-daemon
+
+      - name: Upload Lumina Release APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Lumina-Release-APK
+          path: android-app/app/build/outputs/apk/release/app-release.apk
+          retention-days: 30
