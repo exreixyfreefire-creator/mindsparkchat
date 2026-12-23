@@ -3,14 +3,18 @@ name: Build Lumina Signed Release APK
 on:
   workflow_dispatch:
     inputs:
-      version_name:
-        description: 'App Version Name (e.g., 1.0.0)'
+      app_url:
+        description: 'Live Lumina Website URL'
         required: false
-        default: '1.0.0'
+        default: 'https://exreixyfreefire-creator.github.io/mindsparkchat/'
+      version_name:
+        description: 'App Version Name (e.g., 1.0.1)'
+        required: false
+        default: '1.0.1'
       version_code:
         description: 'App Version Code (integer, increment for updates)'
         required: false
-        default: '1'
+        default: '2'
 
 jobs:
   build-apk:
@@ -33,8 +37,9 @@ jobs:
 
       - name: Generate Native Android Project (Lumina)
         env:
-          VERSION_NAME: ${{ github.event.inputs.version_name || '1.0.0' }}
-          VERSION_CODE: ${{ github.event.inputs.version_code || '1' }}
+          APP_URL: ${{ github.event.inputs.app_url || 'https://exreixyfreefire-creator.github.io/mindsparkchat/' }}
+          VERSION_NAME: ${{ github.event.inputs.version_name || '1.0.1' }}
+          VERSION_CODE: ${{ github.event.inputs.version_code || '2' }}
           ADI_SNIPPET: ${{ secrets.ADI_REGISTRATION_SNIPPET }}
         run: |
           mkdir -p android-app/app/src/main/java/lk/lumina/app
@@ -248,6 +253,7 @@ jobs:
           import android.Manifest
           import android.annotation.SuppressLint
           import android.app.Activity
+          import android.app.Dialog
           import android.app.DownloadManager
           import android.content.Intent
           import android.content.pm.PackageManager
@@ -255,6 +261,9 @@ jobs:
           import android.os.Build
           import android.os.Bundle
           import android.os.Environment
+          import android.os.Message
+          import android.view.ViewGroup
+          import android.view.Window
           import android.webkit.*
           import android.widget.Toast
           import androidx.activity.OnBackPressedCallback
@@ -265,10 +274,12 @@ jobs:
           class MainActivity : AppCompatActivity() {
 
               private lateinit var webView: WebView
+              private var popupDialog: Dialog? = null
+              private var popupWebView: WebView? = null
               private var fileUploadCallback: ValueCallback<Array<Uri>>? = null
               private var pendingPermissionRequest: PermissionRequest? = null
 
-              private val appUrl = "https://exreixyfreefire-creator.github.io/mindsparkchat/"
+              private val appUrl = "__APP_URL_PLACEHOLDER__"
 
               private val fileChooserLauncher = registerForActivityResult(
                   ActivityResultContracts.StartActivityForResult()
@@ -306,6 +317,35 @@ jobs:
               }
 
               @SuppressLint("SetJavaScriptEnabled")
+              private fun configureWebSettings(wv: WebView) {
+                  val settings = wv.settings
+                  settings.javaScriptEnabled = true
+                  settings.domStorageEnabled = true
+                  settings.databaseEnabled = true
+                  settings.allowFileAccess = true
+                  settings.allowContentAccess = true
+                  settings.mediaPlaybackRequiresUserGesture = false
+                  settings.javaScriptCanOpenWindowsAutomatically = true
+                  settings.setSupportMultipleWindows(true)
+                  settings.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
+                  // Clean Chrome-compatible User-Agent (removes "; wv") for Google Sign-In
+                  settings.userAgentString = settings.userAgentString.replace("; wv", "")
+                  CookieManager.getInstance().setAcceptCookie(true)
+                  CookieManager.getInstance().setAcceptThirdPartyCookies(wv, true)
+              }
+
+              private fun closeAuthPopup() {
+                  try {
+                      popupDialog?.dismiss()
+                  } catch (_: Exception) {}
+                  try {
+                      popupWebView?.destroy()
+                  } catch (_: Exception) {}
+                  popupDialog = null
+                  popupWebView = null
+              }
+
+              @SuppressLint("SetJavaScriptEnabled")
               override fun onCreate(savedInstanceState: Bundle?) {
                   super.onCreate(savedInstanceState)
 
@@ -319,20 +359,7 @@ jobs:
                       }
                   }
 
-                  val settings = webView.settings
-                  settings.javaScriptEnabled = true
-                  settings.domStorageEnabled = true
-                  settings.databaseEnabled = true
-                  settings.allowFileAccess = true
-                  settings.allowContentAccess = true
-                  settings.mediaPlaybackRequiresUserGesture = false
-                  settings.javaScriptCanOpenWindowsAutomatically = true
-                  settings.setSupportMultipleWindows(false)
-                  settings.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
-                  settings.userAgentString = settings.userAgentString.replace("; wv", "")
-
-                  CookieManager.getInstance().setAcceptCookie(true)
-                  CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true)
+                  configureWebSettings(webView)
 
                   webView.webViewClient = object : WebViewClient() {
                       override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
@@ -342,6 +369,8 @@ jobs:
                           if (host.contains("exreixyfreefire-creator.github.io") ||
                               host.contains("firebaseapp.com") ||
                               host.contains("accounts.google.com") ||
+                              host.contains("apis.google.com") ||
+                              host.contains("gstatic.com") ||
                               host.contains("script.google.com") ||
                               host.contains("googleusercontent.com") ||
                               host.contains("onesignal.com")) {
@@ -358,6 +387,69 @@ jobs:
                   }
 
                   webView.webChromeClient = object : WebChromeClient() {
+                      // Properly handle Firebase signInWithPopup() in a real child WebView dialog!
+                      override fun onCreateWindow(
+                          view: WebView?,
+                          isDialog: Boolean,
+                          isUserGesture: Boolean,
+                          resultMsg: Message?
+                      ): Boolean {
+                          closeAuthPopup()
+                          val child = WebView(this@MainActivity)
+                          configureWebSettings(child)
+
+                          child.webViewClient = object : WebViewClient() {
+                              override fun shouldOverrideUrlLoading(v: WebView?, req: WebResourceRequest?): Boolean {
+                                  val uri = req?.url ?: return false
+                                  val host = uri.host?.lowercase() ?: ""
+                                  if (host.contains("google.com") ||
+                                      host.contains("firebaseapp.com") ||
+                                      host.contains("gstatic.com") ||
+                                      host.contains("googleusercontent.com") ||
+                                      host.contains("exreixyfreefire-creator.github.io")) {
+                                      return false
+                                  }
+                                  return try {
+                                      startActivity(Intent(Intent.ACTION_VIEW, uri))
+                                      closeAuthPopup()
+                                      true
+                                  } catch (_: Exception) {
+                                      false
+                                  }
+                              }
+                          }
+
+                          child.webChromeClient = object : WebChromeClient() {
+                              override fun onCloseWindow(window: WebView?) {
+                                  closeAuthPopup()
+                              }
+                          }
+
+                          val dialog = Dialog(this@MainActivity, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
+                          dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+                          dialog.setContentView(
+                              child,
+                              ViewGroup.LayoutParams(
+                                  ViewGroup.LayoutParams.MATCH_PARENT,
+                                  ViewGroup.LayoutParams.MATCH_PARENT
+                              )
+                          )
+                          dialog.setOnCancelListener { closeAuthPopup() }
+                          dialog.show()
+
+                          popupDialog = dialog
+                          popupWebView = child
+
+                          val transport = resultMsg?.obj as? WebView.WebViewTransport
+                          transport?.webView = child
+                          resultMsg?.sendToTarget()
+                          return true
+                      }
+
+                      override fun onCloseWindow(window: WebView?) {
+                          closeAuthPopup()
+                      }
+
                       override fun onShowFileChooser(
                           webView: WebView?,
                           filePathCallback: ValueCallback<Array<Uri>>?,
@@ -422,7 +514,9 @@ jobs:
 
                   onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
                       override fun handleOnBackPressed() {
-                          if (webView.canGoBack()) {
+                          if (popupDialog?.isShowing == true) {
+                              closeAuthPopup()
+                          } else if (webView.canGoBack()) {
                               webView.goBack()
                           } else {
                               finish()
@@ -432,8 +526,16 @@ jobs:
 
                   webView.loadUrl(appUrl)
               }
+
+              override fun onDestroy() {
+                  closeAuthPopup()
+                  super.onDestroy()
+              }
           }
           EOF
+
+          # Inject chosen APP_URL into MainActivity.kt
+          python3 -c "import os; p='android-app/app/src/main/java/lk/lumina/app/MainActivity.kt'; s=open(p).read().replace('__APP_URL_PLACEHOLDER__', os.environ['APP_URL']); open(p,'w').write(s)"
 
       - name: Prepare Release Keystore
         env:
