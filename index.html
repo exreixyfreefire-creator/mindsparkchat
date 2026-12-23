@@ -667,6 +667,7 @@
 
   <!-- LUMINA — FULL-SCREEN LIQUID GLASS WHATSAPP-STYLE MESSENGER -->
   <div id="msChatOverlay" class="fixed inset-0 z-[65] hidden lg-shell text-white flex-col overflow-hidden">
+    <audio id="msGlobalAudioEl" playsinline webkit-playsinline preload="auto" class="hidden"></audio>
     <!-- Sticky Top Audio/Voice Mini-Player Bar -->
     <div id="msTopAudioBar" class="hidden w-full max-w-6xl mx-auto px-3.5 py-2 bg-slate-900/95 border-b border-emerald-400/30 flex items-center gap-2.5 z-40 shrink-0 backdrop-blur-xl">
       <button id="msTopAudioToggleBtn" type="button" class="w-8 h-8 rounded-full bg-emerald-500 text-slate-950 font-black flex items-center justify-center shrink-0 cursor-pointer text-sm">⏸</button>
@@ -768,8 +769,9 @@
           <button type="button" data-lumina-tab="updates" class="lumina-tab-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-full text-[10px] font-bold text-slate-300 transition cursor-pointer">
             <span class="text-base leading-none">⭕</span><span>Updates</span>
           </button>
-          <button type="button" data-lumina-tab="chats" class="lumina-tab-btn flex flex-col items-center gap-0.5 px-3.5 py-1 rounded-full text-[10px] font-extrabold bg-white/15 text-emerald-300 transition cursor-pointer">
+          <button type="button" data-lumina-tab="chats" class="lumina-tab-btn relative flex flex-col items-center gap-0.5 px-3.5 py-1 rounded-full text-[10px] font-extrabold bg-white/15 text-emerald-300 transition cursor-pointer">
             <span class="text-base leading-none">💬</span><span>Chats</span>
+            <span id="luminaChatsUnreadBadge" class="hidden absolute -top-1 right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-black flex items-center justify-center shadow">0</span>
           </button>
           <button type="button" data-lumina-tab="contacts" class="lumina-tab-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-full text-[10px] font-bold text-slate-300 transition cursor-pointer">
             <span class="text-base leading-none">👥</span><span>Contacts</span>
@@ -801,6 +803,7 @@
             </button>
           </div>
           <div class="flex items-center gap-1.5">
+            <button id="msChatMuteBtn" type="button" title="Mute / Unmute Chat" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/15 flex items-center justify-center text-xs transition cursor-pointer">🔔</button>
             <button id="msChatPinBtn" type="button" title="Pin / Unpin Chat" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/15 flex items-center justify-center text-xs transition cursor-pointer">📌</button>
             <button id="msChatBlockBtn" type="button" class="hidden px-2.5 py-1.5 rounded-full text-[11px] font-bold bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/35 text-rose-200 transition cursor-pointer">Block</button>
           </div>
@@ -1087,6 +1090,7 @@
           <button id="msPeekOpenBtn" type="button" class="w-full px-4 py-3 hover:bg-white/10 text-left flex items-center gap-3 cursor-pointer"><span>💬</span><span>Open Chat</span></button>
           <button id="msPeekMarkReadBtn" type="button" class="w-full px-4 py-3 hover:bg-white/10 text-left flex items-center gap-3 cursor-pointer"><span>✓✓</span><span>Mark as Read</span></button>
           <button id="msPeekPinBtn" type="button" class="w-full px-4 py-3 hover:bg-white/10 text-left flex items-center gap-3 cursor-pointer"><span>📌</span><span id="msPeekPinLbl">Pin Chat</span></button>
+          <button id="msPeekMuteBtn" type="button" class="w-full px-4 py-3 hover:bg-white/10 text-left flex items-center gap-3 cursor-pointer"><span>🔕</span><span id="msPeekMuteLbl">Mute Notifications</span></button>
           <button id="msPeekInfoBtn" type="button" class="w-full px-4 py-3 hover:bg-white/10 text-left flex items-center gap-3 cursor-pointer"><span>👤</span><span>Contact Info</span></button>
           <button id="msPeekBlockBtn" type="button" class="w-full px-4 py-3 hover:bg-rose-500/20 text-left text-rose-400 flex items-center gap-3 cursor-pointer"><span>🚫</span><span id="msPeekBlockLbl">Block</span></button>
         </div>
@@ -1104,16 +1108,49 @@
       </div>
     </div>
 
-    <!-- New Chat Modal -->
+    <!-- New Chat Modal (with New Group button!) -->
     <div id="msNewChatModal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-      <div class="w-full max-w-md lg-card rounded-2xl p-5 space-y-4">
+      <div class="w-full max-w-md lg-card rounded-2xl p-5 space-y-3.5">
         <div class="flex items-center justify-between">
-          <h3 class="text-base font-extrabold text-white">New Private Chat (🔒 E2EE)</h3>
+          <h3 class="text-base font-extrabold text-white">New Chat</h3>
           <button id="msCloseNewChatBtn" type="button" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
         </div>
+        <button id="msOpenNewGroupBtn" type="button"
+          class="w-full flex items-center gap-3 p-3 rounded-2xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-left transition cursor-pointer">
+          <div class="w-10 h-10 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center text-lg font-black shrink-0">👥</div>
+          <div class="min-w-0 flex-1">
+            <div class="text-sm font-extrabold text-white">New Group</div>
+            <div class="text-[11px] text-emerald-200">Create a private group &amp; select members</div>
+          </div>
+          <span class="text-emerald-300 font-bold">›</span>
+        </button>
         <input id="msNewChatSearchInput" type="text" placeholder="Search by @username, name, or phone..."
-          class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-white/15 focus:border-emerald-400 outline-none text-sm text-white" />
+          class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-white/15 focus:border-emerald-400 outline-none text-base text-white" />
         <div id="msNewChatResults" class="max-h-72 overflow-y-auto space-y-2"></div>
+      </div>
+    </div>
+
+    <!-- Create New Group Modal -->
+    <div id="msNewGroupModal" class="fixed inset-0 z-[86] hidden items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
+      <div class="w-full max-w-md lg-card rounded-3xl p-5 space-y-3.5 max-h-[88vh] flex flex-col">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-extrabold text-white">👥 Create New Group</h3>
+          <button id="msCloseNewGroupBtn" type="button" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Group Name</label>
+          <input id="msNewGroupNameInput" type="text" placeholder="e.g. 2026 Chemistry Squad ⚡"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/85 border border-white/15 focus:border-emerald-400 outline-none text-base text-white" />
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-emerald-300">Select Members</span>
+          <span id="msNewGroupCount" class="text-[11px] font-bold text-slate-400">0 selected</span>
+        </div>
+        <input id="msNewGroupSearch" type="text" placeholder="Search users by name or @username..."
+          class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-base text-white outline-none" />
+        <div id="msNewGroupMemberList" class="flex-1 min-h-[160px] max-h-60 overflow-y-auto ms-chat-scroll space-y-1 p-1.5 rounded-xl bg-slate-950/70 border border-white/10"></div>
+        <button id="msCreateGroupSubmitBtn" type="button"
+          class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm cursor-pointer">Create Group</button>
       </div>
     </div>
   </div>
@@ -6344,6 +6381,17 @@
     let fbInitializedKey = "";
     let analyticsCache = { loading: false, users: [], logs: [], search: "" };
     let presenceMap = {};
+    let allGroupsMap = {};
+    let myMutedMap = {};
+    const GROUP_READ_SEQ_KEY = "lumina_group_read_seq_v1";
+    function getGroupReadSeqMap() {
+      try { return JSON.parse(localStorage.getItem(GROUP_READ_SEQ_KEY) || "{}"); } catch (e) { return {}; }
+    }
+    function setGroupReadSeq(gid, seq) {
+      const m = getGroupReadSeqMap();
+      m[gid] = seq || 0;
+      try { localStorage.setItem(GROUP_READ_SEQ_KEY, JSON.stringify(m)); } catch (e) {}
+    }
     let allChatUsersMap = {};
     let myBlockedMap = {};
     let blockedByMap = {};
@@ -6719,10 +6767,21 @@
       // Deep-link from Push Notification (?openChat=UID)
       setTimeout(() => checkDeepLinkOpenChat(), 650);
 
+      fbDb.ref("groups").on("value", (snap) => {
+        allGroupsMap = snap.val() || {};
+        if (!document.getElementById("msChatOverlay").classList.contains("hidden")) {
+          renderChatList();
+          if (activeChatType === "group") updateActiveChatHeaderStatus();
+        }
+        updateLuminaTotalUnreadBadge();
+      });
+
       fbDb.ref("users").on("value", (snap) => {
         allChatUsersMap = snap.val() || {};
         if (allChatUsersMap[stu.uid]) {
           currentStudent = { ...currentStudent, ...allChatUsersMap[stu.uid] };
+          myMutedMap = (allChatUsersMap[stu.uid].mutedChats && typeof allChatUsersMap[stu.uid].mutedChats === "object")
+            ? allChatUsersMap[stu.uid].mutedChats : {};
           saveStoredStudent(currentStudent);
         }
         if (!document.getElementById("msChatOverlay").classList.contains("hidden")) {
@@ -6921,15 +6980,47 @@
       return `<div class="${sizeClass} rounded-full bg-gradient-to-br from-emerald-500 to-sky-600 flex items-center justify-center text-sm font-black shrink-0">${escapeHtml(fallbackTxt)}</div>`;
     }
 
+    function updateLuminaTotalUnreadBadge() {
+      let total = 0;
+      const readSeq = getGroupReadSeqMap();
+      // Community group unread
+      const commG = allGroupsMap[COMMUNITY_GROUP_ID];
+      if (commG && commG.msgSeq) total += Math.max(0, (commG.msgSeq || 0) - (readSeq[COMMUNITY_GROUP_ID] || 0));
+      // Custom groups unread
+      if (currentStudent) {
+        Object.keys(allGroupsMap).forEach((gid) => {
+          if (gid === COMMUNITY_GROUP_ID) return;
+          const g = allGroupsMap[gid];
+          if (g && g.members && g.members[currentStudent.uid]) {
+            total += Math.max(0, (g.msgSeq || 0) - (readSeq[gid] || 0));
+          }
+        });
+      }
+      // DMs unread
+      Object.keys(myChatThreads).forEach((peerUid) => {
+        total += Number((myChatThreads[peerUid] && myChatThreads[peerUid].unreadCount) || 0);
+      });
+      const badge = document.getElementById("luminaChatsUnreadBadge");
+      if (badge) {
+        badge.textContent = total > 99 ? "99+" : String(total);
+        badge.classList.toggle("hidden", total <= 0);
+      }
+    }
+
     function renderChatList() {
       const listEl = document.getElementById("msChatList");
       if (!listEl || !currentStudent) return;
       const q = (document.getElementById("msChatSearchInput").value || "").trim().toLowerCase();
       const memberCount = Object.keys(allChatUsersMap).length || 1;
+      const readSeq = getGroupReadSeqMap();
       const rows = [];
 
+      // 1. Official Community Group (Mind Spark LK)
       if (!q || "mind spark lk".includes(q)) {
         const isPinned = Boolean(myPinsMap[COMMUNITY_GROUP_ID]);
+        const isMuted = Boolean(myMutedMap[COMMUNITY_GROUP_ID]);
+        const commG = allGroupsMap[COMMUNITY_GROUP_ID] || {};
+        const unread = Math.max(0, (commG.msgSeq || 0) - (readSeq[COMMUNITY_GROUP_ID] || 0));
         rows.push(`
           <button type="button" data-chat-open="${COMMUNITY_GROUP_ID}" data-chat-type="group"
             class="w-full flex items-center gap-3 p-3 rounded-2xl text-left transition cursor-pointer ${activeChatId === COMMUNITY_GROUP_ID ? 'bg-emerald-500/20 border border-emerald-400/40' : 'hover:bg-white/5 border border-transparent'}">
@@ -6937,14 +7028,47 @@
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-sm font-extrabold text-white truncate">Mind Spark LK</span>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">${isPinned ? "📌 " : ""}Group</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 shrink-0">${isMuted ? "🔇 " : ""}${isPinned ? "📌 " : ""}Group</span>
               </div>
-              <div class="text-[11px] text-slate-300 truncate mt-0.5">${memberCount} members • Official Community</div>
+              <div class="flex items-center justify-between gap-2 mt-0.5">
+                <span class="text-[11px] text-slate-300 truncate">${escapeHtml(commG.lastPreview || (memberCount + " members • Official Community"))}</span>
+                ${unread > 0 ? `<span class="min-w-[20px] h-5 px-1.5 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-black flex items-center justify-center shrink-0">${unread > 99 ? "99+" : unread}</span>` : ""}
+              </div>
             </div>
           </button>
         `);
       }
 
+      // 2. Private Custom Groups (only visible to members!)
+      const myGroups = Object.keys(allGroupsMap)
+        .filter((gid) => gid !== COMMUNITY_GROUP_ID && allGroupsMap[gid] && allGroupsMap[gid].members && allGroupsMap[gid].members[currentStudent.uid])
+        .map((gid) => ({ gid, pinned: Boolean(myPinsMap[gid]), ...allGroupsMap[gid] }))
+        .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.updatedAt || 0) - (a.updatedAt || 0));
+
+      myGroups.forEach((g) => {
+        if (q && !(g.name || "").toLowerCase().includes(q)) return;
+        const isMuted = Boolean(myMutedMap[g.gid]);
+        const mCnt = g.members ? Object.keys(g.members).length : 1;
+        const unread = Math.max(0, (g.msgSeq || 0) - (readSeq[g.gid] || 0));
+        rows.push(`
+          <button type="button" data-chat-open="${g.gid}" data-chat-type="group"
+            class="w-full flex items-center gap-3 p-3 rounded-2xl text-left transition cursor-pointer ${activeChatId === g.gid ? 'bg-emerald-500/20 border border-emerald-400/40' : 'hover:bg-white/5 border border-transparent'}">
+            <div class="w-11 h-11 rounded-full bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-base font-black shrink-0 shadow-md">👥</div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm font-extrabold text-white truncate">${escapeHtml(g.name || "Group")}</span>
+                <span class="text-[10px] text-slate-400 shrink-0">${isMuted ? "🔇 " : ""}${g.pinned ? "📌 " : ""}${g.updatedAt ? new Date(g.updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""}</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 mt-0.5">
+                <span class="text-[11px] text-slate-400 truncate">${escapeHtml(g.lastPreview || (mCnt + " members"))}</span>
+                ${unread > 0 ? `<span class="min-w-[20px] h-5 px-1.5 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-black flex items-center justify-center shrink-0">${unread > 99 ? "99+" : unread}</span>` : ""}
+              </div>
+            </div>
+          </button>
+        `);
+      });
+
+      // 3. Private 1-on-1 DMs
       const dmEntries = Object.keys(myChatThreads).map((peerUid) => {
         const roomId = getDmRoomId(currentStudent.uid, peerUid);
         return { peerUid, roomId, pinned: Boolean(myPinsMap[roomId]), ...myChatThreads[peerUid] };
@@ -6955,6 +7079,8 @@
         if (q && !(peer.name + " " + (peer.username || "")).toLowerCase().includes(q)) return;
         const pres = presenceMap[entry.peerUid];
         const isOnline = Boolean(pres && pres.online && canSeePeerLastSeen(peer));
+        const isMuted = Boolean(myMutedMap[entry.roomId]);
+        const unread = Number(entry.unreadCount || 0);
         rows.push(`
           <button type="button" data-chat-open="${entry.roomId}" data-chat-type="dm" data-peer-uid="${entry.peerUid}"
             class="w-full flex items-center gap-3 p-3 rounded-2xl text-left transition cursor-pointer ${activeChatId === entry.roomId ? 'bg-emerald-500/20 border border-emerald-400/40' : 'hover:bg-white/5 border border-transparent'}">
@@ -6965,15 +7091,19 @@
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-sm font-extrabold text-white truncate">${escapeHtml(peer.name || "Student")}</span>
-                <span class="text-[10px] text-slate-400">${entry.pinned ? "📌 " : ""}${entry.updatedAt ? new Date(entry.updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""}</span>
+                <span class="text-[10px] ${unread > 0 ? 'text-emerald-400 font-bold' : 'text-slate-400'} shrink-0">${isMuted ? "🔇 " : ""}${entry.pinned ? "📌 " : ""}${entry.updatedAt ? new Date(entry.updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""}</span>
               </div>
-              <div class="text-[11px] text-slate-400 truncate mt-0.5">✓✓ ${escapeHtml(entry.lastPreview || "Tap to chat")}</div>
+              <div class="flex items-center justify-between gap-2 mt-0.5">
+                <span class="text-[11px] ${unread > 0 ? 'text-white font-semibold' : 'text-slate-400'} truncate">${escapeHtml(entry.lastPreview || "Tap to chat")}</span>
+                ${unread > 0 ? `<span class="min-w-[20px] h-5 px-1.5 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-black flex items-center justify-center shrink-0">${unread > 99 ? "99+" : unread}</span>` : ""}
+              </div>
             </div>
           </button>
         `);
       });
 
       listEl.innerHTML = rows.join("");
+      updateLuminaTotalUnreadBadge();
     }
 
     function updateActiveChatHeaderStatus() {
@@ -6983,33 +7113,47 @@
       const e2eeBadge = document.getElementById("msChatE2eeBadge");
       const blockBtn = document.getElementById("msChatBlockBtn");
       const pinBtn = document.getElementById("msChatPinBtn");
+      const muteBtn = document.getElementById("msChatMuteBtn");
       if (pinBtn) pinBtn.classList.toggle("bg-emerald-500/35", Boolean(myPinsMap[activeChatId]));
+      if (muteBtn) {
+        const isMuted = Boolean(myMutedMap[activeChatId]);
+        muteBtn.textContent = isMuted ? "🔕" : "🔔";
+        muteBtn.classList.toggle("bg-amber-500/30", isMuted);
+      }
 
       if (activeChatType === "group") {
-        nameEl.textContent = "Mind Spark LK";
-        avatarEl.innerHTML = "⚡";
-        avatarEl.style.backgroundImage = "";
-        const total = Object.keys(allChatUsersMap).length || 1;
-        const online = Object.keys(presenceMap).filter((k) => presenceMap[k] && presenceMap[k].online).length;
-        statusEl.textContent = `${total} members • ${online} online`;
+        if (activeChatId === COMMUNITY_GROUP_ID) {
+          nameEl.textContent = "Mind Spark LK";
+          avatarEl.innerHTML = "⚡";
+          avatarEl.style.backgroundImage = "";
+          const total = Object.keys(allChatUsersMap).length || 1;
+          const online = Object.keys(presenceMap).filter((k) => presenceMap[k] && presenceMap[k].online).length;
+          statusEl.textContent = `${total} members • ${online} online`;
+        } else {
+          const g = allGroupsMap[activeChatId] || { name: "Group", members: {} };
+          nameEl.textContent = g.name || "Group";
+          avatarEl.innerHTML = "👥";
+          avatarEl.style.backgroundImage = "";
+          const mUids = g.members ? Object.keys(g.members) : [];
+          const online = mUids.filter((k) => presenceMap[k] && presenceMap[k].online).length;
+          statusEl.textContent = `${mUids.length} members • ${online} online`;
+        }
         e2eeBadge.classList.add("hidden");
         blockBtn.classList.add("hidden");
       } else if (activePeerUid) {
         const peer = allChatUsersMap[activePeerUid] || { name: "Student" };
-        const pres = presenceMap[activePeerUid];
         nameEl.textContent = peer.name || "Student";
         if (peer.dpUrl) {
           avatarEl.innerHTML = `<img src="${escapeHtml(peer.dpUrl)}" class="w-full h-full object-cover" />`;
         } else {
           avatarEl.innerHTML = escapeHtml((peer.name || "S").slice(0, 2).toUpperCase());
         }
-        statusEl.textContent = !canSeePeerLastSeen(peer)
-          ? "Tap for contact info"
-          : (pres && pres.online) ? "● Online" : formatLastSeen(pres && pres.lastSeen);
+        const pres = presenceMap[activePeerUid];
+        statusEl.textContent = canSeePeerLastSeen(peer) ? formatLastSeen(pres) : "Tap for contact info";
         e2eeBadge.classList.remove("hidden");
         blockBtn.classList.remove("hidden");
-        updateActiveChatBlockUI();
       }
+      updateActiveChatBlockUI();
     }
 
     function updateActiveChatBlockUI() {
@@ -7198,42 +7342,75 @@
     });
     document.getElementById("msTopAudioCloseBtn").addEventListener("click", stopGlobalAudioPlayer);
 
+    const SILENT_WAV_URI = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+    let iosAudioUnlocked = false;
+
+    function prefetchChatAudioFiles(msgArr) {
+      if (!Array.isArray(msgArr)) return;
+      const audMsgs = msgArr.filter((m) => m && !m.deletedForAll && m.file && String(m.file.mimeType || "").startsWith("audio/") && m.file.fileId && !m.file.inlineAudioData).slice(-5);
+      audMsgs.forEach((m) => {
+        if (!chatMediaBlobCache.has(m.file.fileId)) {
+          fetchChatMediaBlob(m.file).catch(() => {});
+        }
+      });
+    }
+
     async function toggleCustomAudioPlayer(msgId) {
       const msg = activeMessagesList.find((x) => x.id === msgId);
       if (!msg || !msg.file) return;
+      const audio = document.getElementById("msGlobalAudioEl");
+      if (!audio) return;
       const box = document.querySelector(`[data-audio-player="${msgId}"]`);
       const playBtn = box ? box.querySelector("[data-audio-toggle]") : null;
-      const barFill = box ? box.querySelector("[data-audio-fill]") : null;
       const timeLbl = box ? box.querySelector("[data-audio-time]") : null;
       const title = String(msg.file.fileName || "").startsWith("Voice_") ? `🎤 Voice • ${msg.senderName || "Student"}` : `🎵 ${msg.file.fileName || "Audio"}`;
 
-      if (activeAudioEl && activeAudioMsgId === msgId) {
-        if (activeAudioEl.paused) {
-          activeAudioEl.play().catch(() => {});
+      // Toggle existing playing track synchronously inside tap!
+      if (activeAudioEl === audio && activeAudioMsgId === msgId && audio.src && !audio.src.startsWith(SILENT_WAV_URI)) {
+        if (audio.paused) {
+          audio.play().catch(() => {});
           if (playBtn) playBtn.textContent = "⏸";
-          syncTopAudioBarUI(title, true, activeAudioEl.currentTime, activeAudioEl.duration);
+          syncTopAudioBarUI(title, true, audio.currentTime, audio.duration);
         } else {
-          activeAudioEl.pause();
+          audio.pause();
           if (playBtn) playBtn.textContent = "▶";
-          syncTopAudioBarUI(title, false, activeAudioEl.currentTime, activeAudioEl.duration);
+          syncTopAudioBarUI(title, false, audio.currentTime, audio.duration);
         }
         return;
       }
 
-      stopGlobalAudioPlayer();
-      if (playBtn) playBtn.textContent = "⏳";
-      const entry = await fetchChatMediaBlob(msg.file);
-      const srcUrl = entry ? entry.url : getInlineMediaUrl(msg.file);
-      if (!srcUrl) {
-        if (playBtn) playBtn.textContent = "▶";
-        showToast("Audio could not be loaded.", "error");
-        return;
+      // Synchronously unlock persistent <audio> on iOS BEFORE any await!
+      if (!iosAudioUnlocked) {
+        try {
+          audio.src = SILENT_WAV_URI;
+          const p = audio.play();
+          if (p && p.then) p.then(() => { audio.pause(); iosAudioUnlocked = true; }).catch(() => {});
+        } catch (e) {}
       }
 
-      const audio = new Audio(srcUrl);
+      const prevBtn = activeAudioMsgId ? document.querySelector(`[data-audio-player="${activeAudioMsgId}"] [data-audio-toggle]`) : null;
+      if (prevBtn) prevBtn.textContent = "▶";
       activeAudioEl = audio;
       activeAudioMsgId = msgId;
-      syncTopAudioBarUI(title, true, 0, 0);
+
+      // 1. Instant 0ms source: inlineAudioData OR warm cache
+      let srcUrl = msg.file.inlineAudioData || "";
+      if (!srcUrl && msg.file.fileId && chatMediaBlobCache.has(msg.file.fileId)) {
+        srcUrl = chatMediaBlobCache.get(msg.file.fileId).url;
+      }
+      // 2. Otherwise fetch via Apps Script proxy (Code.gs v5 getChatFile)
+      if (!srcUrl) {
+        if (playBtn) playBtn.textContent = "⏳";
+        const entry = await fetchChatMediaBlob(msg.file);
+        if (entry && entry.url) {
+          srcUrl = entry.url;
+        } else {
+          stopGlobalAudioPlayer();
+          showToast("Audio failed to load. Make sure Code.gs v5 is deployed as a New Version!", "error");
+          return;
+        }
+      }
+
       audio.ontimeupdate = () => {
         if (!audio.duration) return;
         const pct = Math.min(100, (audio.currentTime / audio.duration) * 100);
@@ -7247,13 +7424,15 @@
         if (timeLbl) timeLbl.textContent = `0:00 / ${formatMediaSec(audio.duration)}`;
         syncTopAudioBarUI(title, !audio.paused, 0, audio.duration);
       };
-      audio.onended = () => {
-        stopGlobalAudioPlayer();
-      };
+      audio.onended = () => { stopGlobalAudioPlayer(); };
       audio.onerror = () => {
         stopGlobalAudioPlayer();
-        showToast("Unable to play this audio format.", "error");
+        showToast("This audio file format cannot be played on this device.", "error");
       };
+
+      audio.src = srcUrl;
+      audio.load();
+      syncTopAudioBarUI(title, true, 0, 0);
       try {
         await audio.play();
         if (playBtn) playBtn.textContent = "⏸";
@@ -7261,7 +7440,7 @@
       } catch (e) {
         if (playBtn) playBtn.textContent = "▶";
         syncTopAudioBarUI(title, false, 0, audio.duration || 0);
-        showToast("Tap Play again to start audio.", "info");
+        showToast("Tap ▶ once more to play.", "info");
       }
     }
 
@@ -7269,13 +7448,16 @@
       try {
         const params = new URLSearchParams(window.location.search);
         const targetUid = params.get("openChat");
-        if (!targetUid || !currentStudent || !fbDb) return;
+        const targetGroup = params.get("openChatGroup");
+        if ((!targetUid && !targetGroup) || !currentStudent || !fbDb) return;
         const cleanUrl = window.location.origin + window.location.pathname;
         window.history.replaceState({}, "", cleanUrl);
         openCommunityChatOverlay();
-        if (targetUid === COMMUNITY_GROUP_ID) {
+        if (targetGroup) {
+          selectChatThread(targetGroup, "group", null);
+        } else if (targetUid === COMMUNITY_GROUP_ID) {
           selectChatThread(COMMUNITY_GROUP_ID, "group", null);
-        } else {
+        } else if (targetUid) {
           selectChatThread(getDmRoomId(currentStudent.uid, targetUid), "dm", targetUid);
         }
       } catch (e) {}
@@ -7322,8 +7504,19 @@
         });
       }
 
+      // Reset unread badge when actually entering chat
+      if (currentStudent) {
+        if (type === "dm" && peerUid) {
+          fbDb.ref(`userChats/${currentStudent.uid}/${peerUid}/unreadCount`).set(0).catch(() => {});
+        } else if (type === "group") {
+          const g = allGroupsMap[chatId];
+          if (g && g.msgSeq) setGroupReadSeq(chatId, g.msgSeq);
+          updateLuminaTotalUnreadBadge();
+        }
+      }
+
       const pathRef = type === "group"
-        ? fbDb.ref("groupMessages/" + COMMUNITY_GROUP_ID).limitToLast(100)
+        ? fbDb.ref("groupMessages/" + chatId).limitToLast(100)
         : fbDb.ref("dmMessages/" + chatId).limitToLast(100);
       activeMsgRef = pathRef;
 
@@ -7331,6 +7524,14 @@
         const val = snap.val() || {};
         const arr = Object.keys(val).map((k) => ({ id: k, ...val[k] })).sort((a, b) => (a.ts || 0) - (b.ts || 0));
         activeMessagesList = arr;
+        prefetchChatAudioFiles(arr);
+        if (type === "group" && allGroupsMap[chatId] && allGroupsMap[chatId].msgSeq) {
+          setGroupReadSeq(chatId, allGroupsMap[chatId].msgSeq);
+          updateLuminaTotalUnreadBadge();
+        }
+        if (type === "dm" && peerUid && currentStudent) {
+          fbDb.ref(`userChats/${currentStudent.uid}/${peerUid}/unreadCount`).set(0).catch(() => {});
+        }
         if (arr.length === 0) {
           msgContainer.innerHTML = `<div class="text-center py-10"><div class="inline-block px-4 py-2 rounded-2xl bg-slate-900/75 border border-white/10 text-xs text-slate-300">${type === "dm" ? "🔒 Messages are end-to-end encrypted across all your devices." : "⚡ Welcome to Mind Spark LK!"}</div></div>`;
           return;
@@ -7500,8 +7701,20 @@
       const replyObj = pendingReplyMsg ? { senderName: pendingReplyMsg.senderName, preview: pendingReplyMsg.preview } : null;
       setReplyBanner(null);
 
+      const preview = fileObj
+        ? (fileObj.viewOnce ? "① View once photo"
+          : String(fileObj.mimeType || "").startsWith("image/") ? "📷 " + (text || "Photo")
+          : String(fileObj.mimeType || "").startsWith("video/") ? "🎥 " + (text || "Video")
+          : String(fileObj.mimeType || "").startsWith("audio/") ? "🎤 Voice / Audio"
+          : "📄 " + fileObj.fileName)
+        : text.slice(0, 60);
+
+      const cfg = appData.siteConfig || {};
+      const senderAvatar = currentStudent.dpPublicUrl || (currentStudent.dpUrl && String(currentStudent.dpUrl).startsWith("https://") ? currentStudent.dpUrl : "");
+
       if (activeChatType === "group") {
-        await fbDb.ref("groupMessages/" + COMMUNITY_GROUP_ID).push({
+        const gid = activeChatId || COMMUNITY_GROUP_ID;
+        await fbDb.ref("groupMessages/" + gid).push({
           senderUid: currentStudent.uid,
           senderName: currentStudent.name,
           text: text || "",
@@ -7509,6 +7722,45 @@
           replyTo: replyObj,
           ts
         });
+        const curSeq = ((allGroupsMap[gid] && allGroupsMap[gid].msgSeq) || 0) + 1;
+        setGroupReadSeq(gid, curSeq);
+        await fbDb.ref("groups/" + gid).update({
+          lastPreview: `${currentStudent.name}: ${preview}`,
+          updatedAt: ts,
+          msgSeq: firebase.database.ServerValue.increment(1)
+        }).catch(() => {});
+
+        // Send Group Push Notifications to all unmuted members
+        if (cfg.oneSignalAppId && cfg.oneSignalRestKey && cloudApiUrl) {
+          const g = allGroupsMap[gid] || {};
+          const gName = gid === COMMUNITY_GROUP_ID ? "Mind Spark LK" : (g.name || "Group");
+          const memberUids = gid === COMMUNITY_GROUP_ID
+            ? Object.keys(allChatUsersMap)
+            : (g.members ? Object.keys(g.members) : []);
+          const targets = memberUids.filter((uid) => {
+            if (uid === currentStudent.uid) return false;
+            const u = allChatUsersMap[uid];
+            if (u && u.mutedChats && u.mutedChats[gid]) return false;
+            return true;
+          }).slice(0, 25);
+          const groupUrl = window.location.origin + window.location.pathname + "?openChatGroup=" + encodeURIComponent(gid);
+          targets.forEach((uid) => {
+            fetch(cloudApiUrl, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({
+                action: "sendDirectPush",
+                appId: cfg.oneSignalAppId,
+                restApiKey: cfg.oneSignalRestKey,
+                recipientUid: uid,
+                heading: gName,
+                content: `${currentStudent.name || "Student"}: ${text ? text.slice(0, 110) : preview}`,
+                senderAvatar,
+                url: groupUrl
+              })
+            }).catch(() => {});
+          });
+        }
         return;
       }
 
@@ -7525,23 +7777,19 @@
         ts
       });
 
-      const preview = fileObj
-        ? (fileObj.viewOnce ? "① View once photo"
-          : String(fileObj.mimeType || "").startsWith("image/") ? "📷 " + (text || "Photo")
-          : String(fileObj.mimeType || "").startsWith("video/") ? "🎥 " + (text || "Video")
-          : String(fileObj.mimeType || "").startsWith("audio/") ? "🎤 Voice / Audio"
-          : "📄 " + fileObj.fileName)
-        : text.slice(0, 60);
+      await fbDb.ref("userChats/" + currentStudent.uid + "/" + activePeerUid).update({ peerName: peer.name || "Student", lastPreview: preview, updatedAt: ts, unreadCount: 0 });
+      await fbDb.ref("userChats/" + activePeerUid + "/" + currentStudent.uid).update({
+        peerName: currentStudent.name,
+        lastPreview: preview,
+        updatedAt: ts,
+        unreadCount: firebase.database.ServerValue.increment(1)
+      });
 
-      await fbDb.ref("userChats/" + currentStudent.uid + "/" + activePeerUid).set({ peerName: peer.name || "Student", lastPreview: preview, updatedAt: ts });
-      await fbDb.ref("userChats/" + activePeerUid + "/" + currentStudent.uid).set({ peerName: currentStudent.name, lastPreview: preview, updatedAt: ts });
-
-      // Personal DM Push Notification with Sender Name + Actual Message + Sender DP
-      const cfg = appData.siteConfig || {};
-      if (cfg.oneSignalAppId && cfg.oneSignalRestKey && cloudApiUrl) {
+      // Personal DM Push Notification (skipped if recipient muted this chat)
+      const peerMuted = Boolean(peer.mutedChats && peer.mutedChats[activeChatId]);
+      if (!peerMuted && cfg.oneSignalAppId && cfg.oneSignalRestKey && cloudApiUrl) {
         const senderTitle = currentStudent.name || ("@" + (currentStudent.username || "Student"));
         const pushBody = text ? text.slice(0, 140) : preview;
-        const senderAvatar = currentStudent.dpPublicUrl || (currentStudent.dpUrl && String(currentStudent.dpUrl).startsWith("https://") ? currentStudent.dpUrl : "");
         fetch(cloudApiUrl, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -7553,7 +7801,7 @@
             heading: senderTitle,
             content: pushBody,
             senderAvatar,
-            url: window.location.origin + window.location.pathname
+            url: window.location.origin + window.location.pathname + "?openChat=" + encodeURIComponent(currentStudent.uid)
           })
         }).catch(() => {});
       }
@@ -7707,7 +7955,7 @@
 
       // Mark View Once as opened immediately in Firebase
       if (msg.file.viewOnce && fbDb && currentStudent && !isMe) {
-        const base = activeChatType === "group" ? "groupMessages/" + COMMUNITY_GROUP_ID : "dmMessages/" + activeChatId;
+        const base = activeChatType === "group" ? "groupMessages/" + (activeChatId || COMMUNITY_GROUP_ID) : "dmMessages/" + activeChatId;
         fbDb.ref(`${base}/${msg.id}/viewedOnceBy/${currentStudent.uid}`).set(true).catch(() => {});
       }
     }
@@ -8165,6 +8413,102 @@
       document.getElementById("msChatSidebar").classList.remove("hidden");
     });
     document.getElementById("msChatHeaderInfoBtn").addEventListener("click", openContactInfoModal);
+    document.getElementById("msChatMuteBtn").addEventListener("click", async () => {
+      if (!fbDb || !currentStudent || !activeChatId) return;
+      if (myMutedMap[activeChatId]) {
+        await fbDb.ref(`users/${currentStudent.uid}/mutedChats/${activeChatId}`).remove();
+        showToast("Notifications unmuted 🔔", "success");
+      } else {
+        await fbDb.ref(`users/${currentStudent.uid}/mutedChats/${activeChatId}`).set(true);
+        showToast("Chat muted 🔕", "info");
+      }
+      updateActiveChatHeaderStatus();
+      renderChatList();
+    });
+    document.getElementById("msPeekMuteBtn").addEventListener("click", async () => {
+      document.getElementById("msChatPeekModal").classList.add("hidden");
+      if (!peekTarget || !fbDb || !currentStudent) return;
+      if (myMutedMap[peekTarget.chatId]) {
+        await fbDb.ref(`users/${currentStudent.uid}/mutedChats/${peekTarget.chatId}`).remove();
+        showToast("Unmuted 🔔", "success");
+      } else {
+        await fbDb.ref(`users/${currentStudent.uid}/mutedChats/${peekTarget.chatId}`).set(true);
+        showToast("Muted 🔕", "info");
+      }
+    });
+
+    // New Group Creation Flow (+ Button -> New Group -> Name + Select Members -> Create!)
+    const newGroupMembersSet = new Set();
+    document.getElementById("msOpenNewGroupBtn").addEventListener("click", () => {
+      document.getElementById("msNewChatModal").classList.add("hidden");
+      newGroupMembersSet.clear();
+      document.getElementById("msNewGroupNameInput").value = "";
+      document.getElementById("msNewGroupSearch").value = "";
+      const listEl = document.getElementById("msNewGroupMemberList");
+      const searchEl = document.getElementById("msNewGroupSearch");
+      const countEl = document.getElementById("msNewGroupCount");
+      const drawMembers = () => {
+        const q = (searchEl.value || "").trim().toLowerCase();
+        countEl.textContent = `${newGroupMembersSet.size} selected`;
+        const users = Object.keys(allChatUsersMap)
+          .filter((uid) => !currentStudent || uid !== currentStudent.uid)
+          .map((uid) => ({ uid, ...allChatUsersMap[uid] }))
+          .filter((u) => !q || (u.name || "").toLowerCase().includes(q) || (u.username || "").toLowerCase().includes(q))
+          .sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+        listEl.innerHTML = users.length === 0
+          ? `<div class="p-3 text-center text-xs text-slate-400">No users found.</div>`
+          : users.map((u) => `
+              <label class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-white/5 cursor-pointer">
+                <input type="checkbox" data-grp-uid="${u.uid}" ${newGroupMembersSet.has(u.uid) ? "checked" : ""} class="w-4 h-4 accent-emerald-400 shrink-0" />
+                ${avatarHtml(u, (u.name || "S").slice(0, 2).toUpperCase(), "w-8 h-8")}
+                <div class="min-w-0 flex-1">
+                  <div class="text-xs font-bold text-white truncate">${escapeHtml(u.name || "Student")}</div>
+                  <div class="text-[10px] text-emerald-300 truncate">@${escapeHtml(u.username || "student")}</div>
+                </div>
+              </label>`).join("");
+        listEl.querySelectorAll("[data-grp-uid]").forEach((cb) => {
+          cb.addEventListener("change", () => {
+            if (cb.checked) newGroupMembersSet.add(cb.dataset.grpUid);
+            else newGroupMembersSet.delete(cb.dataset.grpUid);
+            countEl.textContent = `${newGroupMembersSet.size} selected`;
+          });
+        });
+      };
+      searchEl.oninput = drawMembers;
+      drawMembers();
+      const gm = document.getElementById("msNewGroupModal");
+      gm.classList.remove("hidden");
+      gm.classList.add("flex");
+    });
+    document.getElementById("msCloseNewGroupBtn").addEventListener("click", () => {
+      document.getElementById("msNewGroupModal").classList.add("hidden");
+    });
+    document.getElementById("msCreateGroupSubmitBtn").addEventListener("click", async () => {
+      if (!fbDb || !currentStudent) return;
+      const gName = document.getElementById("msNewGroupNameInput").value.trim();
+      if (!gName) { showToast("Please enter a group name.", "error"); return; }
+      if (newGroupMembersSet.size === 0) { showToast("Please select at least 1 member.", "error"); return; }
+      const membersObj = { [currentStudent.uid]: true };
+      newGroupMembersSet.forEach((uid) => { membersObj[uid] = true; });
+      const newRef = fbDb.ref("groups").push();
+      const gid = newRef.key;
+      const nowTs = Date.now();
+      await newRef.set({
+        id: gid,
+        name: gName,
+        createdBy: currentStudent.uid,
+        createdAt: nowTs,
+        updatedAt: nowTs,
+        msgSeq: 0,
+        lastPreview: `${currentStudent.name} created "${gName}"`,
+        members: membersObj
+      });
+      setGroupReadSeq(gid, 0);
+      document.getElementById("msNewGroupModal").classList.add("hidden");
+      showToast(`Group "${gName}" created!`, "success");
+      selectChatThread(gid, "group", null);
+    });
+
     document.getElementById("msChatPinBtn").addEventListener("click", async () => {
       if (!fbDb || !currentStudent) return;
       if (myPinsMap[activeChatId]) { await fbDb.ref("pins/" + currentStudent.uid + "/" + activeChatId).remove(); showToast("Chat unpinned.", "info"); }
@@ -8234,8 +8578,10 @@
       if (!fbDb || !currentStudent) return;
       peekTarget = { chatId, type, peerUid };
       const peer = peerUid ? (allChatUsersMap[peerUid] || { name: "Student" }) : null;
-      document.getElementById("msPeekTitle").textContent = type === "group" ? "⚡ Mind Spark LK" : (peer.name || "Student");
+      const peekGName = chatId === COMMUNITY_GROUP_ID ? "⚡ Mind Spark LK" : ((allGroupsMap[chatId] && allGroupsMap[chatId].name) || "Group");
+      document.getElementById("msPeekTitle").textContent = type === "group" ? peekGName : (peer.name || "Student");
       document.getElementById("msPeekPinLbl").textContent = myPinsMap[chatId] ? "Unpin Chat" : "Pin Chat";
+      document.getElementById("msPeekMuteLbl").textContent = myMutedMap[chatId] ? "Unmute Notifications" : "Mute Notifications";
       document.getElementById("msPeekInfoBtn").classList.toggle("hidden", type !== "dm");
       document.getElementById("msPeekBlockBtn").classList.toggle("hidden", type !== "dm");
       if (peerUid) document.getElementById("msPeekBlockLbl").textContent = myBlockedMap[peerUid] ? "Unblock" : "Block";
@@ -8247,7 +8593,7 @@
       m.classList.add("flex");
 
       const ref = type === "group"
-        ? fbDb.ref("groupMessages/" + COMMUNITY_GROUP_ID).limitToLast(8)
+        ? fbDb.ref("groupMessages/" + chatId).limitToLast(8)
         : fbDb.ref("dmMessages/" + chatId).limitToLast(8);
       ref.once("value", async (snap) => {
         const val = snap.val() || {};
@@ -8378,7 +8724,7 @@
       const merged = new Float32Array(totalLen);
       let off = 0;
       chunks.forEach((c) => { merged.set(c, off); off += c.length; });
-      const targetRate = 16000;
+      const targetRate = 11025;
       const ratio = inputRate / targetRate;
       const newLen = Math.max(1, Math.floor(merged.length / ratio));
       const down = new Int16Array(newLen);
@@ -8464,7 +8810,25 @@
       if (!captured.length) return;
       const wavBlob = encodeWavBlob(captured, rate);
       const vFile = new File([wavBlob], `Voice_${Date.now()}.wav`, { type: "audio/wav" });
-      await uploadFileToDriveWithProgress(vFile, "", false);
+      // For voice notes under 480KB, attach inlineAudioData for 0ms iOS/Android playback!
+      const inlineDataUrl = await new Promise((res) => {
+        const rd = new FileReader();
+        rd.onload = () => res(String(rd.result || ""));
+        rd.onerror = () => res("");
+        rd.readAsDataURL(wavBlob);
+      });
+      if (inlineDataUrl && inlineDataUrl.length <= 500000) {
+        const kb = Math.max(1, Math.round(wavBlob.size / 1024));
+        await sendChatMessage("", {
+          fileId: "",
+          fileName: vFile.name,
+          mimeType: "audio/wav",
+          sizeLabel: kb + " KB",
+          inlineAudioData: inlineDataUrl
+        });
+      } else {
+        await uploadFileToDriveWithProgress(vFile, "", false);
+      }
     });
 
     // Send Text Message
@@ -8551,7 +8915,7 @@
       if (!rBtn || !activeActionMsg || !fbDb || !currentStudent) return;
       e.stopPropagation();
       const emoji = rBtn.dataset.reactEmoji;
-      const base = activeChatType === "group" ? "groupMessages/" + COMMUNITY_GROUP_ID : "dmMessages/" + activeChatId;
+      const base = activeChatType === "group" ? "groupMessages/" + (activeChatId || COMMUNITY_GROUP_ID) : "dmMessages/" + activeChatId;
       const cur = activeActionMsg.reactions && activeActionMsg.reactions[currentStudent.uid];
       if (cur === emoji) await fbDb.ref(`${base}/${activeActionMsg.id}/reactions/${currentStudent.uid}`).remove();
       else await fbDb.ref(`${base}/${activeActionMsg.id}/reactions/${currentStudent.uid}`).set(emoji);
@@ -8578,14 +8942,14 @@
 
     document.getElementById("msActDeleteMeBtn").addEventListener("click", async () => {
       if (!activeActionMsg || !fbDb || !currentStudent) return;
-      const base = activeChatType === "group" ? "groupMessages/" + COMMUNITY_GROUP_ID : "dmMessages/" + activeChatId;
+      const base = activeChatType === "group" ? "groupMessages/" + (activeChatId || COMMUNITY_GROUP_ID) : "dmMessages/" + activeChatId;
       await fbDb.ref(`${base}/${activeActionMsg.id}/deletedFor/${currentStudent.uid}`).set(true);
       document.getElementById("msMsgActionModal").classList.add("hidden");
       showToast("Deleted for you.", "info");
     });
     document.getElementById("msActDeleteAllBtn").addEventListener("click", async () => {
       if (!activeActionMsg || !fbDb) return;
-      const base = activeChatType === "group" ? "groupMessages/" + COMMUNITY_GROUP_ID : "dmMessages/" + activeChatId;
+      const base = activeChatType === "group" ? "groupMessages/" + (activeChatId || COMMUNITY_GROUP_ID) : "dmMessages/" + activeChatId;
       await fbDb.ref(`${base}/${activeActionMsg.id}`).update({ deletedForAll: true, text: "", file: null, enc: false, reactions: null });
       document.getElementById("msMsgActionModal").classList.add("hidden");
       showToast("Deleted for everyone.", "info");
@@ -8599,6 +8963,11 @@
       pendingForwardPayload = { text, file: msg.file || null };
       const listEl = document.getElementById("msForwardList");
       const targets = [{ id: COMMUNITY_GROUP_ID, type: "group", peerUid: null, name: "⚡ Mind Spark LK (Group)" }];
+      Object.keys(allGroupsMap).forEach((gid) => {
+        if (gid !== COMMUNITY_GROUP_ID && allGroupsMap[gid] && allGroupsMap[gid].members && currentStudent && allGroupsMap[gid].members[currentStudent.uid]) {
+          targets.push({ id: gid, type: "group", peerUid: null, name: "👥 " + (allGroupsMap[gid].name || "Group") });
+        }
+      });
       Object.keys(allChatUsersMap).forEach((uid) => {
         if (currentStudent && uid !== currentStudent.uid) {
           targets.push({ id: getDmRoomId(currentStudent.uid, uid), type: "dm", peerUid: uid, name: allChatUsersMap[uid].name || "Student" });
@@ -8647,7 +9016,7 @@
         const f = activeLightboxMsg.file;
         showToast(`📄 ${f.fileName} • ${f.sizeLabel || ""} • ${f.mimeType || ""}`, "info");
       } else if (act === "deleteMe" && fbDb && currentStudent) {
-        const base = activeChatType === "group" ? "groupMessages/" + COMMUNITY_GROUP_ID : "dmMessages/" + activeChatId;
+        const base = activeChatType === "group" ? "groupMessages/" + (activeChatId || COMMUNITY_GROUP_ID) : "dmMessages/" + activeChatId;
         await fbDb.ref(`${base}/${activeLightboxMsg.id}/deletedFor/${currentStudent.uid}`).set(true);
         document.getElementById("msMediaLightbox").classList.add("hidden");
         showToast("Deleted for you.", "info");
