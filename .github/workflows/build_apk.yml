@@ -8,13 +8,13 @@ on:
         required: false
         default: 'https://exreixyfreefire-creator.github.io/mindsparkchat/'
       version_name:
-        description: 'App Version Name (e.g., 1.0.1)'
+        description: 'App Version Name (e.g., 1.0.3)'
         required: false
-        default: '1.0.1'
+        default: '1.0.3'
       version_code:
         description: 'App Version Code (integer, increment for updates)'
         required: false
-        default: '2'
+        default: '4'
 
 jobs:
   build-apk:
@@ -38,8 +38,8 @@ jobs:
       - name: Generate Native Android Project (Lumina)
         env:
           APP_URL: ${{ github.event.inputs.app_url || 'https://exreixyfreefire-creator.github.io/mindsparkchat/' }}
-          VERSION_NAME: ${{ github.event.inputs.version_name || '1.0.1' }}
-          VERSION_CODE: ${{ github.event.inputs.version_code || '2' }}
+          VERSION_NAME: ${{ github.event.inputs.version_name || '1.0.3' }}
+          VERSION_CODE: ${{ github.event.inputs.version_code || '4' }}
           ADI_SNIPPET: ${{ secrets.ADI_REGISTRATION_SNIPPET }}
         run: |
           mkdir -p android-app/app/src/main/java/lk/lumina/app
@@ -47,13 +47,11 @@ jobs:
           mkdir -p android-app/app/src/main/res/drawable
           mkdir -p android-app/app/src/main/assets
 
-          # Optional: Google Android Developer Verification ownership snippet
           if [ -n "$ADI_SNIPPET" ]; then
             printf '%s' "$ADI_SNIPPET" > android-app/app/src/main/assets/adi-registration
             echo "Included assets/adi-registration for Google Developer Verification"
           fi
 
-          # Generate crisp native Android launcher icons from lumina-icon.png in repo root
           if [ -f "lumina-icon.png" ]; then
             echo "Installing Pillow & generating Android App Launcher Icons from lumina-icon.png..."
             python3 -m pip install --quiet pillow || pip3 install --quiet --break-system-packages pillow
@@ -110,6 +108,31 @@ jobs:
           ICONEOF
             cp android-app/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android-app/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
           fi
+
+          python3 - << 'TINGPY'
+          import math, struct, wave
+          from pathlib import Path
+          raw_dir = Path("android-app/app/src/main/res/raw")
+          raw_dir.mkdir(parents=True, exist_ok=True)
+          sr = 44100
+          dur = 0.55
+          n_samples = int(sr * dur)
+          with wave.open(str(raw_dir / "lumina_ting.wav"), "w") as wf:
+              wf.setnchannels(1)
+              wf.setsampwidth(2)
+              wf.setframerate(sr)
+              frames = bytearray()
+              for i in range(n_samples):
+                  t = i / sr
+                  s1 = math.sin(2 * math.pi * 1567.98 * t) * math.exp(-t * 11.0) * 0.55
+                  s2 = math.sin(2 * math.pi * 3135.96 * t) * math.exp(-t * 18.0) * 0.18
+                  t2 = max(0.0, t - 0.055)
+                  s3 = (math.sin(2 * math.pi * 2093.0 * t2) * math.exp(-t2 * 9.0) * 0.45) if t >= 0.055 else 0.0
+                  val = max(-0.95, min(0.95, s1 + s2 + s3))
+                  frames.extend(struct.pack("<h", int(val * 32767)))
+              wf.writeframes(bytes(frames))
+          print("Generated res/raw/lumina_ting.wav")
+          TINGPY
 
           cat << 'EOF' > android-app/settings.gradle
           pluginManagement {
@@ -255,9 +278,17 @@ jobs:
           import android.app.Activity
           import android.app.Dialog
           import android.app.DownloadManager
+          import android.app.NotificationChannel
+          import android.app.NotificationManager
+          import android.app.PendingIntent
           import android.content.Intent
           import android.content.pm.PackageManager
+          import android.graphics.*
+          import android.media.AudioAttributes
           import android.net.Uri
+          import android.util.Base64
+          import java.net.URL
+          import java.util.concurrent.Executors
           import android.os.Build
           import android.os.Bundle
           import android.os.Environment
@@ -269,7 +300,10 @@ jobs:
           import androidx.activity.OnBackPressedCallback
           import androidx.activity.result.contract.ActivityResultContracts
           import androidx.appcompat.app.AppCompatActivity
+          import androidx.core.app.NotificationCompat
+          import androidx.core.app.NotificationManagerCompat
           import androidx.core.content.ContextCompat
+          import org.json.JSONObject
 
           class MainActivity : AppCompatActivity() {
 
@@ -278,8 +312,119 @@ jobs:
               private var popupWebView: WebView? = null
               private var fileUploadCallback: ValueCallback<Array<Uri>>? = null
               private var pendingPermissionRequest: PermissionRequest? = null
+              private var notifCounter = 100
 
               private val appUrl = "__APP_URL_PLACEHOLDER__"
+              private val channelId = "lumina_messages_ting_v2"
+              private val notifExecutor = Executors.newSingleThreadExecutor()
+              private val cleanChromeUa =
+                  "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+
+              inner class LuminaBridge {
+                  @JavascriptInterface
+                  fun showNotification(title: String, body: String, chatId: String, chatType: String) {
+                      showNotification(title, body, chatId, chatType, "")
+                  }
+
+                  @JavascriptInterface
+                  fun showNotification(title: String, body: String, chatId: String, chatType: String, avatarUrl: String) {
+                      notifExecutor.execute {
+                          val circleDp = loadCircularAvatar(avatarUrl)
+                          runOnUiThread {
+                              postNativeNotification(title, body, chatId, chatType, circleDp)
+                          }
+                      }
+                  }
+              }
+
+              private fun loadCircularAvatar(avatarUrl: String): Bitmap? {
+                  if (avatarUrl.isBlank()) return null
+                  return try {
+                      val rawBmp = if (avatarUrl.startsWith("data:image")) {
+                          val comma = avatarUrl.indexOf(',')
+                          if (comma > 0) {
+                              val bytes = Base64.decode(avatarUrl.substring(comma + 1), Base64.DEFAULT)
+                              BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                          } else null
+                      } else if (avatarUrl.startsWith("http://") || avatarUrl.startsWith("https://")) {
+                          val conn = URL(avatarUrl).openConnection()
+                          conn.connectTimeout = 4000
+                          conn.readTimeout = 4000
+                          conn.getInputStream().use { BitmapFactory.decodeStream(it) }
+                      } else null
+                      rawBmp?.let { makeCircleBitmap(it) }
+                  } catch (_: Exception) { null }
+              }
+
+              private fun makeCircleBitmap(src: Bitmap): Bitmap {
+                  val size = 192
+                  val scaled = Bitmap.createScaledBitmap(src, size, size, true)
+                  val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+                  val canvas = Canvas(out)
+                  val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+                  val rect = Rect(0, 0, size, size)
+                  canvas.drawARGB(0, 0, 0, 0)
+                  canvas.drawCircle(size / 2f, size / 2f, size / 2f, paint)
+                  paint.xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_IN)
+                  canvas.drawBitmap(scaled, rect, rect, paint)
+                  return out
+              }
+
+              private fun ensureNotificationChannel() {
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                      val tingUri = Uri.parse("android.resource://$packageName/${R.raw.lumina_ting}")
+                      val audioAttr = AudioAttributes.Builder()
+                          .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                          .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                          .build()
+                      val ch = NotificationChannel(
+                          channelId,
+                          "Lumina Messages",
+                          NotificationManager.IMPORTANCE_HIGH
+                      ).apply {
+                          description = "Real-time chat messages from Lumina"
+                          enableVibration(true)
+                          setSound(tingUri, audioAttr)
+                      }
+                      val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+                      nm.createNotificationChannel(ch)
+                  }
+              }
+
+              private fun postNativeNotification(title: String, body: String, chatId: String, chatType: String, circleDp: Bitmap?) {
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                      ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                      != PackageManager.PERMISSION_GRANTED) {
+                      return
+                  }
+                  val tapIntent = Intent(this, MainActivity::class.java).apply {
+                      flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                      putExtra("lumina_chat_id", chatId)
+                      putExtra("lumina_chat_type", chatType)
+                  }
+                  val pi = PendingIntent.getActivity(
+                      this,
+                      chatId.hashCode(),
+                      tapIntent,
+                      PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                  )
+                  val tingUri = Uri.parse("android.resource://$packageName/${R.raw.lumina_ting}")
+                  val builder = NotificationCompat.Builder(this, channelId)
+                      .setSmallIcon(R.mipmap.ic_launcher)
+                      .setContentTitle(title)
+                      .setContentText(body)
+                      .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+                      .setSound(tingUri)
+                      .setPriority(NotificationCompat.PRIORITY_HIGH)
+                      .setAutoCancel(true)
+                      .setContentIntent(pi)
+                  if (circleDp != null) {
+                      builder.setLargeIcon(circleDp)
+                  }
+                  try {
+                      NotificationManagerCompat.from(this).notify(++notifCounter, builder.build())
+                  } catch (_: SecurityException) {}
+              }
 
               private val fileChooserLauncher = registerForActivityResult(
                   ActivityResultContracts.StartActivityForResult()
@@ -328,26 +473,49 @@ jobs:
                   settings.javaScriptCanOpenWindowsAutomatically = true
                   settings.setSupportMultipleWindows(true)
                   settings.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
-                  // Clean Chrome-compatible User-Agent (removes "; wv") for Google Sign-In
-                  settings.userAgentString = settings.userAgentString.replace("; wv", "")
+                  settings.userAgentString = cleanChromeUa
                   CookieManager.getInstance().setAcceptCookie(true)
                   CookieManager.getInstance().setAcceptThirdPartyCookies(wv, true)
               }
 
               private fun closeAuthPopup() {
-                  try {
-                      popupDialog?.dismiss()
-                  } catch (_: Exception) {}
-                  try {
-                      popupWebView?.destroy()
-                  } catch (_: Exception) {}
+                  try { popupDialog?.dismiss() } catch (_: Exception) {}
+                  try { popupWebView?.destroy() } catch (_: Exception) {}
                   popupDialog = null
                   popupWebView = null
+              }
+
+              private fun showOfflineScreen(wv: WebView?) {
+                  val html = """
+                      <!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+                      <style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#070B17;color:#f8fafc;font-family:sans-serif;text-align:center;padding:24px;}
+                      .card{background:rgba(15,23,42,.85);border:1px solid rgba(148,163,184,.2);border-radius:24px;padding:28px;max-width:340px;width:100%;}
+                      h2{margin:0 0 8px;font-size:22px;}p{margin:0 0 20px;color:#94a3b8;font-size:14px;line-height:1.5;}
+                      button{background:#10b981;color:#020617;border:0;border-radius:14px;padding:12px 28px;font-size:15px;font-weight:700;width:100%;}</style></head>
+                      <body><div class="card"><h2>Lumina</h2><p>Network connection timed out. Check your mobile data or Wi-Fi and try again.</p>
+                      <button onclick="location.href='$appUrl'">Retry</button></div></body></html>
+                  """.trimIndent()
+                  wv?.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null)
+              }
+
+              override fun onNewIntent(intent: Intent) {
+                  super.onNewIntent(intent)
+                  handleNotificationIntent(intent)
+              }
+
+              private fun handleNotificationIntent(intent: Intent?) {
+                  val cid = intent?.getStringExtra("lumina_chat_id") ?: return
+                  val ctype = intent.getStringExtra("lumina_chat_type") ?: "dm"
+                  if (cid.isNotEmpty() && ::webView.isInitialized) {
+                      val js = "if(window.luminaOpenChatFromNative){window.luminaOpenChatFromNative(${JSONObject.quote(cid)},${JSONObject.quote(ctype)});}"
+                      webView.postDelayed({ webView.evaluateJavascript(js, null) }, 350)
+                  }
               }
 
               @SuppressLint("SetJavaScriptEnabled")
               override fun onCreate(savedInstanceState: Bundle?) {
                   super.onCreate(savedInstanceState)
+                  ensureNotificationChannel()
 
                   webView = WebView(this)
                   setContentView(webView)
@@ -360,18 +528,33 @@ jobs:
                   }
 
                   configureWebSettings(webView)
+                  webView.addJavascriptInterface(LuminaBridge(), "LuminaAndroid")
 
                   webView.webViewClient = object : WebViewClient() {
+                      override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: WebResourceError?) {
+                          if (request?.isForMainFrame == true) {
+                              showOfflineScreen(view)
+                          }
+                      }
+
                       override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                           val uri = request?.url ?: return false
+                          val scheme = uri.scheme?.lowercase() ?: ""
                           val host = uri.host?.lowercase() ?: ""
+
+                          if (scheme != "http" && scheme != "https") {
+                              return try {
+                                  startActivity(Intent(Intent.ACTION_VIEW, uri))
+                                  true
+                              } catch (_: Exception) {
+                                  true
+                              }
+                          }
 
                           if (host.contains("exreixyfreefire-creator.github.io") ||
                               host.contains("firebaseapp.com") ||
-                              host.contains("accounts.google.com") ||
-                              host.contains("apis.google.com") ||
+                              host.contains("google.") ||
                               host.contains("gstatic.com") ||
-                              host.contains("script.google.com") ||
                               host.contains("googleusercontent.com") ||
                               host.contains("onesignal.com")) {
                               return false
@@ -387,7 +570,6 @@ jobs:
                   }
 
                   webView.webChromeClient = object : WebChromeClient() {
-                      // Properly handle Firebase signInWithPopup() in a real child WebView dialog!
                       override fun onCreateWindow(
                           view: WebView?,
                           isDialog: Boolean,
@@ -401,20 +583,13 @@ jobs:
                           child.webViewClient = object : WebViewClient() {
                               override fun shouldOverrideUrlLoading(v: WebView?, req: WebResourceRequest?): Boolean {
                                   val uri = req?.url ?: return false
-                                  val host = uri.host?.lowercase() ?: ""
-                                  if (host.contains("google.com") ||
-                                      host.contains("firebaseapp.com") ||
-                                      host.contains("gstatic.com") ||
-                                      host.contains("googleusercontent.com") ||
-                                      host.contains("exreixyfreefire-creator.github.io")) {
-                                      return false
-                                  }
+                                  val scheme = uri.scheme?.lowercase() ?: ""
+                                  if (scheme == "http" || scheme == "https") return false
                                   return try {
                                       startActivity(Intent(Intent.ACTION_VIEW, uri))
-                                      closeAuthPopup()
                                       true
                                   } catch (_: Exception) {
-                                      false
+                                      true
                                   }
                               }
                           }
@@ -525,6 +700,7 @@ jobs:
                   })
 
                   webView.loadUrl(appUrl)
+                  handleNotificationIntent(intent)
               }
 
               override fun onDestroy() {
@@ -534,7 +710,6 @@ jobs:
           }
           EOF
 
-          # Inject chosen APP_URL into MainActivity.kt
           python3 -c "import os; p='android-app/app/src/main/java/lk/lumina/app/MainActivity.kt'; s=open(p).read().replace('__APP_URL_PLACEHOLDER__', os.environ['APP_URL']); open(p,'w').write(s)"
 
       - name: Prepare Release Keystore
