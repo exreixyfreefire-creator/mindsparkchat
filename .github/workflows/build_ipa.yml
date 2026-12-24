@@ -8,13 +8,13 @@ on:
         required: false
         default: 'https://exreixyfreefire-creator.github.io/mindsparkchat/'
       version_name:
-        description: 'App Version (e.g., 1.0.1)'
+        description: 'App Version (e.g., 1.0.5)'
         required: false
-        default: '1.0.1'
+        default: '1.0.5'
       build_number:
         description: 'Build Number (integer)'
         required: false
-        default: '2'
+        default: '6'
 
 jobs:
   build-ipa:
@@ -124,6 +124,7 @@ jobs:
           import UIKit
           import WebKit
           import UserNotifications
+          import LocalAuthentication
 
           class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
 
@@ -151,6 +152,7 @@ jobs:
                   config.preferences.javaScriptCanOpenWindowsAutomatically = true
                   config.websiteDataStore = .default()
                   config.userContentController.add(self, name: "luminaNotify")
+                  config.userContentController.add(self, name: "luminaBiometric")
 
                   webView = WKWebView(frame: view.bounds, configuration: config)
                   webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
@@ -170,7 +172,46 @@ jobs:
                   }
               }
 
+              private func sendIosBiometricCallback(callbackId: String, ok: Bool, errMsg: String) {
+                  let quote: (String) -> String = { s in
+                      if let data = try? JSONSerialization.data(withJSONObject: [s], options: []),
+                         let arrStr = String(data: data, encoding: .utf8),
+                         arrStr.count >= 2 {
+                          return String(arrStr.dropFirst().dropLast())
+                      }
+                      return "\"\""
+                  }
+                  let js = "window.__luminaNativeBioResult && window.__luminaNativeBioResult(\(quote(callbackId)), \(ok ? "true" : "false"), \(quote(errMsg)));"
+                  DispatchQueue.main.async {
+                      self.webView?.evaluateJavaScript(js, completionHandler: nil)
+                  }
+              }
+
               func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+                  if message.name == "luminaBiometric",
+                     let dict = message.body as? [String: Any] {
+                      let callbackId = (dict["callbackId"] as? String) ?? ""
+                      let reason = (dict["reason"] as? String) ?? "Unlock Lumina Hidden Chats"
+                      let context = LAContext()
+                      context.localizedFallbackTitle = "Use PIN"
+                      var authError: NSError?
+                      if context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &authError) {
+                          context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: reason) { success, evalError in
+                              self.sendIosBiometricCallback(
+                                  callbackId: callbackId,
+                                  ok: success,
+                                  errMsg: evalError?.localizedDescription ?? ""
+                              )
+                          }
+                      } else {
+                          self.sendIosBiometricCallback(
+                              callbackId: callbackId,
+                              ok: false,
+                              errMsg: authError?.localizedDescription ?? "Face ID / Touch ID not available on this device."
+                          )
+                      }
+                      return
+                  }
                   guard message.name == "luminaNotify",
                         let dict = message.body as? [String: Any] else { return }
                   let senderName = (dict["subtitle"] as? String) ?? (dict["title"] as? String) ?? "Student"
@@ -351,8 +392,8 @@ jobs:
                 base:
                   PRODUCT_BUNDLE_IDENTIFIER: lk.lumina.app
                   PRODUCT_NAME: Lumina
-                  MARKETING_VERSION: "1.0.3"
-                  CURRENT_PROJECT_VERSION: "4"
+                  MARKETING_VERSION: "1.0.5"
+                  CURRENT_PROJECT_VERSION: "6"
                   ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
                   SWIFT_VERSION: "5.0"
                   TARGETED_DEVICE_FAMILY: "1,2"
@@ -365,6 +406,7 @@ jobs:
                   INFOPLIST_KEY_NSMicrophoneUsageDescription: "Lumina needs microphone access for voice messages."
                   INFOPLIST_KEY_NSPhotoLibraryUsageDescription: "Lumina needs photo library access to share photos and videos."
                   INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: "Lumina needs permission to save photos and videos."
+                  INFOPLIST_KEY_NSFaceIDUsageDescription: "Lumina uses Face ID to unlock your hidden chats."
           EOF
 
           cd ios-app
