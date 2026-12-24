@@ -7802,150 +7802,6 @@
       });
     }
 
-    // ---- Permanent Firebase Auth Persistence, Race-Free Gate & Auto-Recovery ----
-    let fbAuthResolved = false;
-    let fbAuthObserverBound = false;
-    let fbAuthReadyPromise = null;
-    let fbAuthReadyResolver = null;
-    let pendingRealtimeStudent = null;
-    let fbAnonFallbackTried = false;
-    let fbLastPermRecoveryTs = 0;
-    let fbLifecycleHooksBound = false;
-
-    function showLuminaReconnectBanner(show) {
-      try {
-        const sidebar = document.getElementById("msChatSidebar");
-        let banner = document.getElementById("luminaAuthReconnectBanner");
-        if (!show) {
-          if (banner) banner.remove();
-          return;
-        }
-        if (!sidebar) return;
-        if (!banner) {
-          banner = document.createElement("div");
-          banner.id = "luminaAuthReconnectBanner";
-          banner.className = "mx-3 mt-2 mb-1 px-3 py-2.5 rounded-2xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-between gap-2 text-xs text-amber-200";
-          banner.innerHTML = `
-            <span class="font-semibold leading-snug">Chat session paused. Tap once to reconnect without logging out.</span>
-            <button type="button" id="luminaQuickReconnectBtn" class="shrink-0 px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-[11px] shadow">Reconnect</button>
-          `;
-          sidebar.insertBefore(banner, sidebar.firstChild);
-          const btn = banner.querySelector("#luminaQuickReconnectBtn");
-          if (btn) btn.addEventListener("click", () => window.luminaQuickReconnectGoogle());
-        }
-      } catch (_) {}
-    }
-
-    window.luminaQuickReconnectGoogle = async function () {
-      if (!initFirebaseIfConfigured() || !fbAuth) return;
-      try {
-        await fbAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
-        const provider = new firebase.auth.GoogleAuthProvider();
-        if (currentStudent && currentStudent.email) {
-          provider.setCustomParameters({ login_hint: currentStudent.email });
-        }
-        await fbAuth.signInWithPopup(provider);
-        fbAnonFallbackTried = false;
-        showLuminaReconnectBanner(false);
-        if (currentStudent && currentStudent.uid) {
-          startPresenceAndRealtimeListeners(currentStudent, { forceRebind: true });
-          if (activeChatId) selectChatThread(activeChatId, activeChatType, activePeerUid);
-        }
-        showToast("Lumina Chat reconnected!", "success");
-      } catch (err) {
-        showToast((err && err.message) ? err.message : "Reconnect cancelled. Try again.", "error");
-      }
-    };
-
-    async function trySilentAnonymousFallback() {
-      if (!fbAuth || fbAuth.currentUser || fbAnonFallbackTried) return fbAuth ? fbAuth.currentUser : null;
-      fbAnonFallbackTried = true;
-      try {
-        await fbAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
-        const res = await fbAuth.signInAnonymously();
-        return (res && res.user) ? res.user : fbAuth.currentUser;
-      } catch (_) {
-        return null;
-      }
-    }
-
-    function ensureFirebaseAuthReady(timeoutMs = 4500) {
-      if (!initFirebaseIfConfigured() || !fbAuth) return Promise.resolve(null);
-      if (fbAuth.currentUser) {
-        fbAuthResolved = true;
-        return Promise.resolve(fbAuth.currentUser);
-      }
-      if (fbAuthResolved) {
-        return currentStudent ? trySilentAnonymousFallback() : Promise.resolve(null);
-      }
-      if (!fbAuthReadyPromise) {
-        fbAuthReadyPromise = new Promise((resolve) => { fbAuthReadyResolver = resolve; });
-      }
-      return Promise.race([
-        fbAuthReadyPromise,
-        new Promise((resolve) => setTimeout(() => resolve(fbAuth ? fbAuth.currentUser : null), timeoutMs))
-      ]).then(async (u) => {
-        if (u) return u;
-        if (currentStudent && currentStudent.uid) return await trySilentAnonymousFallback();
-        return null;
-      });
-    }
-
-    async function handleRtdbPermissionError(err) {
-      const msg = String((err && (err.code || err.message)) || "");
-      if (!/permission_denied|permission-denied/i.test(msg)) return;
-      const now = Date.now();
-      if (now - fbLastPermRecoveryTs < 8000) return;
-      fbLastPermRecoveryTs = now;
-      if (!fbAuth) return;
-      try {
-        if (fbAuth.currentUser) {
-          await fbAuth.currentUser.getIdToken(true).catch(() => {});
-        } else if (currentStudent && currentStudent.uid) {
-          const anon = await trySilentAnonymousFallback();
-          if (!anon) {
-            showLuminaReconnectBanner(true);
-            return;
-          }
-        } else {
-          return;
-        }
-        if (currentStudent && currentStudent.uid) {
-          startPresenceAndRealtimeListeners(currentStudent, { forceRebind: true });
-          const ov = document.getElementById("msChatOverlay");
-          if (ov && !ov.classList.contains("hidden") && activeChatId) {
-            selectChatThread(activeChatId, activeChatType, activePeerUid);
-          }
-        }
-      } catch (_) {}
-    }
-
-    function bindFirebaseLifecycleHooks() {
-      if (fbLifecycleHooksBound) return;
-      fbLifecycleHooksBound = true;
-      const refreshAndHeal = async () => {
-        if (!fbAuth || !currentStudent || !currentStudent.uid) return;
-        try {
-          if (fbAuth.currentUser) {
-            await fbAuth.currentUser.getIdToken(false).catch(() => fbAuth.currentUser.getIdToken(true).catch(() => {}));
-            showLuminaReconnectBanner(false);
-            if (luminaBoundUid !== currentStudent.uid) {
-              startPresenceAndRealtimeListeners(currentStudent, { forceRebind: true });
-            }
-          } else if (fbAuthResolved) {
-            const anon = await trySilentAnonymousFallback();
-            if (anon && luminaBoundUid !== currentStudent.uid) {
-              startPresenceAndRealtimeListeners(currentStudent, { forceRebind: true });
-            }
-          }
-        } catch (_) {}
-      };
-      document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible") refreshAndHeal();
-      });
-      window.addEventListener("online", () => { refreshAndHeal(); });
-    }
-
     function initFirebaseIfConfigured() {
       const cfg = (appData.siteConfig && appData.siteConfig.firebaseConfig && appData.siteConfig.firebaseConfig.apiKey)
         ? appData.siteConfig.firebaseConfig
@@ -7964,63 +7820,8 @@
         fbAuth = firebase.auth();
         fbDb = firebase.database();
         fbInitializedKey = sig;
-
-        // Permanently persist auth session in IndexedDB across refreshes, restarts, PWA & WebView
-        if (firebase.auth && firebase.auth.Auth && firebase.auth.Auth.Persistence) {
-          fbAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
-        }
-
-        if (!fbAuthReadyPromise) {
-          fbAuthReadyPromise = new Promise((resolve) => { fbAuthReadyResolver = resolve; });
-        }
-
-        if (!fbAuthObserverBound) {
-          fbAuthObserverBound = true;
-          fbAuth.onAuthStateChanged(async (fbUser) => {
-            fbAuthResolved = true;
-            if (fbAuthReadyResolver) {
-              const r = fbAuthReadyResolver;
-              fbAuthReadyResolver = null;
-              r(fbUser);
-            }
-            const targetStu = pendingRealtimeStudent || currentStudent;
-            if (fbUser) {
-              fbAnonFallbackTried = false;
-              showLuminaReconnectBanner(false);
-              fbUser.getIdToken(false).catch(() => {});
-              if (targetStu && targetStu.uid) {
-                pendingRealtimeStudent = null;
-                startPresenceAndRealtimeListeners(targetStu, { forceRebind: luminaBoundUid !== targetStu.uid });
-                const ov = document.getElementById("msChatOverlay");
-                if (ov && !ov.classList.contains("hidden") && activeChatId) {
-                  const box = document.getElementById("msChatMessages");
-                  if (box && box.textContent && box.textContent.includes("Loading messages")) {
-                    selectChatThread(activeChatId, activeChatType, activePeerUid);
-                  }
-                }
-              }
-            } else if (targetStu && targetStu.uid) {
-              const anon = await trySilentAnonymousFallback();
-              if (anon) {
-                showLuminaReconnectBanner(false);
-                pendingRealtimeStudent = null;
-                startPresenceAndRealtimeListeners(targetStu, { forceRebind: true });
-              } else {
-                showLuminaReconnectBanner(true);
-              }
-            }
-          });
-        }
-
-        bindFirebaseLifecycleHooks();
-
         if (currentStudent && currentStudent.uid) {
-          if (fbAuth.currentUser) {
-            fbAuthResolved = true;
-            startPresenceAndRealtimeListeners(currentStudent);
-          } else {
-            pendingRealtimeStudent = currentStudent;
-          }
+          startPresenceAndRealtimeListeners(currentStudent);
         }
         return true;
       } catch (err) {
@@ -8137,9 +7938,6 @@
       }
 
       try {
-        if (firebase.auth && firebase.auth.Auth && firebase.auth.Auth.Persistence) {
-          await fbAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
-        }
         const provider = new firebase.auth.GoogleAuthProvider();
         provider.setCustomParameters({ prompt: "select_account" });
         const result = await fbAuth.signInWithPopup(provider);
@@ -8201,8 +7999,7 @@
         if (wasAddingAcc) stopAllRealtimeListenersForSwitch();
         saveStoredStudent(finalUser);
         tagOneSignalStudent(finalUser);
-        showLuminaReconnectBanner(false);
-        startPresenceAndRealtimeListeners(finalUser, { forceRebind: true });
+        startPresenceAndRealtimeListeners(finalUser);
         if (typeof window.requestLuminaNotificationPermissionOnSetup === "function") {
           window.requestLuminaNotificationPermissionOnSetup();
         }
@@ -8354,24 +8151,17 @@
     }
 
     // ---- Realtime Listeners (Presence, Users, Contacts, Pins, Statuses, Blocks) ----
-    function startPresenceAndRealtimeListeners(stu, opts = {}) {
+    function startPresenceAndRealtimeListeners(stu) {
       if (!fbDb || !stu || !stu.uid) return;
-      if (fbAuth && !fbAuth.currentUser && !fbAuthResolved) {
-        pendingRealtimeStudent = stu;
-        return;
-      }
-      if (luminaBoundUid === stu.uid && !opts.forceRebind) return;
-      if (luminaBoundUid) {
+      if (luminaBoundUid && luminaBoundUid !== stu.uid) {
         stopAllRealtimeListenersForSwitch();
       }
       luminaBoundUid = stu.uid;
       const myPresRef = fbDb.ref("presence/" + stu.uid);
       fbDb.ref(".info/connected").on("value", (snap) => {
         if (snap.val() === true) {
-          if (fbAuth && fbAuth.currentUser && fbAuth.currentUser.uid === stu.uid) {
-            myPresRef.onDisconnect().set({ online: false, lastSeen: firebase.database.ServerValue.TIMESTAMP }).catch(() => {});
-            myPresRef.set({ online: true, lastSeen: firebase.database.ServerValue.TIMESTAMP }).catch(() => {});
-          }
+          myPresRef.onDisconnect().set({ online: false, lastSeen: firebase.database.ServerValue.TIMESTAMP });
+          myPresRef.set({ online: true, lastSeen: firebase.database.ServerValue.TIMESTAMP });
         }
       });
 
@@ -8381,7 +8171,7 @@
           renderChatList();
           updateActiveChatHeaderStatus();
         }
-      }, (err) => handleRtdbPermissionError(err));
+      });
 
       // Auto-mark incoming DM messages as DELIVERED when user has internet/data ON
       fbDb.ref("userChats/" + stu.uid).on("value", (snap) => {
@@ -8440,7 +8230,7 @@
           if (activeChatType === "group") updateActiveChatHeaderStatus();
         }
         updateLuminaTotalUnreadBadge();
-      }, (err) => handleRtdbPermissionError(err));
+      });
 
       fbDb.ref("users").on("value", (snap) => {
         allChatUsersMap = snap.val() || {};
@@ -8456,12 +8246,12 @@
           renderLuminaSettingsProfile();
           updateActiveChatHeaderStatus();
         }
-      }, (err) => handleRtdbPermissionError(err));
+      });
 
-      fbDb.ref("blocks/" + stu.uid).on("value", (snap) => { myBlockedMap = snap.val() || {}; updateActiveChatBlockUI(); }, (err) => handleRtdbPermissionError(err));
-      fbDb.ref("contacts/" + stu.uid).on("value", (snap) => { myContactsMap = snap.val() || {}; renderLuminaContacts(); renderLuminaStatuses(); }, (err) => handleRtdbPermissionError(err));
-      fbDb.ref("pins/" + stu.uid).on("value", (snap) => { myPinsMap = snap.val() || {}; renderChatList(); updateActiveChatHeaderStatus(); }, (err) => handleRtdbPermissionError(err));
-      fbDb.ref("statuses").on("value", (snap) => { allStatusesMap = snap.val() || {}; renderLuminaStatuses(); setTimeout(() => preloadStatusesSilently(allStatusesMap), 250); }, (err) => handleRtdbPermissionError(err));
+      fbDb.ref("blocks/" + stu.uid).on("value", (snap) => { myBlockedMap = snap.val() || {}; updateActiveChatBlockUI(); });
+      fbDb.ref("contacts/" + stu.uid).on("value", (snap) => { myContactsMap = snap.val() || {}; renderLuminaContacts(); renderLuminaStatuses(); });
+      fbDb.ref("pins/" + stu.uid).on("value", (snap) => { myPinsMap = snap.val() || {}; renderChatList(); updateActiveChatHeaderStatus(); });
+      fbDb.ref("statuses").on("value", (snap) => { allStatusesMap = snap.val() || {}; renderLuminaStatuses(); setTimeout(() => preloadStatusesSilently(allStatusesMap), 250); });
       if (typeof window.bindLuminaV17RealtimeListeners === "function") {
         window.bindLuminaV17RealtimeListeners(stu);
       }
@@ -8615,7 +8405,7 @@
         });
         luminaInitDmDone = true;
         if (!document.getElementById("msChatOverlay").classList.contains("hidden")) renderChatList();
-      }, (err) => handleRtdbPermissionError(err));
+      });
     }
 
     function canSeePeerLastSeen(peer) {
@@ -9407,14 +9197,6 @@
       const msgContainer = document.getElementById("msChatMessages");
       msgContainer.innerHTML = `<div class="text-center text-xs text-slate-400 py-8">Loading messages...</div>`;
       if (!fbDb) return;
-      if (fbAuth && !fbAuth.currentUser && !fbAuthResolved) {
-        ensureFirebaseAuthReady().then(() => {
-          if (activeChatId === chatId && activeChatType === type) {
-            selectChatThread(chatId, type, peerUid);
-          }
-        });
-        return;
-      }
 
       if (type === "dm" && peerUid && currentStudent) {
         fbDb.ref("blocks/" + peerUid + "/" + currentStudent.uid).on("value", (s) => {
@@ -9630,9 +9412,6 @@
         }
         msgContainer.innerHTML = htmlParts.join("");
         msgContainer.scrollTop = msgContainer.scrollHeight;
-      }, (err) => {
-        handleRtdbPermissionError(err);
-        msgContainer.innerHTML = `<div class="text-center py-8 space-y-2.5"><div class="text-xs text-amber-300 font-semibold">Reconnecting to Lumina Chat...</div><button type="button" onclick="window.luminaQuickReconnectGoogle && window.luminaQuickReconnectGoogle()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shadow">Tap to Reconnect</button></div>`;
       });
     }
 
@@ -13991,8 +13770,8 @@
         });
       }
 
-      // Bind v17 listeners only if Firebase Auth is already ready (otherwise onAuthStateChanged binds them)
-      if (fbDb && currentStudent && currentStudent.uid && (luminaBoundUid === currentStudent.uid || (fbAuth && fbAuth.currentUser))) {
+      // If user already logged in when script runs, bind immediately
+      if (fbDb && currentStudent && currentStudent.uid) {
         window.bindLuminaV17RealtimeListeners(currentStudent);
       }
     })();
@@ -16262,11 +16041,6 @@
 
         loadLocalData();
     initTheme();
-    render();
-    if (cloudApiUrl) {
-      fetchCloudData(true);
-    }
-  
   // ==================== LUMINA IN-APP PDF FOLDER & VIEWER v2 ====================
   (function () {
     window._luminaTuteRegistry = [];
@@ -16368,11 +16142,17 @@
         tuteUrl: url,
         tuteFiles: [{ name: pdfTitle || label, url: url, size: 0 }]
       });
-      return `<button type="button" onclick="openLuminaTuteViewer(${regIdx})"
-        class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold ${cls} text-white shadow-md transition keep-white w-full sm:w-auto cursor-pointer">
-        <span>📄</span>
-        <span>View &amp; Download ${escapeHtml(label)}</span>
-      </button>`;
+      return `<div class="inline-flex items-stretch gap-1 w-full sm:w-auto">
+        <button type="button" onclick="openLuminaTuteViewer(${regIdx})"
+          class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-l-xl text-xs sm:text-sm font-extrabold ${cls} text-white shadow-md transition keep-white cursor-pointer">
+          <span>📄</span>
+          <span>View ${escapeHtml(label)}</span>
+        </button>
+        <button type="button" onclick="downloadLuminaPdf('${escapeHtml(url)}', '${escapeHtml((pdfTitle || label).replace(/'/g, ""))}', this)" title="Direct Download PDF"
+          class="inline-flex items-center justify-center px-3 py-2.5 rounded-r-xl text-xs sm:text-sm font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-md transition cursor-pointer">
+          ⬇
+        </button>
+      </div>`;
     };
 
     window.renderLuminaTuteButton = function (item, defaultLabel) {
@@ -16505,6 +16285,12 @@
     };
   })();
 
+
+    render();
+    if (cloudApiUrl) {
+      fetchCloudData(true);
+    }
+  
 </script>
 
 
