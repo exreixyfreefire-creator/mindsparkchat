@@ -1224,13 +1224,10 @@
             <div id="msNotesRow" class="flex items-end gap-3 overflow-x-auto no-scrollbar pt-6 pb-1"></div>
           </div>
           <div id="msChatVaultBar" class="px-3 pb-1.5 flex items-center gap-2">
-            <button id="msOpenArchivedBtn" type="button" class="flex-1 py-1.5 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-bold text-slate-300 flex items-center justify-between cursor-pointer">
+            <button id="msOpenArchivedBtn" type="button" class="hidden flex-1 py-1.5 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-bold text-slate-300 flex items-center justify-between cursor-pointer">
               <span>📦 Archived</span><span id="msArchivedCountBadge" class="px-1.5 py-0.5 rounded-full bg-white/10 text-[10px]">0</span>
             </button>
-            <button id="msOpenLockedBtn" type="button" class="flex-1 py-1.5 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-bold text-slate-300 flex items-center justify-between cursor-pointer">
-              <span>🔒 Locked</span><span id="msLockedCountBadge" class="px-1.5 py-0.5 rounded-full bg-white/10 text-[10px]">0</span>
-            </button>
-            <button id="msOpenStarredBtn" type="button" title="Starred Messages" class="py-1.5 px-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/30 text-[11px] font-bold text-amber-300 cursor-pointer">⭐</button>
+            <button id="msOpenStarredBtn" type="button" title="Starred Messages" class="py-1.5 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/30 text-[11px] font-bold text-amber-300 cursor-pointer">⭐ Starred</button>
           </div>
           <div id="msChatList" class="flex-1 overflow-y-auto ms-chat-scroll px-2 pb-24 space-y-1"></div>
         </div>
@@ -1722,6 +1719,21 @@
           <button id="msPeekMuteBtn" type="button" class="w-full px-4 py-3 hover:bg-white/10 active:bg-white/15 text-left flex items-center gap-3.5 cursor-pointer transition border-t border-white/[0.06]">
             <svg class="w-[19px] h-[19px] text-white/90 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
             <span id="msPeekMuteLbl">Mute Notifications</span>
+          </button>
+          <button id="msPeekArchiveBtn" type="button" class="w-full px-4 py-3 hover:bg-white/10 active:bg-white/15 text-left flex items-center gap-3.5 cursor-pointer transition border-t border-white/[0.06]">
+            <svg class="w-[19px] h-[19px] text-white/90 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>
+            <span id="msPeekArchiveLbl">Archive Chat</span>
+          </button>
+          <button id="msPeekHideBtn" type="button" class="w-full px-4 py-3 hover:bg-fuchsia-500/15 active:bg-fuchsia-500/20 text-left text-fuchsia-300 flex items-center gap-3.5 cursor-pointer transition border-t border-white/[0.06]">
+            <svg class="w-[19px] h-[19px] text-fuchsia-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+            <span id="msPeekHideLbl">Hide Chat</span>
+          </button>
+          <button id="msPeekDisappearBtn" type="button" class="w-full px-4 py-3 hover:bg-white/10 active:bg-white/15 text-left flex items-center justify-between gap-2 cursor-pointer transition border-t border-white/[0.06]">
+            <span class="flex items-center gap-3.5">
+              <svg class="w-[19px] h-[19px] text-emerald-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/><path d="M12 2v3"/></svg>
+              <span>Disappearing</span>
+            </span>
+            <span id="msPeekDisappearBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/10 text-emerald-300">Off</span>
           </button>
           <button id="msPeekInfoBtn" type="button" class="w-full px-4 py-3 hover:bg-white/10 active:bg-white/15 text-left flex items-center gap-3.5 cursor-pointer transition border-t border-white/[0.06]">
             <svg class="w-[19px] h-[19px] text-white/90 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/></svg>
@@ -2302,15 +2314,151 @@
         <button type="button" data-ct-tab="search" class="ct-tab-btn px-3 py-1.5 rounded-xl text-[11px] font-extrabold bg-emerald-500 text-slate-950 shrink-0 cursor-pointer">🔍 Search &amp; Media</button>
         <button type="button" data-ct-tab="polls" class="ct-tab-btn px-3 py-1.5 rounded-xl text-[11px] font-bold bg-white/10 text-slate-200 shrink-0 cursor-pointer">📊 Polls</button>
         <button type="button" data-ct-tab="starred" class="ct-tab-btn px-3 py-1.5 rounded-xl text-[11px] font-bold bg-white/10 text-slate-200 shrink-0 cursor-pointer">⭐ Starred</button>
-        <button type="button" data-ct-tab="privacy" class="ct-tab-btn px-3 py-1.5 rounded-xl text-[11px] font-bold bg-white/10 text-slate-200 shrink-0 cursor-pointer">⏱️ Lock &amp; Timer</button>
-        <button type="button" data-ct-tab="archived" class="ct-tab-btn px-3 py-1.5 rounded-xl text-[11px] font-bold bg-white/10 text-slate-200 shrink-0 cursor-pointer">📦 Archived</button>
-        <button type="button" data-ct-tab="locked" class="ct-tab-btn px-3 py-1.5 rounded-xl text-[11px] font-bold bg-white/10 text-slate-200 shrink-0 cursor-pointer">🔒 Locked</button>
       </div>
       <div id="luminaChatToolsBody" class="flex-1 overflow-y-auto ms-chat-scroll p-4 space-y-3"></div>
     </div>
   </div>
 
     <!-- ==================== LUMINA PLAYER v1 (CUSTOM IN-APP PLAYER) ==================== -->
+  <!-- Lumina Privacy & Vault Modals (Hide Chats Setup, 3-Option Verify, Hidden Vault, Archived, Disappearing, Add Member) -->
+  <div id="luminaHideChatsSetupModal" class="hidden fixed inset-0 z-[150] bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
+    <div class="w-full max-w-md max-h-[90vh] flex flex-col rounded-3xl bg-slate-900/95 border border-fuchsia-400/35 shadow-2xl overflow-hidden text-white">
+      <div class="px-5 py-3.5 bg-gradient-to-r from-slate-800 via-fuchsia-950/60 to-slate-900 border-b border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">🫣</span>
+          <h3 class="text-base font-black text-white">Hide Chats Security</h3>
+        </div>
+        <button id="closeHideChatsSetupBtn" type="button" class="w-8 h-8 rounded-full bg-black/40 hover:bg-white/15 text-white font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="flex-1 overflow-y-auto ms-chat-scroll p-4 space-y-3.5 text-xs">
+        <div class="p-3.5 rounded-2xl bg-sky-500/15 border border-sky-400/35 text-sky-100 space-y-1.5 leading-relaxed">
+          <div class="font-extrabold text-sky-300 flex items-center gap-1.5"><span>ℹ️</span><span>How Hidden Chats Work</span></div>
+          <p>Set a secret access number — for example your phone number like <span class="px-1.5 py-0.5 rounded bg-slate-950 font-mono font-bold text-emerald-300">0703178267</span> or any custom digits you prefer. You can change this number anytime.</p>
+          <p class="text-sky-200/90">When you type that exact number in the <b>Chat Search bar</b>, the secret <b>Hidden Chats</b> folder will appear. Tap it and verify with <b>Face ID</b>, <b>Fingerprint / Touch ID</b>, or your <b>PIN</b> to open hidden chats &amp; groups.</p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-white/10 space-y-2">
+          <label for="hcSecretCodeInput" class="block font-extrabold text-emerald-300">1. Secret Access Number (Search Code)</label>
+          <input id="hcSecretCodeInput" type="text" inputmode="numeric" maxlength="16" placeholder="e.g. 0703178267"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-white/15 text-base font-mono text-white outline-none focus:border-emerald-400" />
+          <div class="text-[11px] text-slate-400">Type this exact number in Chat Search to reveal Hidden Chats (min 4 characters).</div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-white/10 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="font-extrabold text-fuchsia-300">2. Face ID / Fingerprint Biometrics</div>
+            <span id="hcBioStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/10 text-slate-300">Not set up</span>
+          </div>
+          <p class="text-[11px] text-slate-400">Uses your device's built-in Apple Face ID / Touch ID or Android Fingerprint sensor (WebAuthn).</p>
+          <div class="flex gap-2">
+            <button id="hcRegisterBioBtn" type="button" class="flex-1 py-2.5 px-3 rounded-xl bg-fuchsia-500/25 hover:bg-fuchsia-500/35 border border-fuchsia-400/40 text-fuchsia-100 font-extrabold cursor-pointer">🪪 Enable Face ID / Fingerprint</button>
+            <button id="hcRemoveBioBtn" type="button" class="hidden py-2.5 px-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/35 text-rose-200 font-bold cursor-pointer">Remove</button>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-white/10 space-y-2">
+          <label for="hcPinInput" class="block font-extrabold text-amber-300">3. Fallback PIN Number (Required)</label>
+          <input id="hcPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="Enter 4–8 digit PIN"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-white/15 text-base font-mono text-white outline-none focus:border-amber-400" />
+          <div class="text-[11px] text-slate-400">Always works even if Face ID or Fingerprint fails or is unavailable.</div>
+        </div>
+
+        <button id="hcSaveSetupBtn" type="button" class="w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm cursor-pointer shadow-lg">💾 Save Hide Chats Security</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3-Option Verification Modal for Hidden Chats -->
+  <div id="luminaHiddenUnlockModal" class="hidden fixed inset-0 z-[152] bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-slate-900/95 border border-fuchsia-400/35 shadow-2xl overflow-hidden text-white">
+      <div class="px-5 py-3.5 bg-gradient-to-r from-slate-800 via-fuchsia-950/60 to-slate-900 border-b border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">🔐</span>
+          <h3 class="text-base font-black text-white">Unlock Hidden Chats</h3>
+        </div>
+        <button id="closeHiddenUnlockBtn" type="button" class="w-8 h-8 rounded-full bg-black/40 hover:bg-white/15 text-white font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="p-4 space-y-2.5">
+        <p class="text-xs text-slate-300 text-center pb-1">Choose a verification method to access your hidden chats &amp; groups:</p>
+        <button id="hcVerifyFaceIdBtn" type="button" class="w-full py-3 px-4 rounded-2xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-100 font-extrabold text-sm flex items-center justify-center gap-2.5 cursor-pointer transition">
+          <span class="text-lg">🪪</span><span>Use Face ID</span>
+        </button>
+        <button id="hcVerifyFingerprintBtn" type="button" class="w-full py-3 px-4 rounded-2xl bg-fuchsia-500/20 hover:bg-fuchsia-500/30 border border-fuchsia-400/40 text-fuchsia-100 font-extrabold text-sm flex items-center justify-center gap-2.5 cursor-pointer transition">
+          <span class="text-lg">👆</span><span>Use Fingerprint / Touch ID</span>
+        </button>
+        <button id="hcVerifyPinToggleBtn" type="button" class="w-full py-3 px-4 rounded-2xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-100 font-extrabold text-sm flex items-center justify-center gap-2.5 cursor-pointer transition">
+          <span class="text-lg">🔢</span><span>Use PIN Number</span>
+        </button>
+        <div id="hcPinVerifyBox" class="hidden pt-2 space-y-2">
+          <input id="hcVerifyPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="Enter your PIN..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-base font-mono text-center tracking-widest text-white outline-none focus:border-emerald-400" />
+          <button id="hcVerifyPinSubmitBtn" type="button" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm cursor-pointer">Unlock with PIN</button>
+        </div>
+        <div id="hcVerifyStatusMsg" class="text-[11px] text-center text-rose-300 min-h-[16px]"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Unlocked Hidden Chats Vault Modal -->
+  <div id="luminaHiddenVaultModal" class="hidden fixed inset-0 z-[154] bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
+    <div class="w-full max-w-md max-h-[88vh] flex flex-col rounded-3xl bg-slate-900/95 border border-fuchsia-400/35 shadow-2xl overflow-hidden text-white">
+      <div class="px-5 py-3.5 bg-gradient-to-r from-slate-800 via-fuchsia-950/60 to-slate-900 border-b border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">🫣</span>
+          <h3 class="text-base font-black text-white">Hidden Chats</h3>
+        </div>
+        <button id="closeHiddenVaultBtn" type="button" class="w-8 h-8 rounded-full bg-black/40 hover:bg-white/15 text-white font-bold cursor-pointer">✕</button>
+      </div>
+      <div id="luminaHiddenVaultBody" class="flex-1 overflow-y-auto ms-chat-scroll p-4 space-y-2 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- Archived Chats Modal -->
+  <div id="luminaArchivedChatsModal" class="hidden fixed inset-0 z-[150] bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
+    <div class="w-full max-w-md max-h-[85vh] flex flex-col rounded-3xl bg-slate-900/95 border border-white/15 shadow-2xl overflow-hidden text-white">
+      <div class="px-5 py-3.5 bg-slate-800/80 border-b border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-2"><span class="text-lg">📦</span><h3 class="text-base font-black text-white">Archived Chats</h3></div>
+        <button id="closeArchivedChatsBtn" type="button" class="w-8 h-8 rounded-full bg-black/40 hover:bg-white/15 text-white font-bold cursor-pointer">✕</button>
+      </div>
+      <div id="luminaArchivedChatsBody" class="flex-1 overflow-y-auto ms-chat-scroll p-4 space-y-2 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- DM-Only Disappearing Messages Picker Modal -->
+  <div id="luminaDisappearModal" class="hidden fixed inset-0 z-[150] bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-slate-900/95 border border-emerald-400/35 shadow-2xl overflow-hidden text-white">
+      <div class="px-5 py-3.5 bg-slate-800/80 border-b border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-2"><span class="text-lg">⏱️</span><h3 id="luminaDisappearTitle" class="text-sm font-black text-white truncate">Disappearing Messages</h3></div>
+        <button id="closeDisappearModalBtn" type="button" class="w-8 h-8 rounded-full bg-black/40 hover:bg-white/15 text-white font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="p-4 space-y-2 text-xs">
+        <p class="text-slate-300 pb-1">Available for private 1-on-1 chats only. Choose how long new messages stay before disappearing:</p>
+        <button type="button" data-disappear-opt="off" class="w-full py-2.5 px-4 rounded-xl bg-white/10 hover:bg-emerald-500/25 text-left font-bold flex items-center justify-between cursor-pointer"><span>Off</span><span class="dis-check text-emerald-300"></span></button>
+        <button type="button" data-disappear-opt="24h" class="w-full py-2.5 px-4 rounded-xl bg-white/10 hover:bg-emerald-500/25 text-left font-bold flex items-center justify-between cursor-pointer"><span>24 Hours</span><span class="dis-check text-emerald-300"></span></button>
+        <button type="button" data-disappear-opt="7d" class="w-full py-2.5 px-4 rounded-xl bg-white/10 hover:bg-emerald-500/25 text-left font-bold flex items-center justify-between cursor-pointer"><span>7 Days</span><span class="dis-check text-emerald-300"></span></button>
+        <button type="button" data-disappear-opt="90d" class="w-full py-2.5 px-4 rounded-xl bg-white/10 hover:bg-emerald-500/25 text-left font-bold flex items-center justify-between cursor-pointer"><span>90 Days</span><span class="dis-check text-emerald-300"></span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin-Only Add New Member Modal -->
+  <div id="luminaAddGroupMemberModal" class="hidden fixed inset-0 z-[152] bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
+    <div class="w-full max-w-md max-h-[85vh] flex flex-col rounded-3xl bg-slate-900/95 border border-emerald-400/35 shadow-2xl overflow-hidden text-white">
+      <div class="px-5 py-3.5 bg-slate-800/80 border-b border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-2"><span class="text-lg">➕</span><h3 id="luminaAddMemberTitle" class="text-base font-black text-white">Add New Member</h3></div>
+        <button id="closeAddGroupMemberBtn" type="button" class="w-8 h-8 rounded-full bg-black/40 hover:bg-white/15 text-white font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="p-4 flex-1 flex flex-col gap-3 overflow-hidden">
+        <div class="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-[11px] text-emerald-200">
+          Added members automatically get access to all previous messages in this group.
+        </div>
+        <input id="luminaAddMemberSearch" type="text" placeholder="Search user by name or @username..."
+          class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-base text-white outline-none focus:border-emerald-400" />
+        <div id="luminaAddMemberList" class="flex-1 overflow-y-auto ms-chat-scroll space-y-1.5 text-xs"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Lumina In-App PDF Folder & Viewer Modal v2 -->
   <div id="luminaTuteViewerModal" class="hidden fixed inset-0 z-[10050] bg-slate-950 flex flex-col" style="padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);">
     <div class="flex items-center justify-between gap-2 px-3 py-2.5 border-b border-white/10 bg-slate-900/95 shrink-0">
@@ -3023,8 +3171,14 @@
       }
     ];
 
+    function cleanPaperNote(note) {
+      const s = String(note || "").trim();
+      if (!s || /^synced\s+from\s+@/i.test(s)) return "";
+      return s.replace(/\s*synced\s+from\s+@\S+/gi, "").trim();
+    }
+
     function usesMcqEssayPaperStructure(cls, catId) {
-      return catId === "main_paper" || Boolean(cls && cls.subject === "chemistry" && catId === "full_paper");
+      return catId === "main_paper" || Boolean(cls && (cls.subject === "chemistry" || cls.id === "phy_2027_du_paper") && catId === "full_paper");
     }
 
     function isPaperClass(cls) {
@@ -5823,7 +5977,7 @@
                           <span class="text-[11px] text-slate-400">${escapeHtml(med.label)}</span>
                         </div>
                         <h3 class="text-base sm:text-lg font-extrabold text-white">${escapeHtml(item.title)}</h3>
-                        ${item.note ? `<p class="text-xs text-slate-400 mt-1">${escapeHtml(item.note)}</p>` : ""}
+                        ${cleanPaperNote(item.note) ? `<p class="text-xs text-slate-400 mt-1">${escapeHtml(cleanPaperNote(item.note))}</p>` : ""}
                       </div>
 
                       ${hasMcq ? `
@@ -5869,7 +6023,7 @@
                       <span class="text-[11px] text-slate-400">${escapeHtml(med.label)}</span>
                     </div>
                     <h3 class="text-base sm:text-lg font-extrabold text-white mb-1">${escapeHtml(item.title)}</h3>
-                    ${item.note ? `<p class="text-xs text-slate-400 mb-4">${escapeHtml(item.note)}</p>` : `<div class="mb-4"></div>`}
+                    ${cleanPaperNote(item.note) ? `<p class="text-xs text-slate-400 mb-4">${escapeHtml(cleanPaperNote(item.note))}</p>` : `<div class="mb-4"></div>`}
 
                     <div class="flex flex-wrap items-center gap-2.5">
                       ${item.telegramUrl ? renderLuminaPaperActionBtn(item.telegramUrl, item.title + " — Paper", "Paper", "sky") : ""}
@@ -6106,7 +6260,7 @@
                   <div class="min-w-0 flex-1">
                     <div class="text-xs font-extrabold text-sky-400 mb-0.5">${isMain ? "Main Paper" : "Paper"} ${String(idx + 1).padStart(2, "0")}</div>
                     <div class="text-sm font-extrabold text-white truncate">${escapeHtml(item.title)}</div>
-                    ${item.note ? `<div class="text-xs text-slate-400 mt-0.5">${escapeHtml(item.note)}</div>` : ""}
+                    ${cleanPaperNote(item.note) ? `<div class="text-xs text-slate-400 mt-0.5">${escapeHtml(cleanPaperNote(item.note))}</div>` : ""}
                     ${isMain ? `
                       <div class="flex flex-wrap items-center gap-1.5 mt-2">
                         ${(item.mcqPaperUrl || item.telegramUrl) ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#229ED9]/20 text-sky-300 border border-sky-400/30">MCQ Paper ✓</span>` : ""}
@@ -8623,10 +8777,30 @@
     function renderChatList() {
       const listEl = document.getElementById("msChatList");
       if (!listEl || !currentStudent) return;
-      const q = (document.getElementById("msChatSearchInput").value || "").trim().toLowerCase();
+      const rawQ = (document.getElementById("msChatSearchInput").value || "").trim();
+      const q = rawQ.toLowerCase();
       const memberCount = Object.keys(allChatUsersMap).length || 1;
       const readSeq = getGroupReadSeqMap();
       const rows = [];
+      const archivedMap = (typeof window.luminaGetArchivedMap === "function") ? window.luminaGetArchivedMap() : {};
+      const hiddenMap = (typeof window.luminaGetHiddenMap === "function") ? window.luminaGetHiddenMap() : {};
+      const hcCfg = (typeof window.luminaGetHideConfig === "function") ? window.luminaGetHideConfig() : null;
+      if (hcCfg && hcCfg.secretCode && rawQ && rawQ.toLowerCase() === String(hcCfg.secretCode).trim().toLowerCase()) {
+        const hCount = Object.values(hiddenMap).filter(Boolean).length;
+        rows.push(`
+          <button type="button" id="msSecretHiddenChatsRow"
+            class="w-full flex items-center gap-3.5 px-3.5 py-3.5 rounded-2xl mb-1.5 bg-fuchsia-500/15 hover:bg-fuchsia-500/25 border border-fuchsia-400/40 text-left transition cursor-pointer shadow-md">
+            <div class="w-11 h-11 rounded-full bg-gradient-to-br from-fuchsia-500 to-purple-700 flex items-center justify-center text-lg font-black shrink-0 shadow-md">🫣</div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[15px] font-black text-fuchsia-200 truncate">Hidden Chats</span>
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-fuchsia-500/25 text-fuchsia-200 shrink-0">🔐 Protected</span>
+              </div>
+              <div class="text-[12px] text-slate-300 mt-0.5 truncate">${hCount} hidden chat${hCount === 1 ? "" : "s"} • Tap to verify with Face ID, Fingerprint or PIN</div>
+            </div>
+          </button>
+        `);
+      }
 
       // Compute set of friends with unviewed 24h statuses for WhatsApp green avatar rings
       const nowMs = Date.now();
@@ -8678,6 +8852,7 @@
 
       const showGroups = (activeChatFilter === "all" || activeChatFilter === "groups");
       if (showGroups) myGroups.forEach((g) => {
+        if (hiddenMap[g.gid] || archivedMap[g.gid]) return;
         if (q && !(g.name || "").toLowerCase().includes(q)) return;
         const isMuted = Boolean(myMutedMap[g.gid]);
         const mCnt = g.members ? Object.keys(g.members).length : 1;
@@ -8708,6 +8883,7 @@
 
       const showDms = (activeChatFilter === "all" || activeChatFilter === "chats");
       if (showDms) dmEntries.forEach((entry) => {
+        if (hiddenMap[entry.roomId] || archivedMap[entry.roomId]) return;
         const hasRealChat = Boolean(entry.updatedAt || (entry.lastPreview && entry.lastPreview !== "Tap to chat"));
         if (!q && !hasRealChat) return;
         const savedC = myContactsMap[entry.peerUid];
@@ -8747,6 +8923,8 @@
       listEl.innerHTML = rows.length
         ? rows.join("")
         : `<div class="text-center py-12 px-4 text-xs text-slate-400">No ${activeChatFilter === "all" ? "conversations" : activeChatFilter} yet.</div>`;
+      const secretRowBtn = document.getElementById("msSecretHiddenChatsRow");
+      if (secretRowBtn && typeof window.luminaOpenHiddenUnlockModal === "function") { secretRowBtn.addEventListener("click", () => window.luminaOpenHiddenUnlockModal()); }
       updateLuminaTotalUnreadBadge();
     }
 
@@ -9145,9 +9323,56 @@
       }
     }
 
+    async function handleGroupInviteJoin(gid, code) {
+      if (!gid || !code || !currentStudent || !fbDb) return;
+      try {
+        const snap = await fbDb.ref("groups/" + gid).once("value");
+        const g = snap.val();
+        if (!g) { showToast("Group not found.", "error"); return; }
+        if (!g.inviteCode || String(g.inviteCode) !== String(code)) {
+          showToast("Invalid or expired group invite link.", "error");
+          return;
+        }
+        await fbDb.ref(`groups/${gid}/members/${currentStudent.uid}`).set(true);
+        allGroupsMap[gid] = { ...g, members: { ...(g.members || {}), [currentStudent.uid]: true } };
+        openCommunityChatOverlay();
+        renderChatList();
+        selectChatThread(gid, "group", null);
+        showToast(`Joined "${g.name || "Group"}"! Full chat history is now visible.`, "success");
+      } catch (err) {
+        showToast("Could not join group: " + (err && err.message ? err.message : "Error"), "error");
+      }
+    }
+
+    (function capturePendingGroupInvite() {
+      try {
+        const p = new URLSearchParams(window.location.search);
+        const jg = p.get("joinGroup");
+        const jc = p.get("code");
+        if (jg && jc) sessionStorage.setItem("lumina_pending_join_group", JSON.stringify({ gid: jg, code: jc }));
+      } catch (_) {}
+    })();
+
     function checkDeepLinkOpenChat() {
       try {
         const params = new URLSearchParams(window.location.search);
+        const joinGroupId = params.get("joinGroup");
+        const joinGroupCode = params.get("code");
+        if (joinGroupId && joinGroupCode && currentStudent && fbDb) {
+          sessionStorage.removeItem("lumina_pending_join_group");
+          window.history.replaceState({}, "", window.location.origin + window.location.pathname);
+          handleGroupInviteJoin(joinGroupId, joinGroupCode);
+          return;
+        }
+        const pendingRaw = sessionStorage.getItem("lumina_pending_join_group");
+        if (pendingRaw && currentStudent && fbDb) {
+          sessionStorage.removeItem("lumina_pending_join_group");
+          const pend = JSON.parse(pendingRaw);
+          if (pend && pend.gid && pend.code) {
+            handleGroupInviteJoin(pend.gid, pend.code);
+            return;
+          }
+        }
         const targetUid = params.get("openChat");
         const targetGroup = params.get("openChatGroup");
         if ((!targetUid && !targetGroup) || !currentStudent || !fbDb) return;
@@ -10397,13 +10622,32 @@
             <input id="setLsExceptSearch" type="text" placeholder="Search name or @username..." class="w-full px-3 py-1.5 rounded-xl bg-slate-950 border border-white/15 text-base text-white outline-none" />
             <div id="setLsExceptList" class="max-h-48 overflow-y-auto ms-chat-scroll space-y-1 p-1.5 rounded-xl bg-slate-950/70 border border-white/10"></div>
           </div>
-          <button id="savePrivSubBtn" type="button" class="w-full py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-sm">Save Privacy</button>
+          <div class="pt-2 border-t border-white/10">
+            <button id="openHideChatsFromPrivacyBtn" type="button" class="w-full py-3 px-4 rounded-2xl bg-fuchsia-500/20 hover:bg-fuchsia-500/30 border border-fuchsia-400/40 text-fuchsia-100 font-extrabold text-sm flex items-center justify-between cursor-pointer transition">
+              <span class="flex items-center gap-2"><span>🫣</span><span>Hide Chats</span></span>
+              <span id="privHideChatsBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/10 text-fuchsia-200">Set up</span>
+            </button>
+            <p class="text-[11px] text-slate-400 mt-1.5">Protect hidden chats &amp; groups with Face ID, Fingerprint, PIN &amp; a secret search number.</p>
+          </div>
+          <button id="savePrivSubBtn" type="button" class="w-full py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-sm cursor-pointer">Save Privacy</button>
         `;
         const privSelectedSet = new Set(String(currentStudent.lastSeenExcept || "").toLowerCase().split(/[,\s]+/).map((x) => x.replace(/^@+/, "")).filter(Boolean));
         renderUserChecklistPicker("setLsExceptList", "setLsExceptSearch", "setLsExceptCount", privSelectedSet);
         document.getElementById("setLsPriv").addEventListener("change", (ev) => {
           document.getElementById("setLsExceptWrap").classList.toggle("hidden", ev.target.value !== "except");
         });
+        const hcPrivBtn = document.getElementById("openHideChatsFromPrivacyBtn");
+        const hcPrivBadge = document.getElementById("privHideChatsBadge");
+        if (hcPrivBadge && typeof window.luminaGetHideConfig === "function") {
+          const cfg = window.luminaGetHideConfig();
+          hcPrivBadge.textContent = (cfg && cfg.secretCode && cfg.pinHash) ? "Active ✓" : "Set up";
+        }
+        if (hcPrivBtn) {
+          hcPrivBtn.addEventListener("click", () => {
+            document.getElementById("msSettingsSubModal").classList.add("hidden");
+            if (typeof window.luminaOpenHideChatsSetup === "function") window.luminaOpenHideChatsSetup();
+          });
+        }
         document.getElementById("savePrivSubBtn").addEventListener("click", async () => {
           currentStudent.lastSeenPrivacy = document.getElementById("setLsPriv").value;
           currentStudent.lastSeenExcept = Array.from(privSelectedSet).join(", ");
@@ -10585,9 +10829,23 @@
         </div>
 
         <div class="grid grid-cols-2 gap-2 my-3">
-          <button id="grpInfoMuteBtn" type="button" class="py-2 rounded-xl bg-white/10 text-xs font-bold">${isMuted ? "🔔 Unmute" : "🔕 Mute"}</button>
-          <button id="grpInfoPinBtn" type="button" class="py-2 rounded-xl bg-white/10 text-xs font-bold">${isPinned ? "📌 Unpin" : "📌 Pin"}</button>
+          <button id="grpInfoMuteBtn" type="button" class="py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold cursor-pointer">${isMuted ? "🔔 Unmute" : "🔕 Mute"}</button>
+          <button id="grpInfoPinBtn" type="button" class="py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold cursor-pointer">${isPinned ? "📌 Unpin" : "📌 Pin"}</button>
         </div>
+        ${isMeAdmin ? `
+          <div class="space-y-2 mb-3 p-3 rounded-2xl bg-emerald-500/10 border border-emerald-400/25">
+            <div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-300">Admin Member Controls</div>
+            <button id="grpAdminAddMemberBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs flex items-center justify-center gap-2 cursor-pointer transition">
+              <span>➕</span><span>Add New Member</span>
+            </button>
+            <div class="flex gap-2">
+              <button id="grpAdminCopyInviteBtn" type="button" class="flex-1 py-2 px-3 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/35 text-sky-200 font-extrabold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition">
+                <span>🔗</span><span>Copy Invite Link</span>
+              </button>
+              <button id="grpAdminResetInviteBtn" type="button" title="Reset Invite Link" class="py-2 px-3 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 font-bold text-xs cursor-pointer transition">🔄</button>
+            </div>
+          </div>
+        ` : ""}
 
         <div class="space-y-2">
           <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Members (${memberUids.length})</div>
@@ -10641,6 +10899,52 @@
         });
       });
       if (isMeAdmin) {
+        const addMemBtn = document.getElementById("grpAdminAddMemberBtn");
+        if (addMemBtn && typeof window.luminaOpenAddGroupMember === "function") {
+          addMemBtn.addEventListener("click", () => window.luminaOpenAddGroupMember(gid));
+        }
+        const genCode = () => {
+          const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
+          let out = "";
+          for (let i = 0; i < 10; i++) out += chars[Math.floor(Math.random() * chars.length)];
+          return out;
+        };
+        const copyInvBtn = document.getElementById("grpAdminCopyInviteBtn");
+        if (copyInvBtn) {
+          copyInvBtn.addEventListener("click", async () => {
+            if (!fbDb) return;
+            try {
+              let code = g.inviteCode;
+              if (!code) {
+                code = genCode();
+                await fbDb.ref(`groups/${gid}/inviteCode`).set(code);
+                if (allGroupsMap[gid]) allGroupsMap[gid].inviteCode = code;
+              }
+              const invUrl = `${window.location.origin}${window.location.pathname}?joinGroup=${encodeURIComponent(gid)}&code=${encodeURIComponent(code)}`;
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(invUrl);
+                showToast("Group invite link copied! 🔗", "success");
+              } else {
+                prompt("Copy Group Invite Link:", invUrl);
+              }
+            } catch (e) {
+              showToast("Could not generate invite link.", "error");
+            }
+          });
+        }
+        const resetInvBtn = document.getElementById("grpAdminResetInviteBtn");
+        if (resetInvBtn) {
+          resetInvBtn.addEventListener("click", async () => {
+            if (!fbDb) return;
+            if (!confirm("Generate a new invite link? The old invite link will stop working.")) return;
+            const newCode = genCode();
+            await fbDb.ref(`groups/${gid}/inviteCode`).set(newCode);
+            if (allGroupsMap[gid]) allGroupsMap[gid].inviteCode = newCode;
+            const invUrl = `${window.location.origin}${window.location.pathname}?joinGroup=${encodeURIComponent(gid)}&code=${encodeURIComponent(newCode)}`;
+            if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(invUrl).catch(() => {});
+            showToast("New invite link created & copied! 🔄", "success");
+          });
+        }
         const dpIn = document.getElementById("grpAdminDpInput");
         if (dpIn) {
           dpIn.addEventListener("change", (ev) => {
@@ -10868,6 +11172,29 @@
       document.getElementById("msPeekBlockBtn").classList.toggle("hidden", type !== "dm");
       const delPeekBtn = document.getElementById("msPeekDeleteBtn");
       if (delPeekBtn) delPeekBtn.classList.toggle("hidden", chatId === COMMUNITY_GROUP_ID);
+      const archPeekBtn = document.getElementById("msPeekArchiveBtn");
+      const hidePeekBtn = document.getElementById("msPeekHideBtn");
+      const disPeekBtn = document.getElementById("msPeekDisappearBtn");
+      const isComm = (chatId === COMMUNITY_GROUP_ID);
+      if (archPeekBtn) {
+        archPeekBtn.classList.toggle("hidden", isComm);
+        const aMap = (typeof window.luminaGetArchivedMap === "function") ? window.luminaGetArchivedMap() : {};
+        document.getElementById("msPeekArchiveLbl").textContent = aMap[chatId] ? "Unarchive Chat" : "Archive Chat";
+      }
+      if (hidePeekBtn) {
+        hidePeekBtn.classList.toggle("hidden", isComm);
+        const hMap = (typeof window.luminaGetHiddenMap === "function") ? window.luminaGetHiddenMap() : {};
+        document.getElementById("msPeekHideLbl").textContent = hMap[chatId] ? "Unhide Chat" : "Hide Chat";
+      }
+      if (disPeekBtn) {
+        // Disappearing Messages is strictly ONLY for 1-on-1 DMs (never for Groups or Channels!)
+        disPeekBtn.classList.toggle("hidden", type !== "dm");
+        const dMap = (typeof window.luminaGetDisappearMap === "function") ? window.luminaGetDisappearMap() : {};
+        const tVal = dMap[chatId] || "off";
+        const lblMap = { off: "Off", "24h": "24h", "7d": "7d", "90d": "90d" };
+        const badge = document.getElementById("msPeekDisappearBadge");
+        if (badge) badge.textContent = lblMap[tVal] || "Off";
+      }
       if (peerUid) document.getElementById("msPeekBlockLbl").textContent = myBlockedMap[peerUid] ? "Unblock" : "Block";
 
       const box = document.getElementById("msPeekMessages");
@@ -14238,26 +14565,95 @@
         }, 1000);
       }
 
-      // ---- 4. CHAT TOOLS SUITE: SEARCH/MEDIA, POLLS, STARRED, DISAPPEARING, LOCK, ARCHIVE ----
+      // ---- 4. CHAT TOOLS SUITE (SEARCH/MEDIA, POLLS, STARRED) + HIDE CHATS / ARCHIVE / DM DISAPPEARING / ADD MEMBER ENGINE ----
       const ARCHIVE_KEY = "lumina_archived_chats_v1";
-      const LOCKED_KEY = "lumina_locked_chats_v1";
-      const LOCK_PIN_KEY = "lumina_chat_lock_pin_v1";
+      const HIDDEN_KEY = "lumina_hidden_chats_v2";
+      const LEGACY_LOCKED_KEY = "lumina_locked_chats_v1";
+      const HIDE_CFG_KEY = "lumina_hide_chats_config_v1";
       const DISAPP_KEY = "lumina_disappear_timers_v1";
+
       function getJsonStore(k) { try { return JSON.parse(localStorage.getItem(k) || "{}"); } catch (_) { return {}; } }
       function setJsonStore(k, v) { try { localStorage.setItem(k, JSON.stringify(v || {})); } catch (_) {} }
 
+      // Migrate any legacy locked chats into hidden chats seamlessly
+      (function migrateLegacyLocked() {
+        try {
+          const leg = getJsonStore(LEGACY_LOCKED_KEY);
+          if (Object.keys(leg).length > 0) {
+            const cur = getJsonStore(HIDDEN_KEY);
+            Object.keys(leg).forEach((k) => { if (!cur[k]) cur[k] = leg[k]; });
+            setJsonStore(HIDDEN_KEY, cur);
+            localStorage.removeItem(LEGACY_LOCKED_KEY);
+          }
+        } catch (_) {}
+      })();
+
+      async function sha256Hex(str) {
+        try {
+          if (window.crypto && window.crypto.subtle) {
+            const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(str)));
+            return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+          }
+        } catch (_) {}
+        // Safe deterministic fallback if non-HTTPS local preview
+        let h = 2166136261;
+        const s = String(str);
+        for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+        return "fnv_" + (h >>> 0).toString(16);
+      }
+
+      function b64UrlEncode(buf) {
+        const bytes = new Uint8Array(buf);
+        let bin = "";
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      }
+      function b64UrlDecode(str) {
+        const pad = "=".repeat((4 - (str.length % 4)) % 4);
+        const b64 = (str + pad).replace(/-/g, "+").replace(/_/g, "/");
+        const bin = atob(b64);
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      }
+
+      function getHideConfig() {
+        const cfg = getJsonStore(HIDE_CFG_KEY);
+        return (cfg && typeof cfg === "object") ? cfg : {};
+      }
+      function saveHideConfig(cfg) {
+        setJsonStore(HIDE_CFG_KEY, cfg || {});
+        try {
+          if (fbDb && currentStudent && currentStudent.uid) {
+            fbDb.ref(`users/${currentStudent.uid}/hideChatConfig`).set({
+              secretCode: cfg.secretCode || "",
+              pinHash: cfg.pinHash || "",
+              bioEnabled: Boolean(cfg.bioCredId),
+              updatedAt: Date.now()
+            }).catch(() => {});
+          }
+        } catch (_) {}
+      }
+
+      // Expose helpers cleanly for renderChatList, openChatPeekPreview, openSettingsSubModal, openGroupInfoModal
+      window.luminaGetArchivedMap = () => getJsonStore(ARCHIVE_KEY);
+      window.luminaGetHiddenMap = () => getJsonStore(HIDDEN_KEY);
+      window.luminaGetDisappearMap = () => getJsonStore(DISAPP_KEY);
+      window.luminaGetHideConfig = () => getHideConfig();
+
       function updateVaultCounts() {
         const aCnt = Object.values(getJsonStore(ARCHIVE_KEY)).filter(Boolean).length;
-        const lCnt = Object.values(getJsonStore(LOCKED_KEY)).filter(Boolean).length;
         const aEl = document.getElementById("msArchivedCountBadge");
-        const lEl = document.getElementById("msLockedCountBadge");
+        const aBtn = document.getElementById("msOpenArchivedBtn");
         if (aEl) aEl.textContent = String(aCnt);
-        if (lEl) lEl.textContent = String(lCnt);
+        if (aBtn) aBtn.classList.toggle("hidden", aCnt === 0);
       }
       setInterval(updateVaultCounts, 2500);
 
+      // ---- Chat Tools Modal (Search & Media, Polls, Starred ONLY) ----
       let activeCtTab = "search";
       function openChatTools(tab = "search") {
+        if (!["search", "polls", "starred"].includes(tab)) tab = "search";
         activeCtTab = tab;
         document.getElementById("luminaChatToolsModal").classList.remove("hidden");
         updateCtTabsUI();
@@ -14275,12 +14671,399 @@
       document.getElementById("closeChatToolsBtn").addEventListener("click", () => document.getElementById("luminaChatToolsModal").classList.add("hidden"));
       const toolsBtn = document.getElementById("msChatToolsBtn");
       if (toolsBtn) toolsBtn.addEventListener("click", () => openChatTools("search"));
-      const archBtn = document.getElementById("msOpenArchivedBtn");
-      if (archBtn) archBtn.addEventListener("click", () => openChatTools("archived"));
-      const lockBtn = document.getElementById("msOpenLockedBtn");
-      if (lockBtn) lockBtn.addEventListener("click", () => openChatTools("locked"));
       const starBtn = document.getElementById("msOpenStarredBtn");
       if (starBtn) starBtn.addEventListener("click", () => openChatTools("starred"));
+
+      // ---- Archived Chats Modal ----
+      function openArchivedChatsModal() {
+        const modal = document.getElementById("luminaArchivedChatsModal");
+        const body = document.getElementById("luminaArchivedChatsBody");
+        if (!modal || !body) return;
+        const arch = getJsonStore(ARCHIVE_KEY);
+        const entries = Object.entries(arch).filter(([, v]) => Boolean(v));
+        if (entries.length === 0) {
+          body.innerHTML = `<div class="text-center py-8 text-slate-400">No archived chats. Long-press any chat to archive it.</div>`;
+        } else {
+          body.innerHTML = entries.map(([cid, v]) => `
+            <div class="p-3 rounded-2xl bg-slate-950 border border-white/10 flex items-center justify-between gap-2">
+              <button type="button" data-open-arch-id="${escapeHtml(cid)}" data-open-arch-type="${escapeHtml((v && v.type) || "dm")}" data-open-arch-peer="${escapeHtml((v && v.peerUid) || "")}" class="flex-1 text-left font-bold text-white truncate cursor-pointer">
+                ${(v && v.type === "group") ? "👥" : "💬"} ${escapeHtml((v && v.name) || cid)}
+              </button>
+              <button type="button" data-unarch-id="${escapeHtml(cid)}" class="px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold cursor-pointer shrink-0">Unarchive</button>
+            </div>`).join("");
+          body.querySelectorAll("[data-open-arch-id]").forEach((b) => b.addEventListener("click", () => {
+            modal.classList.add("hidden");
+            selectChatThread(b.dataset.openArchId, b.dataset.openArchType || "dm", b.dataset.openArchPeer || null);
+          }));
+          body.querySelectorAll("[data-unarch-id]").forEach((b) => b.addEventListener("click", () => {
+            delete arch[b.dataset.unarchId];
+            setJsonStore(ARCHIVE_KEY, arch);
+            updateVaultCounts();
+            if (typeof renderChatList === "function") renderChatList();
+            openArchivedChatsModal();
+            showToast("Chat unarchived!", "success");
+          }));
+        }
+        modal.classList.remove("hidden");
+      }
+      const archBtn = document.getElementById("msOpenArchivedBtn");
+      if (archBtn) archBtn.addEventListener("click", openArchivedChatsModal);
+      const closeArchBtn = document.getElementById("closeArchivedChatsBtn");
+      if (closeArchBtn) closeArchBtn.addEventListener("click", () => document.getElementById("luminaArchivedChatsModal").classList.add("hidden"));
+
+      // ---- Long-Press Peek Menu Handlers: Archive, Hide Chat, DM-only Disappearing ----
+      const peekArchBtn = document.getElementById("msPeekArchiveBtn");
+      if (peekArchBtn) {
+        peekArchBtn.addEventListener("click", () => {
+          document.getElementById("msChatPeekModal").classList.add("hidden");
+          if (!peekTarget || peekTarget.chatId === COMMUNITY_GROUP_ID) return;
+          const arch = getJsonStore(ARCHIVE_KEY);
+          const cid = peekTarget.chatId;
+          const label = document.getElementById("msPeekTitle").textContent || cid;
+          if (arch[cid]) {
+            delete arch[cid];
+            showToast("Chat unarchived!", "success");
+          } else {
+            arch[cid] = { name: label, type: peekTarget.type, peerUid: peekTarget.peerUid || "", ts: Date.now() };
+            showToast("Chat archived! 📦", "success");
+          }
+          setJsonStore(ARCHIVE_KEY, arch);
+          updateVaultCounts();
+          if (typeof renderChatList === "function") renderChatList();
+        });
+      }
+
+      const peekHideBtn = document.getElementById("msPeekHideBtn");
+      if (peekHideBtn) {
+        peekHideBtn.addEventListener("click", () => {
+          document.getElementById("msChatPeekModal").classList.add("hidden");
+          if (!peekTarget || peekTarget.chatId === COMMUNITY_GROUP_ID) return;
+          const cfg = getHideConfig();
+          const hMap = getJsonStore(HIDDEN_KEY);
+          const cid = peekTarget.chatId;
+          if (hMap[cid]) {
+            delete hMap[cid];
+            setJsonStore(HIDDEN_KEY, hMap);
+            if (typeof renderChatList === "function") renderChatList();
+            showToast("Chat removed from Hidden Chats.", "success");
+            return;
+          }
+          if (!cfg.secretCode || !cfg.pinHash) {
+            showToast("Set up Hide Chats security first (Secret Number + PIN / Biometrics).", "info");
+            window.luminaOpenHideChatsSetup();
+            return;
+          }
+          const label = document.getElementById("msPeekTitle").textContent || cid;
+          hMap[cid] = { name: label, type: peekTarget.type, peerUid: peekTarget.peerUid || "", ts: Date.now() };
+          setJsonStore(HIDDEN_KEY, hMap);
+          if (typeof renderChatList === "function") renderChatList();
+          showToast(`Chat hidden! Type "${cfg.secretCode}" in Chat Search to access.`, "success");
+        });
+      }
+
+      let activeDisappearTarget = null;
+      const peekDisBtn = document.getElementById("msPeekDisappearBtn");
+      if (peekDisBtn) {
+        peekDisBtn.addEventListener("click", () => {
+          document.getElementById("msChatPeekModal").classList.add("hidden");
+          if (!peekTarget || peekTarget.type !== "dm") {
+            showToast("Disappearing messages are only available for private 1-on-1 chats.", "info");
+            return;
+          }
+          activeDisappearTarget = { ...peekTarget, name: document.getElementById("msPeekTitle").textContent || "Chat" };
+          const dMap = getJsonStore(DISAPP_KEY);
+          const cur = dMap[activeDisappearTarget.chatId] || "off";
+          document.getElementById("luminaDisappearTitle").textContent = `Disappearing • ${activeDisappearTarget.name}`;
+          document.querySelectorAll("[data-disappear-opt]").forEach((btn) => {
+            const on = btn.dataset.disappearOpt === cur;
+            btn.classList.toggle("border", on);
+            btn.classList.toggle("border-emerald-400/50", on);
+            const chk = btn.querySelector(".dis-check");
+            if (chk) chk.textContent = on ? "✓ Active" : "";
+          });
+          document.getElementById("luminaDisappearModal").classList.remove("hidden");
+        });
+      }
+      document.querySelectorAll("[data-disappear-opt]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (!activeDisappearTarget || activeDisappearTarget.type !== "dm") return;
+          const val = btn.dataset.disappearOpt;
+          const dMap = getJsonStore(DISAPP_KEY);
+          if (val === "off") delete dMap[activeDisappearTarget.chatId];
+          else dMap[activeDisappearTarget.chatId] = val;
+          setJsonStore(DISAPP_KEY, dMap);
+          document.getElementById("luminaDisappearModal").classList.add("hidden");
+          showToast(`Disappearing messages set to ${val === "off" ? "Off" : val}.`, "success");
+        });
+      });
+      const closeDisBtn = document.getElementById("closeDisappearModalBtn");
+      if (closeDisBtn) closeDisBtn.addEventListener("click", () => document.getElementById("luminaDisappearModal").classList.add("hidden"));
+
+      // ---- Hide Chats Setup Modal (Settings -> Privacy -> Hide Chats) ----
+      function refreshBioStatusUI() {
+        const cfg = getHideConfig();
+        const badge = document.getElementById("hcBioStatusBadge");
+        const remBtn = document.getElementById("hcRemoveBioBtn");
+        if (!badge) return;
+        if (cfg.bioCredId) {
+          badge.textContent = "Enabled ✓";
+          badge.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300";
+          if (remBtn) remBtn.classList.remove("hidden");
+        } else {
+          badge.textContent = "Not set up";
+          badge.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/10 text-slate-300";
+          if (remBtn) remBtn.classList.add("hidden");
+        }
+      }
+
+      window.luminaOpenHideChatsSetup = function () {
+        const cfg = getHideConfig();
+        document.getElementById("hcSecretCodeInput").value = cfg.secretCode || "";
+        document.getElementById("hcPinInput").value = "";
+        document.getElementById("hcPinInput").placeholder = cfg.pinHash ? "Leave blank to keep existing PIN" : "Enter 4–8 digit PIN";
+        refreshBioStatusUI();
+        document.getElementById("luminaHideChatsSetupModal").classList.remove("hidden");
+      };
+      document.getElementById("closeHideChatsSetupBtn").addEventListener("click", () => {
+        document.getElementById("luminaHideChatsSetupModal").classList.add("hidden");
+      });
+
+      document.getElementById("hcRegisterBioBtn").addEventListener("click", async () => {
+        if (!window.PublicKeyCredential || !navigator.credentials || !navigator.credentials.create) {
+          showToast("Face ID / Fingerprint requires HTTPS on a supported phone/browser. Your PIN will work everywhere!", "info");
+          return;
+        }
+        try {
+          const avail = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(() => false);
+          if (!avail) {
+            showToast("No built-in Face ID or Fingerprint sensor detected on this device/browser. Please use PIN.", "info");
+            return;
+          }
+          const challenge = new Uint8Array(32);
+          crypto.getRandomValues(challenge);
+          const uidBytes = new TextEncoder().encode((currentStudent && currentStudent.uid) ? currentStudent.uid : "lumina_user");
+          const cred = await navigator.credentials.create({
+            publicKey: {
+              challenge,
+              rp: { name: "Lumina Chat", id: window.location.hostname || undefined },
+              user: {
+                id: uidBytes.slice(0, 64),
+                name: (currentStudent && currentStudent.username) ? currentStudent.username : "lumina_user",
+                displayName: (currentStudent && currentStudent.name) ? currentStudent.name : "Lumina User"
+              },
+              pubKeyCredParams: [{ alg: -7, type: "public-key" }, { alg: -257, type: "public-key" }],
+              authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" },
+              timeout: 60000
+            }
+          });
+          if (cred && cred.rawId) {
+            const cfg = getHideConfig();
+            cfg.bioCredId = b64UrlEncode(cred.rawId);
+            saveHideConfig(cfg);
+            refreshBioStatusUI();
+            showToast("Face ID / Fingerprint enabled for Hidden Chats! ✅", "success");
+          }
+        } catch (err) {
+          showToast("Biometric setup cancelled or unavailable. You can still use your PIN.", "info");
+        }
+      });
+
+      document.getElementById("hcRemoveBioBtn").addEventListener("click", () => {
+        const cfg = getHideConfig();
+        delete cfg.bioCredId;
+        saveHideConfig(cfg);
+        refreshBioStatusUI();
+        showToast("Biometrics removed. PIN remains active.", "info");
+      });
+
+      document.getElementById("hcSaveSetupBtn").addEventListener("click", async () => {
+        const code = (document.getElementById("hcSecretCodeInput").value || "").trim();
+        const pin = (document.getElementById("hcPinInput").value || "").trim();
+        const cfg = getHideConfig();
+        if (code.length < 4) {
+          showToast("Secret access number must be at least 4 characters (e.g. 0703178267).", "error");
+          return;
+        }
+        if (!cfg.pinHash && !/^\d{4,8}$/.test(pin)) {
+          showToast("Please set a 4 to 8 digit Fallback PIN.", "error");
+          return;
+        }
+        if (pin && !/^\d{4,8}$/.test(pin)) {
+          showToast("PIN must be 4 to 8 digits.", "error");
+          return;
+        }
+        cfg.secretCode = code;
+        if (pin) cfg.pinHash = await sha256Hex("lumina_pin_v1:" + pin);
+        saveHideConfig(cfg);
+        document.getElementById("luminaHideChatsSetupModal").classList.add("hidden");
+        showToast(`Hide Chats saved! Type "${code}" in Chat Search to open Hidden Chats.`, "success");
+      });
+
+      // ---- 3-Option Verification Modal (Face ID / Fingerprint / PIN) ----
+      async function verifyWithWebAuthn(methodLabel) {
+        const statusEl = document.getElementById("hcVerifyStatusMsg");
+        const cfg = getHideConfig();
+        if (!cfg.bioCredId) {
+          statusEl.textContent = `${methodLabel} is not set up yet. Enable it in Settings → Privacy → Hide Chats, or use PIN.`;
+          return;
+        }
+        if (!window.PublicKeyCredential || !navigator.credentials || !navigator.credentials.get) {
+          statusEl.textContent = `${methodLabel} is not supported in this browser. Please use your PIN Number.`;
+          return;
+        }
+        try {
+          statusEl.textContent = `Verifying with ${methodLabel}...`;
+          const challenge = new Uint8Array(32);
+          crypto.getRandomValues(challenge);
+          const assertion = await navigator.credentials.get({
+            publicKey: {
+              challenge,
+              allowCredentials: [{ id: b64UrlDecode(cfg.bioCredId), type: "public-key", transports: ["internal"] }],
+              userVerification: "required",
+              timeout: 60000
+            }
+          });
+          if (assertion) {
+            document.getElementById("luminaHiddenUnlockModal").classList.add("hidden");
+            openHiddenVaultModal();
+          }
+        } catch (err) {
+          statusEl.textContent = `${methodLabel} verification failed or cancelled. Try again or use PIN Number.`;
+        }
+      }
+
+      window.luminaOpenHiddenUnlockModal = function () {
+        document.getElementById("hcVerifyStatusMsg").textContent = "";
+        document.getElementById("hcPinVerifyBox").classList.add("hidden");
+        document.getElementById("hcVerifyPinInput").value = "";
+        document.getElementById("luminaHiddenUnlockModal").classList.remove("hidden");
+      };
+      document.getElementById("closeHiddenUnlockBtn").addEventListener("click", () => {
+        document.getElementById("luminaHiddenUnlockModal").classList.add("hidden");
+      });
+      document.getElementById("hcVerifyFaceIdBtn").addEventListener("click", () => verifyWithWebAuthn("Face ID"));
+      document.getElementById("hcVerifyFingerprintBtn").addEventListener("click", () => verifyWithWebAuthn("Fingerprint / Touch ID"));
+      document.getElementById("hcVerifyPinToggleBtn").addEventListener("click", () => {
+        const box = document.getElementById("hcPinVerifyBox");
+        box.classList.toggle("hidden");
+        if (!box.classList.contains("hidden")) document.getElementById("hcVerifyPinInput").focus();
+      });
+      async function submitPinVerify() {
+        const cfg = getHideConfig();
+        const pin = (document.getElementById("hcVerifyPinInput").value || "").trim();
+        const statusEl = document.getElementById("hcVerifyStatusMsg");
+        if (!pin) { statusEl.textContent = "Enter your PIN number."; return; }
+        const h = await sha256Hex("lumina_pin_v1:" + pin);
+        if (h !== cfg.pinHash) {
+          statusEl.textContent = "Incorrect PIN number. Please try again.";
+          return;
+        }
+        document.getElementById("luminaHiddenUnlockModal").classList.add("hidden");
+        openHiddenVaultModal();
+      }
+      document.getElementById("hcVerifyPinSubmitBtn").addEventListener("click", submitPinVerify);
+      document.getElementById("hcVerifyPinInput").addEventListener("keydown", (e) => { if (e.key === "Enter") submitPinVerify(); });
+
+      // ---- Unlocked Hidden Chats Vault Modal ----
+      function openHiddenVaultModal() {
+        const modal = document.getElementById("luminaHiddenVaultModal");
+        const body = document.getElementById("luminaHiddenVaultBody");
+        if (!modal || !body) return;
+        const hMap = getJsonStore(HIDDEN_KEY);
+        const entries = Object.entries(hMap).filter(([, v]) => Boolean(v));
+        if (entries.length === 0) {
+          body.innerHTML = `<div class="text-center py-8 text-slate-400">No hidden chats or groups yet.<br/>Long-press any chat or group in your list → <b>Hide Chat</b>.</div>`;
+        } else {
+          body.innerHTML = entries.map(([cid, v]) => `
+            <div class="p-3 rounded-2xl bg-slate-950 border border-fuchsia-400/25 flex items-center justify-between gap-2">
+              <button type="button" data-open-hid-id="${escapeHtml(cid)}" data-open-hid-type="${escapeHtml((v && v.type) || "dm")}" data-open-hid-peer="${escapeHtml((v && v.peerUid) || "")}" class="flex-1 text-left min-w-0 cursor-pointer">
+                <div class="font-extrabold text-white truncate">${(v && v.type === "group") ? "👥" : "💬"} ${escapeHtml((v && v.name) || cid)}</div>
+                <div class="text-[10px] text-fuchsia-300">${(v && v.type === "group") ? "Hidden Group" : "Hidden Chat"} • Tap to open</div>
+              </button>
+              <button type="button" data-unhide-id="${escapeHtml(cid)}" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold cursor-pointer shrink-0">Unhide</button>
+            </div>`).join("");
+          body.querySelectorAll("[data-open-hid-id]").forEach((b) => b.addEventListener("click", () => {
+            modal.classList.add("hidden");
+            const sIn = document.getElementById("msChatSearchInput");
+            if (sIn) sIn.value = "";
+            if (typeof renderChatList === "function") renderChatList();
+            selectChatThread(b.dataset.openHidId, b.dataset.openHidType || "dm", b.dataset.openHidPeer || null);
+          }));
+          body.querySelectorAll("[data-unhide-id]").forEach((b) => b.addEventListener("click", () => {
+            delete hMap[b.dataset.unhideId];
+            setJsonStore(HIDDEN_KEY, hMap);
+            if (typeof renderChatList === "function") renderChatList();
+            openHiddenVaultModal();
+            showToast("Chat unhidden!", "success");
+          }));
+        }
+        modal.classList.remove("hidden");
+      }
+      document.getElementById("closeHiddenVaultBtn").addEventListener("click", () => {
+        document.getElementById("luminaHiddenVaultModal").classList.add("hidden");
+      });
+
+      // ---- Admin-Only Add New Member to Group Modal ----
+      let addMemberTargetGid = null;
+      function renderAddGroupMemberList() {
+        const listEl = document.getElementById("luminaAddMemberList");
+        if (!listEl || !addMemberTargetGid) return;
+        const g = allGroupsMap[addMemberTargetGid] || { members: {} };
+        const curMembers = g.members || {};
+        const q = (document.getElementById("luminaAddMemberSearch").value || "").trim().toLowerCase();
+        const candidates = Object.keys(allChatUsersMap || {})
+          .filter((uid) => !curMembers[uid] && uid !== (currentStudent && currentStudent.uid))
+          .map((uid) => ({ uid, ...(allChatUsersMap[uid] || {}) }))
+          .filter((u) => !q || `${u.name || ""} ${u.username || ""}`.toLowerCase().includes(q));
+        if (candidates.length === 0) {
+          listEl.innerHTML = `<div class="text-center py-6 text-slate-400">No users available to add.</div>`;
+          return;
+        }
+        listEl.innerHTML = candidates.slice(0, 60).map((u) => `
+          <div class="p-2.5 rounded-2xl bg-slate-950 border border-white/10 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+              ${avatarHtml(u, (u.name || "S").slice(0, 2).toUpperCase(), "w-9 h-9")}
+              <div class="min-w-0">
+                <div class="font-extrabold text-white truncate">${escapeHtml(u.name || "Student")}</div>
+                <div class="text-[10px] text-slate-400 truncate">@${escapeHtml(u.username || "student")}</div>
+              </div>
+            </div>
+            <button type="button" data-add-grp-uid="${escapeHtml(u.uid)}" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black cursor-pointer shrink-0">➕ Add</button>
+          </div>`).join("");
+        listEl.querySelectorAll("[data-add-grp-uid]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            if (!fbDb || !addMemberTargetGid) return;
+            const uid = btn.dataset.addGrpUid;
+            btn.disabled = true;
+            btn.textContent = "Adding...";
+            try {
+              await fbDb.ref(`groups/${addMemberTargetGid}/members/${uid}`).set(true);
+              if (!allGroupsMap[addMemberTargetGid].members) allGroupsMap[addMemberTargetGid].members = {};
+              allGroupsMap[addMemberTargetGid].members[uid] = true;
+              const addedName = (allChatUsersMap[uid] && allChatUsersMap[uid].name) || "Member";
+              showToast(`${addedName} added! They can now see all previous group messages.`, "success");
+              renderAddGroupMemberList();
+              openGroupInfoModal(addMemberTargetGid);
+            } catch (e) {
+              btn.disabled = false;
+              btn.textContent = "➕ Add";
+              showToast("Failed to add member.", "error");
+            }
+          });
+        });
+      }
+      window.luminaOpenAddGroupMember = function (gid) {
+        addMemberTargetGid = gid;
+        const g = allGroupsMap[gid] || {};
+        document.getElementById("luminaAddMemberTitle").textContent = `Add Member • ${g.name || "Group"}`;
+        document.getElementById("luminaAddMemberSearch").value = "";
+        renderAddGroupMemberList();
+        document.getElementById("luminaAddGroupMemberModal").classList.remove("hidden");
+      };
+      document.getElementById("luminaAddMemberSearch").addEventListener("input", renderAddGroupMemberList);
+      document.getElementById("closeAddGroupMemberBtn").addEventListener("click", () => {
+        document.getElementById("luminaAddGroupMemberModal").classList.add("hidden");
+      });
 
       function renderChatToolsBody() {
         const body = document.getElementById("luminaChatToolsBody");
@@ -14391,102 +15174,6 @@
             if (typeof setStarredMsgsMap === "function") setStarredMsgsMap(starMap);
             renderChatToolsBody();
           }));
-        } else if (activeCtTab === "privacy") {
-          const cid = activeChatId || COMMUNITY_GROUP_ID;
-          const disMap = getJsonStore(DISAPP_KEY);
-          const curTimer = disMap[cid] || "off";
-          const archMap = getJsonStore(ARCHIVE_KEY);
-          const lockMap = getJsonStore(LOCKED_KEY);
-          const isArch = Boolean(archMap[cid]);
-          const isLocked = Boolean(lockMap[cid]);
-          body.innerHTML = `
-            <div class="space-y-3 text-xs">
-              <div class="p-3.5 rounded-2xl bg-slate-950 border border-white/10 space-y-2">
-                <div class="font-extrabold text-emerald-300">⏱️ Disappearing Messages (This Chat)</div>
-                <select id="ctDisappearSel" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/15 text-white">
-                  <option value="off" ${curTimer === "off" ? "selected" : ""}>Off</option>
-                  <option value="24h" ${curTimer === "24h" ? "selected" : ""}>24 Hours</option>
-                  <option value="7d" ${curTimer === "7d" ? "selected" : ""}>7 Days</option>
-                  <option value="90d" ${curTimer === "90d" ? "selected" : ""}>90 Days</option>
-                </select>
-              </div>
-              <div class="grid grid-cols-2 gap-2">
-                <button id="ctToggleArchiveBtn" type="button" class="py-3 rounded-2xl bg-white/10 hover:bg-white/15 font-extrabold cursor-pointer">${isArch ? "📤 Unarchive Chat" : "📦 Archive Chat"}</button>
-                <button id="ctToggleLockBtn" type="button" class="py-3 rounded-2xl bg-fuchsia-500/20 hover:bg-fuchsia-500/30 border border-fuchsia-400/35 text-fuchsia-200 font-extrabold cursor-pointer">${isLocked ? "🔓 Unlock Chat" : "🔒 Lock Chat (PIN)"}</button>
-              </div>
-              <div class="p-3.5 rounded-2xl bg-slate-950 border border-white/10 space-y-2">
-                <div class="font-extrabold text-slate-200">🔑 Chat Lock 4-Digit PIN</div>
-                <div class="flex gap-2">
-                  <input id="ctPinIn" type="password" maxlength="4" placeholder="1234" value="${escapeHtml(localStorage.getItem(LOCK_PIN_KEY) || "")}" class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-white/15 text-white font-mono" />
-                  <button id="ctSavePinBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-black cursor-pointer">Save PIN</button>
-                </div>
-              </div>
-            </div>`;
-          document.getElementById("ctDisappearSel").addEventListener("change", (e) => {
-            disMap[cid] = e.target.value; setJsonStore(DISAPP_KEY, disMap);
-            showToast(`Disappearing timer set to ${e.target.value}`, "success");
-          });
-          document.getElementById("ctToggleArchiveBtn").addEventListener("click", () => {
-            if (isArch) delete archMap[cid]; else archMap[cid] = { name: document.getElementById("msChatPeerName").textContent || cid, ts: Date.now() };
-            setJsonStore(ARCHIVE_KEY, archMap); updateVaultCounts();
-            showToast(isArch ? "Chat unarchived!" : "Chat archived! 📦", "success");
-            renderChatToolsBody();
-          });
-          document.getElementById("ctToggleLockBtn").addEventListener("click", () => {
-            if (!localStorage.getItem(LOCK_PIN_KEY)) { showToast("Set a 4-digit PIN below first!", "info"); return; }
-            if (isLocked) delete lockMap[cid]; else lockMap[cid] = { name: document.getElementById("msChatPeerName").textContent || cid, ts: Date.now() };
-            setJsonStore(LOCKED_KEY, lockMap); updateVaultCounts();
-            showToast(isLocked ? "Chat unlocked!" : "Chat locked with PIN! 🔒", "success");
-            renderChatToolsBody();
-          });
-          document.getElementById("ctSavePinBtn").addEventListener("click", () => {
-            const p = document.getElementById("ctPinIn").value.trim();
-            if (!/^\d{4}$/.test(p)) return showToast("Enter exactly 4 digits!", "error");
-            localStorage.setItem(LOCK_PIN_KEY, p);
-            showToast("Chat Lock PIN saved! 🔑", "success");
-          });
-        } else if (activeCtTab === "archived") {
-          const arch = getJsonStore(ARCHIVE_KEY);
-          const entries = Object.entries(arch);
-          body.innerHTML = entries.length === 0
-            ? `<div class="text-center py-8 text-xs text-slate-400">No archived chats yet. Open any chat → 🧰 → Lock &amp; Timer → Archive Chat.</div>`
-            : `<div class="space-y-2">${entries.map(([id, v]) => `
-                <div class="p-3 rounded-2xl bg-slate-950 border border-white/10 flex items-center justify-between text-xs">
-                  <span class="font-bold text-white">📦 ${escapeHtml((v && v.name) || id)}</span>
-                  <button type="button" data-unarch-id="${escapeHtml(id)}" class="px-3 py-1 rounded-lg bg-emerald-500 text-slate-950 font-bold cursor-pointer">Unarchive</button>
-                </div>`).join("")}</div>`;
-          body.querySelectorAll("[data-unarch-id]").forEach((b) => b.addEventListener("click", () => {
-            delete arch[b.dataset.unarchId]; setJsonStore(ARCHIVE_KEY, arch); updateVaultCounts(); renderChatToolsBody();
-          }));
-        } else if (activeCtTab === "locked") {
-          const savedPin = localStorage.getItem(LOCK_PIN_KEY) || "";
-          const locked = getJsonStore(LOCKED_KEY);
-          const entries = Object.entries(locked);
-          if (entries.length === 0) {
-            body.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">No locked chats yet. Open any chat → 🧰 → Lock &amp; Timer → Lock Chat (PIN).</div>`;
-            return;
-          }
-          body.innerHTML = `
-            <div class="space-y-3 text-xs">
-              <div class="flex gap-2">
-                <input id="unlockVaultPinIn" type="password" maxlength="4" placeholder="Enter 4-digit PIN to view" class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-white font-mono" />
-                <button id="unlockVaultBtn" type="button" class="px-4 py-2 rounded-xl bg-fuchsia-500 text-slate-950 font-black cursor-pointer">Unlock</button>
-              </div>
-              <div id="lockedVaultList" class="text-slate-400">🔒 Locked chats hidden. Enter PIN above.</div>
-            </div>`;
-          document.getElementById("unlockVaultBtn").addEventListener("click", () => {
-            if (document.getElementById("unlockVaultPinIn").value.trim() !== savedPin) {
-              return showToast("Incorrect PIN!", "error");
-            }
-            document.getElementById("lockedVaultList").innerHTML = entries.map(([id, v]) => `
-              <div class="p-3 rounded-2xl bg-slate-950 border border-fuchsia-400/30 flex items-center justify-between">
-                <span class="font-bold text-white">🔒 ${escapeHtml((v && v.name) || id)}</span>
-                <button type="button" data-unlock-id="${escapeHtml(id)}" class="px-3 py-1 rounded-lg bg-white/10 text-white font-bold cursor-pointer">Unlock</button>
-              </div>`).join("");
-            body.querySelectorAll("[data-unlock-id]").forEach((b) => b.addEventListener("click", () => {
-              delete locked[b.dataset.unlockId]; setJsonStore(LOCKED_KEY, locked); updateVaultCounts(); renderChatToolsBody();
-            }));
-          });
         }
       }
       updateVaultCounts();
