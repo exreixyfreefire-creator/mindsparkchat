@@ -14828,9 +14828,74 @@
         document.getElementById("luminaHideChatsSetupModal").classList.add("hidden");
       });
 
+      // Native APK (LuminaAndroid) & Native IPA (WKWebView luminaBiometric) bridge
+      const nativeBioPending = {};
+      window.__luminaNativeBioResult = function (callbackId, ok, errMsg) {
+        const fn = nativeBioPending[callbackId];
+        if (fn) {
+          delete nativeBioPending[callbackId];
+          fn({ ok: Boolean(ok), error: String(errMsg || "") });
+        }
+      };
+      function hasNativeAndroidBio() {
+        return Boolean(window.LuminaAndroid && typeof window.LuminaAndroid.authenticateBiometric === "function");
+      }
+      function hasNativeIosBio() {
+        return Boolean(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.luminaBiometric);
+      }
+      function hasNativeBioBridge() {
+        return hasNativeAndroidBio() || hasNativeIosBio();
+      }
+      function requestNativeBiometric(reason) {
+        return new Promise((resolve) => {
+          const cbId = "bio_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+          const timer = setTimeout(() => {
+            if (nativeBioPending[cbId]) {
+              delete nativeBioPending[cbId];
+              resolve({ ok: false, error: "Biometric verification timed out." });
+            }
+          }, 60000);
+          nativeBioPending[cbId] = (res) => { clearTimeout(timer); resolve(res); };
+          try {
+            if (hasNativeAndroidBio()) {
+              window.LuminaAndroid.authenticateBiometric(reason || "Unlock Lumina Hidden Chats", cbId);
+            } else if (hasNativeIosBio()) {
+              window.webkit.messageHandlers.luminaBiometric.postMessage({
+                callbackId: cbId,
+                reason: reason || "Unlock Lumina Hidden Chats"
+              });
+            } else {
+              clearTimeout(timer);
+              delete nativeBioPending[cbId];
+              resolve({ ok: false, error: "Native biometric bridge unavailable." });
+            }
+          } catch (e) {
+            clearTimeout(timer);
+            delete nativeBioPending[cbId];
+            resolve({ ok: false, error: (e && e.message) ? e.message : "Biometric error." });
+          }
+        });
+      }
+
       document.getElementById("hcRegisterBioBtn").addEventListener("click", async () => {
+        // 1. Prefer Native APK / IPA Biometric Bridge when running inside Lumina App!
+        if (hasNativeBioBridge()) {
+          const res = await requestNativeBiometric("Enable Face ID / Fingerprint for Lumina Hidden Chats");
+          if (res.ok) {
+            const cfg = getHideConfig();
+            cfg.bioCredId = "native_bio_enabled";
+            cfg.bioMode = hasNativeIosBio() ? "ios_native" : "android_native";
+            saveHideConfig(cfg);
+            refreshBioStatusUI();
+            showToast("Native Face ID / Fingerprint enabled for Hidden Chats! ✅", "success");
+          } else {
+            showToast(res.error || "Biometric setup cancelled. You can still use your PIN.", "info");
+          }
+          return;
+        }
+        // 2. Otherwise use WebAuthn in Safari / Chrome browser
         if (!window.PublicKeyCredential || !navigator.credentials || !navigator.credentials.create) {
-          showToast("Face ID / Fingerprint requires HTTPS on a supported phone/browser. Your PIN will work everywhere!", "info");
+          showToast("Face ID / Fingerprint requires HTTPS on a supported phone/browser or the updated Lumina APK/IPA. Your PIN works everywhere!", "info");
           return;
         }
         try {
@@ -14859,6 +14924,7 @@
           if (cred && cred.rawId) {
             const cfg = getHideConfig();
             cfg.bioCredId = b64UrlEncode(cred.rawId);
+            cfg.bioMode = "webauthn";
             saveHideConfig(cfg);
             refreshBioStatusUI();
             showToast("Face ID / Fingerprint enabled for Hidden Chats! ✅", "success");
@@ -14903,8 +14969,21 @@
       async function verifyWithWebAuthn(methodLabel) {
         const statusEl = document.getElementById("hcVerifyStatusMsg");
         const cfg = getHideConfig();
-        if (!cfg.bioCredId) {
-          statusEl.textContent = `${methodLabel} is not set up yet. Enable it in Settings → Privacy → Hide Chats, or use PIN.`;
+        // 1. Native APK / IPA Biometric Bridge
+        if (hasNativeBioBridge()) {
+          statusEl.textContent = `Verifying with ${methodLabel}...`;
+          const res = await requestNativeBiometric(`Unlock Hidden Chats with ${methodLabel}`);
+          if (res.ok) {
+            document.getElementById("luminaHiddenUnlockModal").classList.add("hidden");
+            openHiddenVaultModal();
+          } else {
+            statusEl.textContent = res.error || `${methodLabel} verification failed or cancelled. Try again or use PIN Number.`;
+          }
+          return;
+        }
+        // 2. WebAuthn Browser Fallback
+        if (!cfg.bioCredId || cfg.bioCredId === "native_bio_enabled") {
+          statusEl.textContent = `${methodLabel} is not set up in this browser yet. Enable it in Settings → Privacy → Hide Chats, or use PIN.`;
           return;
         }
         if (!window.PublicKeyCredential || !navigator.credentials || !navigator.credentials.get) {
