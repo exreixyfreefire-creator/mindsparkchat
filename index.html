@@ -114,6 +114,21 @@
       background: #0f172a !important;
     }
 
+    /* Prevent accidental text selection on message long-press & enable smooth swipe */
+    [data-msg-bubble],
+    #msChatList,
+    #msChatList [data-chat-open],
+    #msChatList [data-chat-open] *,
+    #msChatPeekModal,
+    #msChatPeekModal * {
+      -webkit-user-select: none !important;
+      user-select: none !important;
+      -webkit-touch-callout: none !important;
+    }
+    [data-msg-bubble] {
+      touch-action: pan-y;
+      transition: transform 0.18s cubic-bezier(.22,1,.36,1);
+    }
     /* Lumina Geometric Logo Brand Font */
     .lumina-brand-font {
       font-family: 'Comfortaa', 'Outfit', sans-serif !important;
@@ -617,7 +632,8 @@
   </div>
 
   <!-- UNIQUE LIQUID-GLASS STUDENT AUTH GATE (Google Sign-Up / Login) -->
-  <div id="studentAuthGate" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 lg-shell overflow-y-auto">
+  <div id="studentAuthGate" class="fixed inset-0 z-[98] hidden items-center justify-center p-4 lg-shell overflow-y-auto">
+    <button id="authGateCancelAddAccBtn" type="button" class="hidden fixed top-4 left-4 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900/85 hover:bg-slate-800 border border-white/15 text-slate-200 hover:text-white transition z-20 cursor-pointer">← Back to Settings</button>
     <button id="authGateAdminBtn" type="button"
       class="fixed top-4 right-4 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 text-slate-300 hover:text-white transition z-20">
       🔒 Admin
@@ -759,9 +775,15 @@
 
         <!-- TAB 1: CHATS LIST -->
         <div id="luminaPaneChats" class="flex-1 flex flex-col min-h-0">
-          <div class="p-3 pb-2">
+          <div class="p-3 pb-2 space-y-2">
             <input id="msChatSearchInput" type="text" placeholder="Search chats or @username..."
               class="w-full px-3.5 py-2 rounded-full bg-slate-950/65 border border-white/10 focus:border-emerald-400/60 outline-none text-xs text-white placeholder-slate-400" />
+            <div id="msChatFilterBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              <button type="button" data-chat-filter="all" class="ms-chat-filter-btn px-3 py-1 rounded-full text-[11px] font-extrabold bg-emerald-500/25 text-emerald-300 border border-emerald-400/40 shrink-0 transition cursor-pointer">All</button>
+              <button type="button" data-chat-filter="chats" class="ms-chat-filter-btn px-3 py-1 rounded-full text-[11px] font-bold bg-white/5 text-slate-300 border border-white/10 hover:bg-white/10 shrink-0 transition cursor-pointer">Chats</button>
+              <button type="button" data-chat-filter="groups" class="ms-chat-filter-btn px-3 py-1 rounded-full text-[11px] font-bold bg-white/5 text-slate-300 border border-white/10 hover:bg-white/10 shrink-0 transition cursor-pointer">Groups</button>
+              <button type="button" data-chat-filter="channels" class="ms-chat-filter-btn px-3 py-1 rounded-full text-[11px] font-bold bg-white/5 text-slate-300 border border-white/10 hover:bg-white/10 shrink-0 transition cursor-pointer">Channels</button>
+            </div>
           </div>
           <div id="msChatList" class="flex-1 overflow-y-auto ms-chat-scroll px-2 pb-24 space-y-1"></div>
         </div>
@@ -791,6 +813,21 @@
         <div id="luminaPaneSettings" class="hidden flex-1 overflow-y-auto ms-chat-scroll p-3 pb-24 space-y-3">
           <h3 class="text-lg font-black text-white px-1">Settings</h3>
           <div id="luminaSettingsProfileCard" class="p-3.5 rounded-2xl bg-slate-900/75 border border-white/10 flex items-center gap-3 cursor-pointer hover:border-emerald-400/40 transition"></div>
+
+          <!-- Multi-Account Switcher (Up to 3 Accounts) -->
+          <div id="luminaAccountsCard" class="rounded-2xl bg-slate-900/75 border border-white/10 overflow-hidden">
+            <div class="px-4 py-2.5 border-b border-white/10 flex items-center justify-between">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Accounts</span>
+              <span id="luminaAccountsCountLbl" class="text-[10px] font-bold text-slate-500">1 / 3</span>
+            </div>
+            <div id="luminaSavedAccountsList" class="divide-y divide-white/10"></div>
+            <button id="luminaAddAnotherAccountBtn" type="button" class="w-full px-4 py-3 flex items-center gap-3 text-left text-emerald-300 hover:bg-white/5 active:bg-white/10 transition cursor-pointer border-t border-white/10">
+              <span class="w-8 h-8 rounded-full bg-emerald-500/15 border border-emerald-400/35 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+              </span>
+              <span class="text-sm font-bold">Add Another Account</span>
+            </button>
+          </div>
 
           <div class="rounded-2xl bg-slate-900/75 border border-white/10 divide-y divide-white/10 overflow-hidden">
             <button type="button" data-lumina-set="account" class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-white/5 transition">
@@ -840,7 +877,6 @@
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
                   <span id="msChatPeerName" class="lumina-brand-font text-sm font-bold truncate">Lumina LK</span>
-                  <span id="msChatE2eeBadge" class="hidden px-1.5 py-0.5 rounded-md text-[9px] font-extrabold bg-emerald-500/20 border border-emerald-400/35 text-emerald-300">🔒</span>
                 </div>
                 <div id="msChatPeerStatus" class="text-[11px] text-slate-300 truncate">Community Group</div>
               </div>
@@ -1017,11 +1053,11 @@
       </div>
     </div>
 
-    <!-- WhatsApp-Style Blurred Message Action & Reactions Overlay -->
+    <!-- WhatsApp-Style Blurred Message Action & Reactions Overlay (Crisp Line SVG Icons, Zero Emojis) -->
     <div id="msMsgActionModal" class="fixed inset-0 z-[88] hidden flex-col items-center justify-center p-5 ms-wa-blur-backdrop">
       <div class="w-full max-w-sm flex flex-col gap-3 ms-wa-overlay-pop" onclick="event.stopPropagation()">
         <!-- Floating Emoji Reaction Pill -->
-        <div id="msReactionBar" class="mx-auto px-3 py-2 rounded-full bg-slate-900/90 border border-white/15 shadow-2xl flex items-center gap-2 text-2xl">
+        <div id="msReactionBar" class="mx-auto px-3 py-2 rounded-full bg-[#1e2126]/95 border border-white/10 shadow-2xl flex items-center gap-2 text-2xl">
           <button type="button" data-react-emoji="👍" class="hover:scale-125 active:scale-95 transition cursor-pointer">👍</button>
           <button type="button" data-react-emoji="❤️" class="hover:scale-125 active:scale-95 transition cursor-pointer">❤️</button>
           <button type="button" data-react-emoji="😂" class="hover:scale-125 active:scale-95 transition cursor-pointer">😂</button>
@@ -1031,7 +1067,7 @@
           <button type="button" id="msMoreReactBtn" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white text-lg font-bold flex items-center justify-center cursor-pointer">+</button>
         </div>
         <!-- Extra Emojis Row (Hidden by default) -->
-        <div id="msExtraReactionRow" class="hidden mx-auto px-3 py-1.5 rounded-full bg-slate-900/90 border border-white/15 flex items-center gap-2 text-xl">
+        <div id="msExtraReactionRow" class="hidden mx-auto px-3 py-1.5 rounded-full bg-[#1e2126]/95 border border-white/10 flex items-center gap-2 text-xl">
           <button type="button" data-react-emoji="🔥" class="hover:scale-125 transition cursor-pointer">🔥</button>
           <button type="button" data-react-emoji="😍" class="hover:scale-125 transition cursor-pointer">😍</button>
           <button type="button" data-react-emoji="🥰" class="hover:scale-125 transition cursor-pointer">🥰</button>
@@ -1044,25 +1080,68 @@
         <!-- Crisp Unblurred Highlighted Message Bubble Preview -->
         <div id="msActBubblePreview" class="w-full flex justify-center pointer-events-none"></div>
 
-        <!-- Sleek iOS Translucent Context Menu Card -->
-        <div class="w-64 mx-auto rounded-2xl bg-slate-900/90 border border-white/15 shadow-2xl overflow-hidden divide-y divide-white/10 text-sm font-semibold text-white">
-          <button id="msActReplyBtn" type="button" class="w-full px-4 py-3 hover:bg-white/10 active:bg-white/15 text-left flex items-center gap-3 cursor-pointer">
-            <span class="text-base">↩️</span><span>Reply</span>
+        <!-- Exact WhatsApp iOS Dark Context Menu (Line SVG Icons Only) -->
+        <div id="msActMainMenu" class="w-64 mx-auto rounded-[22px] bg-[#1c1f24]/95 border border-white/10 shadow-2xl overflow-hidden text-[15px] font-medium text-white">
+          <button id="msActReplyBtn" type="button" class="w-full px-4 py-3 hover:bg-white/10 active:bg-white/15 text-left flex items-center gap-3.5 cursor-pointer transition">
+            <svg class="w-5 h-5 text-white/90 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
+            <span>Reply</span>
           </button>
-          <button id="msActForwardBtn" type="button" class="w-full px-4 py-3 hover:bg-white/10 active:bg-white/15 text-left flex items-center gap-3 cursor-pointer">
-            <span class="text-base">↪️</span><span>Forward</span>
+          <button id="msActForwardBtn" type="button" class="w-full px-4 py-3 hover:bg-white/10 active:bg-white/15 text-left flex items-center gap-3.5 cursor-pointer transition">
+            <svg class="w-5 h-5 text-white/90 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 17 20 12 15 7"/><path d="M4 18v-2a4 4 0 0 1 4-4h12"/></svg>
+            <span>Forward</span>
           </button>
-          <button id="msActCopyBtn" type="button" class="w-full px-4 py-3 hover:bg-white/10 active:bg-white/15 text-left flex items-center gap-3 cursor-pointer">
-            <span class="text-base">📋</span><span>Copy</span>
+          <button id="msActCopyBtn" type="button" class="w-full px-4 py-3 hover:bg-white/10 active:bg-white/15 text-left flex items-center gap-3.5 cursor-pointer transition">
+            <svg class="w-5 h-5 text-white/90 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>Copy</span>
           </button>
-          <button id="msActDeleteMeBtn" type="button" class="w-full px-4 py-3 hover:bg-white/10 active:bg-white/15 text-left text-amber-300 flex items-center gap-3 cursor-pointer">
-            <span class="text-base">🗑️</span><span>Delete for Me</span>
+          <button id="msActEditBtn" type="button" class="hidden w-full px-4 py-3 hover:bg-white/10 active:bg-white/15 text-left flex items-center gap-3.5 cursor-pointer transition">
+            <svg class="w-5 h-5 text-white/90 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            <span>Edit Message</span>
           </button>
-          <button id="msActDeleteAllBtn" type="button" class="hidden w-full px-4 py-3 hover:bg-rose-500/20 active:bg-rose-500/25 text-left text-rose-400 flex items-center gap-3 cursor-pointer">
-            <span class="text-base">🚫</span><span>Delete for Everyone (12h)</span>
+          <button id="msActInfoBtn" type="button" class="hidden w-full px-4 py-3 hover:bg-white/10 active:bg-white/15 text-left flex items-center gap-3.5 cursor-pointer transition">
+            <svg class="w-5 h-5 text-white/90 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <span>Info</span>
           </button>
+          <button id="msActStarBtn" type="button" class="w-full px-4 py-3 hover:bg-white/10 active:bg-white/15 text-left flex items-center gap-3.5 cursor-pointer transition">
+            <svg id="msActStarIcon" class="w-5 h-5 text-white/90 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <span id="msActStarLabel">Star</span>
+          </button>
+          <div class="border-t border-white/10"></div>
+          <button id="msActDeleteTriggerBtn" type="button" class="w-full px-4 py-3 hover:bg-rose-500/15 active:bg-rose-500/20 text-left text-rose-400 flex items-center gap-3.5 cursor-pointer transition">
+            <svg class="w-5 h-5 text-rose-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            <span>Delete</span>
+          </button>
+          <!-- Delete Sub-options (revealed when tapping Delete) -->
+          <div id="msActDeleteSub" class="hidden bg-black/35 border-t border-white/10">
+            <button id="msActDeleteMeBtn" type="button" class="w-full px-5 py-2.5 hover:bg-white/10 text-left text-sm text-amber-300 font-semibold cursor-pointer">Delete for Me</button>
+            <button id="msActDeleteAllBtn" type="button" class="hidden w-full px-5 py-2.5 hover:bg-rose-500/20 text-left text-sm text-rose-400 font-semibold border-t border-white/10 cursor-pointer">Delete for Everyone</button>
+          </div>
+          <button id="msActCancelBtn" type="button" class="hidden">Cancel</button>
         </div>
-        <button id="msActCancelBtn" type="button" class="w-64 mx-auto py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 text-center text-xs font-bold text-slate-300 cursor-pointer">Cancel</button>
+      </div>
+    </div>
+
+    <!-- WhatsApp-Style Full-Screen Message Info Modal (Swipe-Left on Sent Message or Info Menu) -->
+    <div id="msMsgInfoModal" class="fixed inset-0 z-[89] hidden flex-col bg-[#0b0e14] text-white">
+      <div class="px-4 py-3.5 border-b border-white/10 flex items-center justify-between gap-3 bg-[#0f131b]/95 backdrop-blur-xl" style="padding-top: max(0.9rem, env(safe-area-inset-top));">
+        <button id="msMsgInfoBackBtn" type="button" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/15 border border-white/10 flex items-center justify-center cursor-pointer">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <h3 class="text-base font-bold tracking-tight">Message info</h3>
+        <div class="w-9"></div>
+      </div>
+      <div class="flex-1 overflow-y-auto">
+        <!-- Wallpaper Preview Band -->
+        <div id="msMsgInfoPreviewBg" class="px-4 py-6 bg-slate-900/90 border-b border-white/10 flex flex-col items-end gap-3 bg-cover bg-center relative">
+          <div class="w-full flex justify-center">
+            <span id="msMsgInfoDatePill" class="px-3 py-1 rounded-full bg-black/55 backdrop-blur-md text-[11px] font-bold text-slate-200 border border-white/10">Today</span>
+          </div>
+          <div id="msMsgInfoBubbleHost" class="max-w-[85%] relative z-10"></div>
+        </div>
+        <!-- Read & Delivered Timestamps Card -->
+        <div class="p-4 max-w-xl mx-auto">
+          <div id="msMsgInfoCard" class="rounded-2xl bg-[#16191f] border border-white/10 overflow-hidden divide-y divide-white/10"></div>
+        </div>
       </div>
     </div>
 
@@ -1156,22 +1235,49 @@
     </div>
 
     <!-- WhatsApp iOS Long-Press Chat Peek Preview Modal (Read Without Marking Seen!) -->
-    <div id="msChatPeekModal" class="fixed inset-0 z-[94] hidden flex-col items-center justify-center p-4 ms-wa-blur-backdrop">
-      <div class="w-full max-w-sm flex flex-col gap-3 ms-wa-overlay-pop" onclick="event.stopPropagation()">
-        <div class="rounded-3xl bg-slate-950/95 border border-white/15 overflow-hidden shadow-2xl">
-          <div class="px-4 py-3 bg-slate-900/90 border-b border-white/10 flex items-center justify-between">
+    <div id="msChatPeekModal" class="fixed inset-0 z-[94] hidden flex-col items-center justify-center p-4 ms-wa-blur-backdrop select-none">
+      <div class="w-full max-w-sm flex flex-col gap-3 ms-wa-overlay-pop select-none" onclick="event.stopPropagation()">
+        <div class="rounded-3xl bg-[#0e141b]/95 border border-white/15 shadow-2xl overflow-hidden">
+          <div class="px-4 py-3 bg-[#141a22]/95 border-b border-white/10 flex items-center justify-between">
             <div id="msPeekTitle" class="text-sm font-extrabold text-white truncate">Chat Preview</div>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">👁️ Peek (Unread)</span>
+            <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 flex items-center gap-1">
+              <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <span>Peek</span>
+            </span>
           </div>
-          <div id="msPeekMessages" class="p-3 space-y-2 max-h-[42vh] overflow-y-auto ms-chat-scroll text-xs"></div>
+          <div id="msPeekMessages" class="p-3 space-y-2 max-h-[40vh] overflow-y-auto ms-chat-scroll text-xs select-none"></div>
         </div>
-        <div class="w-64 mx-auto rounded-2xl bg-slate-900/95 border border-white/15 shadow-2xl overflow-hidden divide-y divide-white/10 text-sm font-semibold text-white">
-          <button id="msPeekOpenBtn" type="button" class="w-full px-4 py-3 hover:bg-white/10 text-left flex items-center gap-3 cursor-pointer"><span>💬</span><span>Open Chat</span></button>
-          <button id="msPeekMarkReadBtn" type="button" class="w-full px-4 py-3 hover:bg-white/10 text-left flex items-center gap-3 cursor-pointer"><span>✓✓</span><span>Mark as Read</span></button>
-          <button id="msPeekPinBtn" type="button" class="w-full px-4 py-3 hover:bg-white/10 text-left flex items-center gap-3 cursor-pointer"><span>📌</span><span id="msPeekPinLbl">Pin Chat</span></button>
-          <button id="msPeekMuteBtn" type="button" class="w-full px-4 py-3 hover:bg-white/10 text-left flex items-center gap-3 cursor-pointer"><span>🔕</span><span id="msPeekMuteLbl">Mute Notifications</span></button>
-          <button id="msPeekInfoBtn" type="button" class="w-full px-4 py-3 hover:bg-white/10 text-left flex items-center gap-3 cursor-pointer"><span>👤</span><span>Contact Info</span></button>
-          <button id="msPeekBlockBtn" type="button" class="w-full px-4 py-3 hover:bg-rose-500/20 text-left text-rose-400 flex items-center gap-3 cursor-pointer"><span>🚫</span><span id="msPeekBlockLbl">Block</span></button>
+
+        <!-- Exact WhatsApp iOS Dark Context Menu (Crisp Line SVG Icons, Zero Emojis) -->
+        <div class="w-[248px] mx-auto rounded-[22px] bg-[#1c1f24]/95 border border-white/10 shadow-2xl overflow-hidden text-[15px] font-medium text-white backdrop-blur-2xl select-none">
+          <button id="msPeekOpenBtn" type="button" class="w-full px-4 py-3 hover:bg-white/10 active:bg-white/15 text-left flex items-center gap-3.5 cursor-pointer transition">
+            <svg class="w-[19px] h-[19px] text-white/90 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span>Open Chat</span>
+          </button>
+          <button id="msPeekMarkReadBtn" type="button" class="w-full px-4 py-3 hover:bg-white/10 active:bg-white/15 text-left flex items-center gap-3.5 cursor-pointer transition border-t border-white/[0.06]">
+            <svg class="w-[19px] h-[19px] text-white/90 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></svg>
+            <span>Mark as Read</span>
+          </button>
+          <button id="msPeekPinBtn" type="button" class="w-full px-4 py-3 hover:bg-white/10 active:bg-white/15 text-left flex items-center gap-3.5 cursor-pointer transition border-t border-white/[0.06]">
+            <svg class="w-[19px] h-[19px] text-white/90 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+            <span id="msPeekPinLbl">Pin Chat</span>
+          </button>
+          <button id="msPeekMuteBtn" type="button" class="w-full px-4 py-3 hover:bg-white/10 active:bg-white/15 text-left flex items-center gap-3.5 cursor-pointer transition border-t border-white/[0.06]">
+            <svg class="w-[19px] h-[19px] text-white/90 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+            <span id="msPeekMuteLbl">Mute Notifications</span>
+          </button>
+          <button id="msPeekInfoBtn" type="button" class="w-full px-4 py-3 hover:bg-white/10 active:bg-white/15 text-left flex items-center gap-3.5 cursor-pointer transition border-t border-white/[0.06]">
+            <svg class="w-[19px] h-[19px] text-white/90 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/></svg>
+            <span>Contact Info</span>
+          </button>
+          <button id="msPeekBlockBtn" type="button" class="w-full px-4 py-3 hover:bg-rose-500/15 active:bg-rose-500/20 text-left text-rose-400 flex items-center gap-3.5 cursor-pointer transition border-t border-white/[0.06]">
+            <svg class="w-[19px] h-[19px] text-rose-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+            <span id="msPeekBlockLbl">Block</span>
+          </button>
+          <button id="msPeekDeleteBtn" type="button" class="w-full px-4 py-3 hover:bg-rose-500/15 active:bg-rose-500/20 text-left text-rose-400 flex items-center gap-3.5 cursor-pointer transition border-t border-white/[0.06]">
+            <svg class="w-[19px] h-[19px] text-rose-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            <span>Delete Chat</span>
+          </button>
         </div>
       </div>
     </div>
@@ -1259,6 +1365,40 @@
       <button id="msCloseFullImageBtn" type="button" class="absolute top-12 right-4 w-10 h-10 rounded-full bg-white/15 text-white font-bold flex items-center justify-center cursor-pointer z-10">✕</button>
       <div id="msFullImageTitle" class="text-xs font-extrabold text-slate-300 mb-3">Profile Picture</div>
       <img id="msFullImageEl" src="" alt="" class="max-w-full max-h-[78vh] rounded-2xl object-contain shadow-2xl" />
+    </div>
+
+    <!-- Interactive Cover Photo Cropper & Portrait Repositioner Modal -->
+    <div id="msCoverCropModal" class="fixed inset-0 z-[97] hidden items-center justify-center p-4 bg-black/90 backdrop-blur-xl">
+      <div class="w-full max-w-md lg-card rounded-3xl p-5 space-y-4 text-white">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-extrabold">Crop &amp; Position Cover Photo</h3>
+          <button id="msCancelCoverCropBtn" type="button" class="w-8 h-8 rounded-full bg-white/10 text-slate-300 font-bold cursor-pointer">✕</button>
+        </div>
+        <div id="msCoverCropStage" class="relative w-full aspect-[16/6] rounded-2xl overflow-hidden border-2 border-emerald-400 bg-black touch-none cursor-grab">
+          <canvas id="msCoverCropCanvas" width="480" height="180" class="w-full h-full"></canvas>
+        </div>
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-[11px] font-bold text-slate-300">
+            <span>Drag up/down to pick exact area</span><span>Zoom</span>
+          </div>
+          <input id="msCoverCropZoomSlider" type="range" min="1" max="3" step="0.02" value="1" class="w-full accent-emerald-400" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="msCoverCropResetBtn" type="button" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-extrabold cursor-pointer">Reset Position</button>
+          <button id="msCoverCropSaveBtn" type="button" class="py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer">Save Cover Photo</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Account Switched Confirmation Popup -->
+    <div id="msAccountSwitchedModal" class="fixed inset-0 z-[99] hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+      <div class="w-full max-w-xs lg-card rounded-3xl p-6 text-center space-y-4 text-white shadow-2xl border border-white/15">
+        <div class="w-14 h-14 mx-auto rounded-full bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div id="msAccountSwitchedText" class="text-sm font-bold text-white leading-relaxed">Successfully switched!</div>
+        <button id="msAccountSwitchedOkayBtn" type="button" class="w-full py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-extrabold cursor-pointer transition">Okay</button>
+      </div>
     </div>
 
     <!-- High-Quality Interactive Profile Picture Cropper Modal -->
@@ -6654,13 +6794,56 @@
     let allGroupsMap = {};
     let myMutedMap = {};
     const GROUP_READ_SEQ_KEY = "lumina_group_read_seq_v1";
+    let activeChatFilter = "all";
+    const LUMINA_SAVED_ACCOUNTS_KEY = "lumina_saved_accounts_v1";
+    window._luminaAddingAccountMode = false;
+    let luminaBoundUid = null;
+
+    function getScopedGroupReadSeqKey() {
+      return GROUP_READ_SEQ_KEY + (currentStudent && currentStudent.uid ? ("_" + currentStudent.uid) : "");
+    }
     function getGroupReadSeqMap() {
-      try { return JSON.parse(localStorage.getItem(GROUP_READ_SEQ_KEY) || "{}"); } catch (e) { return {}; }
+      try { return JSON.parse(localStorage.getItem(getScopedGroupReadSeqKey()) || "{}"); } catch (e) { return {}; }
     }
     function setGroupReadSeq(gid, seq) {
       const m = getGroupReadSeqMap();
       m[gid] = seq || 0;
-      try { localStorage.setItem(GROUP_READ_SEQ_KEY, JSON.stringify(m)); } catch (e) {}
+      try { localStorage.setItem(getScopedGroupReadSeqKey(), JSON.stringify(m)); } catch (e) {}
+    }
+
+    function getSavedLuminaAccounts() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(LUMINA_SAVED_ACCOUNTS_KEY) || "[]");
+        return Array.isArray(arr) ? arr.filter((a) => a && a.uid).slice(0, 3) : [];
+      } catch (e) { return []; }
+    }
+    function persistSavedLuminaAccounts(arr) {
+      try { localStorage.setItem(LUMINA_SAVED_ACCOUNTS_KEY, JSON.stringify((arr || []).slice(0, 3))); } catch (e) {}
+    }
+    function upsertSavedLuminaAccount(stu) {
+      if (!stu || !stu.uid) return;
+      const list = getSavedLuminaAccounts();
+      const idx = list.findIndex((a) => a.uid === stu.uid);
+      const compact = {
+        uid: stu.uid,
+        email: stu.email || "",
+        name: stu.name || "Student",
+        username: stu.username || "",
+        year: stu.year || "2027",
+        phone: stu.phone || "",
+        hidePhone: Boolean(stu.hidePhone),
+        dpUrl: stu.dpUrl || "",
+        dpPublicUrl: stu.dpPublicUrl || "",
+        coverUrl: stu.coverUrl || "",
+        about: stu.about || "",
+        tiktok: stu.tiktok || "",
+        facebook: stu.facebook || "",
+        lastSeenPrivacy: stu.lastSeenPrivacy || "everyone",
+        lastSeenExcept: stu.lastSeenExcept || ""
+      };
+      if (idx >= 0) list[idx] = { ...list[idx], ...compact };
+      else if (list.length < 3) list.push(compact);
+      persistSavedLuminaAccounts(list);
     }
     let allChatUsersMap = {};
     let myBlockedMap = {};
@@ -6797,8 +6980,12 @@
     function saveStoredStudent(stu) {
       currentStudent = stu;
       try {
-        if (stu) localStorage.setItem(STUDENT_PROFILE_KEY, JSON.stringify(stu));
-        else localStorage.removeItem(STUDENT_PROFILE_KEY);
+        if (stu) {
+          localStorage.setItem(STUDENT_PROFILE_KEY, JSON.stringify(stu));
+          upsertSavedLuminaAccount(stu);
+        } else {
+          localStorage.removeItem(STUDENT_PROFILE_KEY);
+        }
       } catch (e) {}
     }
 
@@ -7007,20 +7194,168 @@
           finalUser = { ...finalUser, ...mergedProfile };
         }
 
+        const wasAddingAcc = Boolean(window._luminaAddingAccountMode);
+        window._luminaAddingAccountMode = false;
+        const backAddBtn = document.getElementById("authGateCancelAddAccBtn");
+        if (backAddBtn) backAddBtn.classList.add("hidden");
+        if (wasAddingAcc) stopAllRealtimeListenersForSwitch();
         saveStoredStudent(finalUser);
         tagOneSignalStudent(finalUser);
         startPresenceAndRealtimeListeners(finalUser);
+        if (typeof window.requestLuminaNotificationPermissionOnSetup === "function") {
+          window.requestLuminaNotificationPermissionOnSetup();
+        }
         closeAuthGate();
-        showToast(`Welcome, ${finalUser.name}! ⚡`, "success");
+        if (wasAddingAcc) {
+          const ov = document.getElementById("msChatOverlay");
+          if (ov) { ov.classList.remove("hidden"); ov.classList.add("flex"); }
+          const subEl = document.getElementById("msChatMyProfileSub");
+          if (subEl) subEl.textContent = `@${finalUser.username || "student"} • Online`;
+          switchLuminaTab("settings");
+          renderLuminaSettingsProfile();
+          renderLuminaAccountSwitcher();
+          renderChatList();
+          showToast(`Account @${finalUser.username || finalUser.name} added!`, "success");
+        } else {
+          showToast(`Welcome, ${finalUser.name}! ⚡`, "success");
+        }
         render();
       } catch (err) {
         showErr(err && err.message ? err.message : "Google Sign-In failed.");
       }
     }
 
+    // ---- Stop ALL Firebase Listeners Cleanly Before Switching Accounts (Strict Isolation!) ----
+    function stopAllRealtimeListenersForSwitch() {
+      if (fbDb) {
+        try {
+          if (luminaBoundUid) {
+            fbDb.ref("presence/" + luminaBoundUid).set({ online: false, lastSeen: firebase.database.ServerValue.TIMESTAMP }).catch(() => {});
+            fbDb.ref("userChats/" + luminaBoundUid).off();
+            fbDb.ref("blocks/" + luminaBoundUid).off();
+            fbDb.ref("contacts/" + luminaBoundUid).off();
+            fbDb.ref("pins/" + luminaBoundUid).off();
+          }
+          fbDb.ref(".info/connected").off();
+          fbDb.ref("presence").off();
+          fbDb.ref("groups").off();
+          fbDb.ref("users").off();
+          fbDb.ref("statuses").off();
+        } catch (_) {}
+      }
+      if (activeMsgRef) {
+        try { activeMsgRef.off(); } catch (_) {}
+        activeMsgRef = null;
+      }
+      luminaBoundUid = null;
+      myChatThreads = {};
+      myContactsMap = {};
+      myPinsMap = {};
+      myBlockedMap = {};
+      myMutedMap = {};
+      blockedByMap = {};
+      activeMessagesList = [];
+      activeChatId = null;
+      activeChatType = "group";
+      activePeerUid = null;
+      const msgBox = document.getElementById("msChatMessages");
+      if (msgBox) msgBox.innerHTML = "";
+      const listEl = document.getElementById("msChatList");
+      if (listEl) listEl.innerHTML = "";
+      const mainPane = document.getElementById("msChatMain");
+      const sidePane = document.getElementById("msChatSidebar");
+      if (window.innerWidth < 768 && mainPane && sidePane) {
+        mainPane.classList.add("hidden");
+        mainPane.classList.remove("flex");
+        sidePane.classList.remove("hidden");
+      }
+    }
+
+    // ---- Silent Background Status Video/Media Preloader + Offline IndexedDB Cache ----
+    const LUMINA_STATUS_IDB_NAME = "LuminaStatusCacheV1";
+    const LUMINA_STATUS_IDB_STORE = "media";
+    let luminaStatusIdbPromise = null;
+    const luminaPreloadingIds = new Set();
+
+    function openLuminaStatusIdb() {
+      if (luminaStatusIdbPromise) return luminaStatusIdbPromise;
+      luminaStatusIdbPromise = new Promise((resolve) => {
+        try {
+          if (!window.indexedDB) { resolve(null); return; }
+          const req = indexedDB.open(LUMINA_STATUS_IDB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(LUMINA_STATUS_IDB_STORE)) {
+              db.createObjectStore(LUMINA_STATUS_IDB_STORE, { keyPath: "key" });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch (_) { resolve(null); }
+      });
+      return luminaStatusIdbPromise;
+    }
+
+    async function luminaStatusIdbGet(key) {
+      const db = await openLuminaStatusIdb();
+      if (!db || !key) return null;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(LUMINA_STATUS_IDB_STORE, "readonly");
+          const req = tx.objectStore(LUMINA_STATUS_IDB_STORE).get(key);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        } catch (_) { resolve(null); }
+      });
+    }
+
+    async function luminaStatusIdbPut(key, blob, mime, fileName) {
+      const db = await openLuminaStatusIdb();
+      if (!db || !key || !blob) return;
+      try {
+        const tx = db.transaction(LUMINA_STATUS_IDB_STORE, "readwrite");
+        tx.objectStore(LUMINA_STATUS_IDB_STORE).put({ key, blob, mime: mime || "video/mp4", fileName: fileName || "status.mp4", savedAt: Date.now() });
+      } catch (_) {}
+    }
+
+    async function preloadStatusesSilently(statusesMap) {
+      try {
+        const now = Date.now();
+        const items = Object.values(statusesMap || {}).filter((s) => s && s.videoFileId && (now - (s.ts || 0)) < 24 * 3600 * 1000);
+        for (const s of items) {
+          const fid = s.videoFileId;
+          if (chatMediaBlobCache.has(fid) || luminaPreloadingIds.has(fid)) continue;
+          luminaPreloadingIds.add(fid);
+          try {
+            await fetchChatMediaBlob({ fileId: fid, mimeType: s.videoMimeType || "video/mp4", fileName: "status.mp4" });
+          } catch (_) {}
+          luminaPreloadingIds.delete(fid);
+        }
+        // Silently prune entries older than 30h from IndexedDB
+        const db = await openLuminaStatusIdb();
+        if (db) {
+          const tx = db.transaction(LUMINA_STATUS_IDB_STORE, "readwrite");
+          const store = tx.objectStore(LUMINA_STATUS_IDB_STORE);
+          const curReq = store.openCursor();
+          curReq.onsuccess = (e) => {
+            const cur = e.target.result;
+            if (!cur) return;
+            if (cur.value && cur.value.savedAt && (now - cur.value.savedAt) > 30 * 3600 * 1000) {
+              cur.delete();
+            }
+            cur.continue();
+          };
+        }
+      } catch (_) {}
+    }
+
     // ---- Realtime Listeners (Presence, Users, Contacts, Pins, Statuses, Blocks) ----
     function startPresenceAndRealtimeListeners(stu) {
       if (!fbDb || !stu || !stu.uid) return;
+      if (luminaBoundUid && luminaBoundUid !== stu.uid) {
+        stopAllRealtimeListenersForSwitch();
+      }
+      luminaBoundUid = stu.uid;
       const myPresRef = fbDb.ref("presence/" + stu.uid);
       fbDb.ref(".info/connected").on("value", (snap) => {
         if (snap.val() === true) {
@@ -7057,8 +7392,38 @@
       // Deep-link from Push Notification (?openChat=UID)
       setTimeout(() => checkDeepLinkOpenChat(), 650);
 
+      let luminaInitGrpDone = false;
+      const luminaNotifiedGrpTs = {};
       fbDb.ref("groups").on("value", (snap) => {
-        allGroupsMap = snap.val() || {};
+        const val = snap.val() || {};
+        allGroupsMap = val;
+        Object.keys(val).forEach((gid) => {
+          const g = val[gid];
+          if (!g) return;
+          const isMember = gid === COMMUNITY_GROUP_ID || Boolean(g.members && g.members[stu.uid]);
+          if (!isMember) return;
+          const ts = Number(g.updatedAt || 0);
+          const isIncoming = g.lastSenderUid && g.lastSenderUid !== stu.uid;
+          if (!luminaInitGrpDone) {
+            luminaNotifiedGrpTs[gid] = ts;
+          } else if (isIncoming && ts > (luminaNotifiedGrpTs[gid] || 0)) {
+            luminaNotifiedGrpTs[gid] = ts;
+            const isViewing = !document.getElementById("msChatOverlay").classList.contains("hidden") && activeChatId === gid && document.visibilityState === "visible";
+            const isMuted = Boolean(myMutedMap[gid]);
+            if (!isViewing && !isMuted && typeof window.triggerNativeAppNotification === "function") {
+              const gName = gid === COMMUNITY_GROUP_ID ? "Lumina LK" : (g.name || "Group");
+              const rawPrev = String(g.lastPreview || "").trim();
+              const colonIdx = rawPrev.indexOf(":");
+              const senderPart = colonIdx > 0 ? rawPrev.slice(0, colonIdx).trim() : gName;
+              const bodyPart = colonIdx > 0 ? rawPrev.slice(colonIdx + 1).trim() : (rawPrev || "Sent an attachment");
+              const senderObj = (g.lastSenderUid && allChatUsersMap[g.lastSenderUid]) || {};
+              const grpDp = senderObj.dpUrl || senderObj.dpPublicUrl || g.dpUrl || "";
+              const senderTitle = gid === COMMUNITY_GROUP_ID ? `${senderPart} (Lumina LK)` : `${senderPart} (${gName})`;
+              window.triggerNativeAppNotification(senderTitle, bodyPart, gid, "group", grpDp);
+            }
+          }
+        });
+        luminaInitGrpDone = true;
         if (!document.getElementById("msChatOverlay").classList.contains("hidden")) {
           renderChatList();
           if (activeChatType === "group") updateActiveChatHeaderStatus();
@@ -7085,9 +7450,156 @@
       fbDb.ref("blocks/" + stu.uid).on("value", (snap) => { myBlockedMap = snap.val() || {}; updateActiveChatBlockUI(); });
       fbDb.ref("contacts/" + stu.uid).on("value", (snap) => { myContactsMap = snap.val() || {}; renderLuminaContacts(); renderLuminaStatuses(); });
       fbDb.ref("pins/" + stu.uid).on("value", (snap) => { myPinsMap = snap.val() || {}; renderChatList(); updateActiveChatHeaderStatus(); });
-      fbDb.ref("statuses").on("value", (snap) => { allStatusesMap = snap.val() || {}; renderLuminaStatuses(); });
+      fbDb.ref("statuses").on("value", (snap) => { allStatusesMap = snap.val() || {}; renderLuminaStatuses(); setTimeout(() => preloadStatusesSilently(allStatusesMap), 250); });
+      // Native APK / IPA Notification Bridge + Real-Time Delivery/Seen Sync
+      let luminaInitDmDone = false;
+      const luminaNotifiedDmTs = {};
+      window.playLuminaTingSound = function() {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          const ctx = new AC();
+          const now = ctx.currentTime;
+          // Crisp iPhone-style bright glass "Ting" harmonic bell chime
+          const notes = [{ f: 1567.98, d: 0.22, g: 0.22 }, { f: 2093.0, d: 0.34, g: 0.16 }];
+          notes.forEach((n, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(n.f, now + idx * 0.055);
+            gain.gain.setValueAtTime(0.0001, now + idx * 0.055);
+            gain.gain.exponentialRampToValueAtTime(n.g, now + idx * 0.055 + 0.012);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.055 + n.d);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.055);
+            osc.stop(now + idx * 0.055 + n.d + 0.02);
+          });
+          setTimeout(() => { try { ctx.close(); } catch (_) {} }, 700);
+        } catch (_) {}
+      };
+
+      window.requestLuminaNotificationPermissionOnSetup = function() {
+        try {
+          if (typeof Notification !== "undefined" && Notification.permission === "default") {
+            Notification.requestPermission().catch(() => {});
+          }
+          if (window.OneSignalDeferred) {
+            window.OneSignalDeferred.push(async function(OneSignal) {
+              try {
+                if (OneSignal && OneSignal.Notifications && !OneSignal.Notifications.permission) {
+                  await OneSignal.Notifications.requestPermission();
+                }
+              } catch (_) {}
+            });
+          }
+        } catch (_) {}
+      };
+
+      window.triggerNativeAppNotification = function(senderName, body, chatId, chatType, avatarUrl) {
+        const cleanSender = String(senderName || "Student").trim();
+        const cleanBody = String(body || "").trim() || "Sent a media message";
+        const cleanAvatar = String(avatarUrl || "").trim();
+        try {
+          if (window.LuminaAndroid && typeof window.LuminaAndroid.showNotification === "function") {
+            window.LuminaAndroid.showNotification(cleanSender, cleanBody, String(chatId || ""), String(chatType || "dm"), cleanAvatar);
+            return true;
+          }
+          if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.luminaNotify) {
+            window.webkit.messageHandlers.luminaNotify.postMessage({
+              title: cleanSender,
+              subtitle: cleanSender,
+              body: cleanBody,
+              chatId: String(chatId || ""),
+              chatType: String(chatType || "dm"),
+              avatarUrl: cleanAvatar
+            });
+            return true;
+          }
+          // Web / PWA fallback: play iPhone-style Ting + show sender's DP on notification
+          window.playLuminaTingSound();
+          if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+            const n = new Notification(cleanSender, {
+              body: cleanBody,
+              icon: cleanAvatar || "lumina-icon.png",
+              tag: "lumina_" + String(chatId || "msg")
+            });
+            n.onclick = () => {
+              try { window.focus(); } catch (_) {}
+              if (typeof window.luminaOpenChatFromNative === "function") {
+                window.luminaOpenChatFromNative(String(chatId || ""), String(chatType || "dm"));
+              }
+            };
+            return true;
+          }
+        } catch (_) {}
+        return false;
+      };
+      window.luminaOpenChatFromNative = function(chatId, chatType) {
+        if (!chatId || !currentStudent) return;
+        const overlay = document.getElementById("msChatOverlay");
+        if (overlay && overlay.classList.contains("hidden")) {
+          if (typeof openCommunityChat === "function") openCommunityChat();
+        }
+        setTimeout(() => {
+          if (chatType === "group") {
+            if (typeof openChatRoom === "function") openChatRoom(chatId, "group", null);
+          } else {
+            const parts = String(chatId).split("__");
+            const peerUid = parts.find((p) => p !== currentStudent.uid) || chatId;
+            const roomId = chatId.includes("__") ? chatId : getDmRoomId(currentStudent.uid, peerUid);
+            if (typeof openChatRoom === "function") openChatRoom(roomId, "dm", peerUid);
+          }
+        }, 250);
+      };
+
       fbDb.ref("userChats/" + stu.uid).on("value", (snap) => {
-        myChatThreads = snap.val() || {};
+        const val = snap.val() || {};
+        myChatThreads = val;
+        Object.keys(val).forEach((peerUid) => {
+          const t = val[peerUid];
+          if (!t) return;
+          const roomId = getDmRoomId(stu.uid, peerUid);
+          const ts = Number(t.updatedAt || 0);
+          const isIncoming = t.lastSenderUid && t.lastSenderUid !== stu.uid;
+          // Auto-mark sender's chat list row as DELIVERED as soon as our device receives it
+          if (isIncoming && Number(t.unreadCount || 0) > 0) {
+            fbDb.ref(`userChats/${peerUid}/${stu.uid}/lastStatus`).transaction((cur) => {
+              if (!cur || cur === "sent") return "delivered";
+              return cur;
+            }).catch(() => {});
+          }
+          if (!luminaInitDmDone) {
+            luminaNotifiedDmTs[peerUid] = ts;
+          } else if (isIncoming && ts > (luminaNotifiedDmTs[peerUid] || 0)) {
+            luminaNotifiedDmTs[peerUid] = ts;
+            const isViewingThis = !document.getElementById("msChatOverlay").classList.contains("hidden") && activeChatId === roomId && document.visibilityState === "visible";
+            const isMuted = Boolean(myMutedMap[roomId]);
+            if (!isViewingThis && !isMuted) {
+              const savedC = myContactsMap[peerUid];
+              const peerObj = allChatUsersMap[peerUid] || {};
+              const senderName = (savedC && savedC.name) || peerObj.name || t.peerName || "Student";
+              const senderDp = peerObj.dpUrl || peerObj.dpPublicUrl || "";
+              const msgContent = String(t.lastPreview || "").trim();
+              if (msgContent && msgContent !== "New message" && msgContent !== "Tap to chat") {
+                window.triggerNativeAppNotification(senderName, msgContent, roomId, "dm", senderDp);
+              } else {
+                fbDb.ref("dmMessages/" + roomId).limitToLast(1).once("value", async (ms) => {
+                  const mv = ms.val() || {};
+                  const lastM = Object.values(mv)[0];
+                  let bodyTxt = msgContent || "Sent an attachment";
+                  if (lastM) {
+                    const dec = await decryptDmText(lastM, roomId);
+                    if (dec && dec.trim()) bodyTxt = dec.trim();
+                    else if (lastM.file) bodyTxt = lastM.file.isSticker ? "Sticker" : (lastM.file.fileName || "Media");
+                  }
+                  window.triggerNativeAppNotification(senderName, bodyTxt, roomId, "dm", senderDp);
+                });
+              }
+            }
+          }
+        });
+        luminaInitDmDone = true;
         if (!document.getElementById("msChatOverlay").classList.contains("hidden")) renderChatList();
       });
     }
@@ -7312,12 +7824,30 @@
       const readSeq = getGroupReadSeqMap();
       const rows = [];
 
-      // 1. Official Community Group (Lumina LK)
-      if (!q || "lumina lk".includes(q) || "mind spark lk".includes(q)) {
+      // Compute set of friends with unviewed 24h statuses for WhatsApp green avatar rings
+      const nowMs = Date.now();
+      const unviewedStatusUids = new Set();
+      Object.keys(allStatusesMap || {}).forEach((sid) => {
+        const st = allStatusesMap[sid];
+        if (!st || !st.uid || st.uid === currentStudent.uid) return;
+        if ((nowMs - (st.ts || 0)) >= 24 * 3600 * 1000) return;
+        if (!(st.views && st.views[currentStudent.uid])) unviewedStatusUids.add(st.uid);
+      });
+
+      const listTickHtml = (status) => {
+        if (status === "seen") return '<span class="text-sky-400 font-black mr-1 shrink-0" title="Seen">✓✓</span>';
+        if (status === "delivered") return '<span class="text-slate-400 font-bold mr-1 shrink-0" title="Delivered">✓✓</span>';
+        return '<span class="text-slate-400 font-bold mr-1 shrink-0" title="Sent">✓</span>';
+      };
+
+      // 1. Official Channel (Lumina LK)
+      const showChannel = (activeChatFilter === "all" || activeChatFilter === "channels");
+      if (showChannel && (!q || "lumina lk".includes(q) || "mind spark lk".includes(q))) {
         const isPinned = Boolean(myPinsMap[COMMUNITY_GROUP_ID]);
         const isMuted = Boolean(myMutedMap[COMMUNITY_GROUP_ID]);
         const commG = allGroupsMap[COMMUNITY_GROUP_ID] || {};
         const unread = Math.max(0, (commG.msgSeq || 0) - (readSeq[COMMUNITY_GROUP_ID] || 0));
+        const commSentByMe = Boolean(commG.lastSenderUid && commG.lastSenderUid === currentStudent.uid);
         rows.push(`
           <button type="button" data-chat-open="${COMMUNITY_GROUP_ID}" data-chat-type="group"
             class="w-full flex items-center gap-3.5 px-3.5 py-3.5 border-b border-white/10 text-left transition cursor-pointer ${activeChatId === COMMUNITY_GROUP_ID ? 'bg-white/10' : 'hover:bg-white/5'}">
@@ -7325,11 +7855,11 @@
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-2">
                 <span class="lumina-brand-font text-[15px] font-bold text-white truncate">Lumina LK</span>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 shrink-0">${isMuted ? "🔇 " : ""}${isPinned ? "📌 " : ""}Group</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 shrink-0">${isMuted ? "🔇 " : ""}${isPinned ? "📌 " : ""}Channel</span>
               </div>
               <div class="flex items-center justify-between gap-2 mt-0.5">
-                <span class="text-[11px] text-slate-300 truncate">${escapeHtml(commG.lastPreview || (memberCount + " members • Official Community"))}</span>
-                ${unread > 0 ? `<span class="min-w-[20px] h-5 px-1.5 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-black flex items-center justify-center shrink-0">${unread > 99 ? "99+" : unread}</span>` : ""}
+                <span class="text-[13px] ${unread > 0 ? 'text-white font-semibold' : 'text-slate-400'} truncate flex items-center">${commSentByMe ? listTickHtml("sent") : ""}<span class="truncate">${escapeHtml(commSentByMe ? ("You: " + String(commG.lastPreview || "").replace(/^[^:]+:\s*/, "")) : (commG.lastPreview || (memberCount + " members • Official Community")))}</span></span>
+                ${unread > 0 ? `<span class="min-w-[20px] h-5 px-1.5 rounded-full bg-emerald-500 text-slate-950 text-[11px] font-black flex items-center justify-center shrink-0">${unread > 99 ? "99+" : unread}</span>` : ""}
               </div>
             </div>
           </button>
@@ -7342,7 +7872,8 @@
         .map((gid) => ({ gid, pinned: Boolean(myPinsMap[gid]), ...allGroupsMap[gid] }))
         .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.updatedAt || 0) - (a.updatedAt || 0));
 
-      myGroups.forEach((g) => {
+      const showGroups = (activeChatFilter === "all" || activeChatFilter === "groups");
+      if (showGroups) myGroups.forEach((g) => {
         if (q && !(g.name || "").toLowerCase().includes(q)) return;
         const isMuted = Boolean(myMutedMap[g.gid]);
         const mCnt = g.members ? Object.keys(g.members).length : 1;
@@ -7353,12 +7884,12 @@
             <div class="w-11 h-11 rounded-full bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-base font-black shrink-0 shadow-md overflow-hidden">${g.dpUrl ? `<img src="${escapeHtml(g.dpUrl)}" class="w-full h-full object-cover" />` : "👥"}</div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-sm font-extrabold text-white truncate">${escapeHtml(g.name || "Group")}</span>
-                <span class="text-[10px] text-slate-400 shrink-0">${isMuted ? "🔇 " : ""}${g.pinned ? "📌 " : ""}${g.updatedAt ? new Date(g.updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""}</span>
+                <span class="text-[15px] font-bold text-white truncate">${escapeHtml(g.name || "Group")}</span>
+                <span class="text-[11px] ${unread > 0 ? 'text-emerald-400 font-bold' : 'text-slate-400'} shrink-0">${g.updatedAt ? new Date(g.updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""}</span>
               </div>
               <div class="flex items-center justify-between gap-2 mt-0.5">
-                <span class="text-[11px] text-slate-400 truncate">${escapeHtml(g.lastPreview || (mCnt + " members"))}</span>
-                ${unread > 0 ? `<span class="min-w-[20px] h-5 px-1.5 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-black flex items-center justify-center shrink-0">${unread > 99 ? "99+" : unread}</span>` : ""}
+                <span class="text-[13px] ${unread > 0 ? 'text-white font-semibold' : 'text-slate-400'} truncate flex items-center">${(g.lastSenderUid === currentStudent.uid) ? listTickHtml("sent") : ""}<span class="truncate">${escapeHtml((g.lastSenderUid === currentStudent.uid) ? ("You: " + String(g.lastPreview || "").replace(/^[^:]+:\s*/, "")) : (g.lastPreview || (mCnt + " members")))}</span></span>
+                <div class="flex items-center gap-1.5 shrink-0">${isMuted ? '<span class="text-xs text-slate-400">🔕</span>' : ""}${g.pinned ? '<span class="text-xs text-slate-400">📌</span>' : ""}${unread > 0 ? `<span class="min-w-[20px] h-5 px-1.5 rounded-full bg-emerald-500 text-slate-950 text-[11px] font-black flex items-center justify-center">${unread > 99 ? "99+" : unread}</span>` : ""}</div>
               </div>
             </div>
           </button>
@@ -7371,7 +7902,10 @@
         return { peerUid, roomId, pinned: Boolean(myPinsMap[roomId]), ...myChatThreads[peerUid] };
       }).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.updatedAt || 0) - (a.updatedAt || 0));
 
-      dmEntries.forEach((entry) => {
+      const showDms = (activeChatFilter === "all" || activeChatFilter === "chats");
+      if (showDms) dmEntries.forEach((entry) => {
+        const hasRealChat = Boolean(entry.updatedAt || (entry.lastPreview && entry.lastPreview !== "Tap to chat"));
+        if (!q && !hasRealChat) return;
         const savedC = myContactsMap[entry.peerUid];
         const basePeer = allChatUsersMap[entry.peerUid] || { name: entry.peerName || "Student", username: "" };
         const peer = savedC && savedC.name ? { ...basePeer, name: savedC.name } : basePeer;
@@ -7380,28 +7914,35 @@
         const isOnline = Boolean(pres && pres.online && canSeePeerLastSeen(peer));
         const isMuted = Boolean(myMutedMap[entry.roomId]);
         const unread = Number(entry.unreadCount || 0);
+        const sentByMe = Boolean(entry.lastSenderUid && entry.lastSenderUid === currentStudent.uid);
+        const effStatus = entry.lastStatus === "seen"
+          ? "seen"
+          : (entry.lastStatus === "delivered" || (sentByMe && isOnline) ? "delivered" : "sent");
+        const hasStatusRing = unviewedStatusUids.has(entry.peerUid);
         rows.push(`
           <button type="button" data-chat-open="${entry.roomId}" data-chat-type="dm" data-peer-uid="${entry.peerUid}"
             class="w-full flex items-center gap-3.5 px-3.5 py-3.5 border-b border-white/10 text-left transition cursor-pointer ${activeChatId === entry.roomId ? 'bg-white/10' : 'hover:bg-white/5'}">
-            <div class="relative shrink-0">
+            <div class="relative shrink-0 ${hasStatusRing ? 'rounded-full ring-2 ring-emerald-400 ring-offset-2 ring-offset-slate-950' : ''}">
               ${avatarHtml(peer, (peer.name || "S").slice(0, 2).toUpperCase())}
               <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-slate-950 ${isOnline ? 'bg-emerald-400' : 'bg-slate-600'}"></span>
             </div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-[15px] font-bold text-white truncate">${escapeHtml(peer.name || "Student")}</span>
-                <span class="text-[10px] ${unread > 0 ? 'text-emerald-400 font-bold' : 'text-slate-400'} shrink-0">${isMuted ? "🔇 " : ""}${entry.pinned ? "📌 " : ""}${entry.updatedAt ? new Date(entry.updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""}</span>
+                <span class="text-[11px] ${unread > 0 ? 'text-emerald-400 font-bold' : 'text-slate-400'} shrink-0">${entry.updatedAt ? new Date(entry.updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""}</span>
               </div>
               <div class="flex items-center justify-between gap-2 mt-0.5">
-                <span class="text-[13px] ${unread > 0 ? 'text-white font-semibold' : 'text-slate-400'} truncate">${escapeHtml(entry.lastPreview || "Tap to chat")}</span>
-                ${unread > 0 ? `<span class="min-w-[20px] h-5 px-1.5 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-black flex items-center justify-center shrink-0">${unread > 99 ? "99+" : unread}</span>` : ""}
+                <span class="text-[13px] ${unread > 0 ? 'text-white font-semibold' : 'text-slate-400'} truncate flex items-center">${sentByMe ? listTickHtml(effStatus) : ""}<span class="truncate">${escapeHtml(entry.lastPreview || "Tap to chat")}</span></span>
+                <div class="flex items-center gap-1.5 shrink-0">${isMuted ? '<span class="text-xs text-slate-400">🔕</span>' : ""}${entry.pinned ? '<span class="text-xs text-slate-400">📌</span>' : ""}${unread > 0 ? `<span class="min-w-[20px] h-5 px-1.5 rounded-full bg-emerald-500 text-slate-950 text-[11px] font-black flex items-center justify-center">${unread > 99 ? "99+" : unread}</span>` : ""}</div>
               </div>
             </div>
           </button>
         `);
       });
 
-      listEl.innerHTML = rows.join("");
+      listEl.innerHTML = rows.length
+        ? rows.join("")
+        : `<div class="text-center py-12 px-4 text-xs text-slate-400">No ${activeChatFilter === "all" ? "conversations" : activeChatFilter} yet.</div>`;
       updateLuminaTotalUnreadBadge();
     }
 
@@ -7437,7 +7978,7 @@
           const online = mUids.filter((k) => presenceMap[k] && presenceMap[k].online).length;
           statusEl.textContent = `${mUids.length} members • ${online} online`;
         }
-        e2eeBadge.classList.add("hidden");
+        if (e2eeBadge) e2eeBadge.classList.add("hidden");
         blockBtn.classList.add("hidden");
       } else if (activePeerUid) {
         const peer = allChatUsersMap[activePeerUid] || { name: "Student" };
@@ -7449,7 +7990,7 @@
         }
         const pres = presenceMap[activePeerUid];
         statusEl.textContent = canSeePeerLastSeen(peer) ? formatLastSeen(pres) : "Tap for contact info";
-        e2eeBadge.classList.remove("hidden");
+        if (e2eeBadge) e2eeBadge.classList.add("hidden");
         blockBtn.classList.remove("hidden");
       }
       updateActiveChatBlockUI();
@@ -7532,6 +8073,15 @@
       if (cacheKey && chatMediaBlobCache.has(cacheKey)) {
         return chatMediaBlobCache.get(cacheKey);
       }
+      if (cacheKey) {
+        const idbEntry = await luminaStatusIdbGet(cacheKey);
+        if (idbEntry && idbEntry.blob) {
+          const url = URL.createObjectURL(idbEntry.blob);
+          const entry = { blob: idbEntry.blob, url, mime: idbEntry.mime || file.mimeType || "video/mp4", fileName: idbEntry.fileName || file.fileName || "media" };
+          chatMediaBlobCache.set(cacheKey, entry);
+          return entry;
+        }
+      }
       if (file.inlineAudioData && String(file.inlineAudioData).startsWith("data:")) {
         try {
           const parts = String(file.inlineAudioData).split(",");
@@ -7568,8 +8118,13 @@
             const mime = file.mimeType || json.mimeType || "audio/mpeg";
             const blob = new Blob([arr], { type: mime });
             const url = URL.createObjectURL(blob);
-            const entry = { blob, url, mime, fileName: file.fileName || json.fileName || "media" };
-            chatMediaBlobCache.set(cacheKey, entry);
+            const entry = { blob, url, mime, fileName: file.fileName || "media" };
+            if (cacheKey) {
+              chatMediaBlobCache.set(cacheKey, entry);
+              if (String(mime).startsWith("video/") || String(file.fileName || "").startsWith("status")) {
+                luminaStatusIdbPut(cacheKey, blob, mime, entry.fileName).catch(() => {});
+              }
+            }
             return entry;
           }
         } catch (err) {
@@ -7871,8 +8426,18 @@
           setGroupReadSeq(chatId, allGroupsMap[chatId].msgSeq);
           updateLuminaTotalUnreadBadge();
         }
+        if (type === "group" && currentStudent) {
+          arr.slice(-15).forEach((m) => {
+            if (m.senderUid && m.senderUid !== currentStudent.uid) {
+              if (!(m.readBy && m.readBy[currentStudent.uid])) {
+                fbDb.ref(`groupMessages/${chatId}/${m.id}/readBy/${currentStudent.uid}`).set(Date.now()).catch(() => {});
+              }
+            }
+          });
+        }
         if (type === "dm" && peerUid && currentStudent) {
           fbDb.ref(`userChats/${currentStudent.uid}/${peerUid}/unreadCount`).set(0).catch(() => {});
+          fbDb.ref(`userChats/${peerUid}/${currentStudent.uid}/lastStatus`).set("seen").catch(() => {});
         }
         if (arr.length === 0) {
           msgContainer.innerHTML = `<div class="text-center py-10"><div class="inline-block px-4 py-2 rounded-2xl bg-slate-900/75 border border-white/10 text-xs text-slate-300">${type === "dm" ? "🔒 Messages are end-to-end encrypted across all your devices." : "⚡ Welcome to Lumina LK!"}</div></div>`;
@@ -7883,10 +8448,10 @@
           arr.forEach((m) => {
             if (m.senderUid && m.senderUid !== currentStudent.uid) {
               if (!(m.deliveredTo && m.deliveredTo[currentStudent.uid])) {
-                fbDb.ref(`dmMessages/${chatId}/${m.id}/deliveredTo/${currentStudent.uid}`).set(true).catch(() => {});
+                fbDb.ref(`dmMessages/${chatId}/${m.id}/deliveredTo/${currentStudent.uid}`).set(Date.now()).catch(() => {});
               }
               if (!(m.readBy && m.readBy[currentStudent.uid])) {
-                fbDb.ref(`dmMessages/${chatId}/${m.id}/readBy/${currentStudent.uid}`).set(true).catch(() => {});
+                fbDb.ref(`dmMessages/${chatId}/${m.id}/readBy/${currentStudent.uid}`).set(Date.now()).catch(() => {});
               }
             }
           });
@@ -8034,7 +8599,7 @@
                   ${isSingleEmoji
                     ? `<div class="ms-big-emoji ms-apple-emoji">${escapeHtml(trimmedDisp)}</div>`
                     : (displayText ? `<div class="text-sm leading-relaxed break-words whitespace-pre-wrap ms-apple-emoji ${m.deletedForAll ? 'italic opacity-70' : ''}">${escapeHtml(displayText)}</div>` : "")}
-                  <div class="text-[10px] opacity-80 text-right mt-0.5">${timeStr}${tickHtml}</div>
+                  <div class="text-[10px] opacity-80 text-right mt-0.5">${m.edited && !m.deletedForAll ? '<span class="italic opacity-75 mr-1">Edited</span>' : ''}${timeStr}${tickHtml}</div>
                 </div>
                 ${reactHtml}
               </div>
@@ -8078,6 +8643,7 @@
         setGroupReadSeq(gid, curSeq);
         await fbDb.ref("groups/" + gid).update({
           lastPreview: `${currentStudent.name}: ${preview}`,
+          lastSenderUid: currentStudent.uid,
           updatedAt: ts,
           msgSeq: firebase.database.ServerValue.increment(1)
         }).catch(() => {});
@@ -8129,10 +8695,20 @@
         ts
       });
 
-      await fbDb.ref("userChats/" + currentStudent.uid + "/" + activePeerUid).update({ peerName: peer.name || "Student", lastPreview: preview, updatedAt: ts, unreadCount: 0 });
+      const peerOnlineNow = Boolean(presenceMap[activePeerUid] && presenceMap[activePeerUid].online);
+      await fbDb.ref("userChats/" + currentStudent.uid + "/" + activePeerUid).update({
+        peerName: peer.name || "Student",
+        lastPreview: preview,
+        lastSenderUid: currentStudent.uid,
+        lastStatus: peerOnlineNow ? "delivered" : "sent",
+        updatedAt: ts,
+        unreadCount: 0
+      });
       await fbDb.ref("userChats/" + activePeerUid + "/" + currentStudent.uid).update({
         peerName: currentStudent.name,
         lastPreview: preview,
+        lastSenderUid: currentStudent.uid,
+        lastStatus: peerOnlineNow ? "delivered" : "sent",
         updatedAt: ts,
         unreadCount: firebase.database.ServerValue.increment(1)
       });
@@ -8151,6 +8727,7 @@
             restApiKey: cfg.oneSignalRestKey,
             recipientUid: activePeerUid,
             heading: senderTitle,
+            subtitle: senderTitle,
             content: pushBody,
             senderAvatar,
             url: window.location.origin + window.location.pathname + "?openChat=" + encodeURIComponent(currentStudent.uid)
@@ -8525,7 +9102,7 @@
     // ---- Unlimited 24h Statuses: "Your Status" + Grey Line + "Recently Uploaded" (Sorted Newest-First) ----
     let groupedStatusReels = []; // [{ uid, user, items: [...], latestTs }]
 
-    function buildSegmentedRingAvatar(userObj, count) {
+    function buildSegmentedRingAvatar(userObj, count, isViewed = false) {
       const inner = avatarHtml(userObj, (userObj.name || "S").slice(0, 2).toUpperCase(), "w-11 h-11");
       if (!count || count <= 0) {
         return `<div class="relative p-0.5 rounded-full border-2 border-dashed border-slate-500">${inner}</div>`;
@@ -8535,10 +9112,11 @@
       const circ = 2 * Math.PI * r;
       const gap = segs === 1 ? 0 : 4;
       const dash = Math.max(2, (circ / segs) - gap);
+      const strokeColor = isViewed ? "#64748b" : "#34d399";
       return `
         <div class="relative w-[54px] h-[54px] flex items-center justify-center shrink-0">
           <svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 56 56">
-            <circle cx="28" cy="28" r="${r}" fill="none" stroke="#34d399" stroke-width="2.6"
+            <circle cx="28" cy="28" r="${r}" fill="none" stroke="${strokeColor}" stroke-width="2.6"
               stroke-dasharray="${dash} ${gap}" stroke-linecap="round"></circle>
           </svg>
           ${inner}
@@ -8609,31 +9187,45 @@
         </div>
       `;
 
-      const dividerAndHeader = `
+      const unviewedReels = friendReels.filter((r) => r.items.some((s) => !(s.views && s.views[currentStudent.uid])));
+      const viewedReels = friendReels.filter((r) => r.items.every((s) => Boolean(s.views && s.views[currentStudent.uid])));
+
+      const renderReelCard = (r, isViewed) => {
+        const latest = r.items[r.items.length - 1];
+        const sub = latest.videoFileId ? "🎥 Video" : (latest.photoUrl ? "📷 Photo" : (latest.text || "Status"));
+        return `
+          <button type="button" data-view-reel="${r.uid}" class="w-full flex items-center gap-3 p-3 rounded-2xl ${isViewed ? 'bg-slate-900/45 opacity-80' : 'bg-slate-900/75'} hover:bg-white/10 border border-white/10 text-left transition cursor-pointer">
+            ${buildSegmentedRingAvatar(r.user, r.items.length, isViewed)}
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm font-extrabold text-white truncate">${escapeHtml(r.user.name || "Student")}</span>
+                <span class="text-[10px] font-bold ${isViewed ? 'text-slate-400' : 'text-emerald-300'} shrink-0">${formatRelativeTime(r.latestTs)}</span>
+              </div>
+              <div class="text-[11px] text-slate-400 truncate">${escapeHtml(sub)}${r.items.length > 1 ? ` • ${r.items.length} updates` : ""}</div>
+            </div>
+          </button>
+        `;
+      };
+
+      const recentSection = `
         <div class="border-t border-white/15 my-3"></div>
         <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 px-1 mb-2">Recently Uploaded</div>
+        <div class="space-y-2">
+          ${unviewedReels.length === 0
+            ? `<div class="p-4 rounded-2xl bg-slate-900/45 border border-dashed border-white/10 text-center text-xs text-slate-400">No new unviewed updates.</div>`
+            : unviewedReels.map((r) => renderReelCard(r, false)).join("")}
+        </div>
       `;
 
-      const friendsHtml = friendReels.length === 0
-        ? `<div class="p-5 rounded-2xl bg-slate-900/50 border border-dashed border-white/10 text-center text-xs text-slate-400">No recent updates from friends in the last 24 hours.</div>`
-        : friendReels.map((r) => {
-            const latest = r.items[r.items.length - 1];
-            const sub = latest.videoFileId ? "🎥 Video" : (latest.photoUrl ? "📷 Photo" : (latest.text || "Status"));
-            return `
-              <button type="button" data-view-reel="${r.uid}" class="w-full flex items-center gap-3 p-3 rounded-2xl bg-slate-900/70 hover:bg-white/10 border border-white/10 text-left transition cursor-pointer">
-                ${buildSegmentedRingAvatar(r.user, r.items.length)}
-                <div class="min-w-0 flex-1">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="text-sm font-extrabold text-white truncate">${escapeHtml(r.user.name || "Student")}</span>
-                    <span class="text-[10px] font-bold text-emerald-300 shrink-0">${formatRelativeTime(r.latestTs)}</span>
-                  </div>
-                  <div class="text-[11px] text-slate-400 truncate">${escapeHtml(sub)}${r.items.length > 1 ? ` • ${r.items.length} updates` : ""}</div>
-                </div>
-              </button>
-            `;
-          }).join("");
+      const viewedSection = viewedReels.length > 0 ? `
+        <div class="border-t border-white/15 my-3"></div>
+        <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 px-1 mb-2">Viewed Updates</div>
+        <div class="space-y-2">
+          ${viewedReels.map((r) => renderReelCard(r, true)).join("")}
+        </div>
+      ` : "";
 
-      listEl.innerHTML = myStatusCard + dividerAndHeader + `<div class="space-y-2">${friendsHtml}</div>`;
+      listEl.innerHTML = myStatusCard + recentSection + viewedSection;
     }
 
     function renderLuminaContacts() {
@@ -8667,6 +9259,7 @@
           <div class="text-[11px] text-slate-400 truncate mt-0.5">${escapeHtml(currentStudent.about || "Tap to edit profile")}</div>
         </div>
       `;
+      if (typeof renderLuminaAccountSwitcher === "function") renderLuminaAccountSwitcher();
     }
 
     const LUMINA_FONT_KEY = "lumina_selected_font_v1";
@@ -8833,25 +9426,8 @@
         });
         document.getElementById("setCoverFile").addEventListener("change", (e) => {
           const f = e.target.files && e.target.files[0];
-          if (!f) return;
-          const r = new FileReader();
-          r.onload = () => {
-            const img = new Image();
-            img.onload = async () => {
-              const c = document.createElement("canvas");
-              const s = Math.min(1, 1080 / Math.max(img.width, img.height));
-              c.width = img.width * s; c.height = img.height * s;
-              c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-              const dataUrl = c.toDataURL("image/jpeg", 0.9);
-              currentStudent.coverUrl = dataUrl;
-              saveStoredStudent(currentStudent);
-              if (fbDb) await fbDb.ref("users/" + currentStudent.uid + "/coverUrl").set(dataUrl);
-              showToast("HD Cover photo updated!", "success");
-              openSettingsSubModal("account");
-            };
-            img.src = r.result;
-          };
-          r.readAsDataURL(f);
+          e.target.value = "";
+          if (f && typeof openCoverPhotoCropper === "function") openCoverPhotoCropper(f);
         });
         document.getElementById("saveAccountSubBtn").addEventListener("click", async () => {
           currentStudent.username = document.getElementById("setUsernameIn").value.trim().replace(/^@+/, "").toLowerCase().replace(/[^a-z0-9._]/g, "") || currentStudent.username;
@@ -9360,6 +9936,8 @@
       document.getElementById("msPeekMuteLbl").textContent = myMutedMap[chatId] ? "Unmute Notifications" : "Mute Notifications";
       document.getElementById("msPeekInfoBtn").classList.toggle("hidden", type !== "dm");
       document.getElementById("msPeekBlockBtn").classList.toggle("hidden", type !== "dm");
+      const delPeekBtn = document.getElementById("msPeekDeleteBtn");
+      if (delPeekBtn) delPeekBtn.classList.toggle("hidden", chatId === COMMUNITY_GROUP_ID);
       if (peerUid) document.getElementById("msPeekBlockLbl").textContent = myBlockedMap[peerUid] ? "Unblock" : "Block";
 
       const box = document.getElementById("msPeekMessages");
@@ -9434,6 +10012,274 @@
       if (myBlockedMap[peekTarget.peerUid]) await fbDb.ref("blocks/" + currentStudent.uid + "/" + peekTarget.peerUid).remove();
       else await fbDb.ref("blocks/" + currentStudent.uid + "/" + peekTarget.peerUid).set(true);
     });
+
+    // Delete Chat directly from Chat Peek Toolbox
+    document.getElementById("msPeekDeleteBtn").addEventListener("click", async () => {
+      document.getElementById("msChatPeekModal").classList.add("hidden");
+      if (!peekTarget || !fbDb || !currentStudent) return;
+      const target = { ...peekTarget };
+      if (target.type === "dm" && target.peerUid) {
+        if (!confirm("Delete this chat from your chat list?")) return;
+        try {
+          await fbDb.ref("userChats/" + currentStudent.uid + "/" + target.peerUid).remove();
+          await fbDb.ref("pins/" + currentStudent.uid + "/" + target.chatId).remove().catch(() => {});
+          // Hide existing messages for this user so reopening starts clean
+          const snap = await fbDb.ref("dmMessages/" + target.chatId).once("value");
+          const msgs = snap.val() || {};
+          const updates = {};
+          Object.keys(msgs).forEach((mid) => {
+            updates[`dmMessages/${target.chatId}/${mid}/deletedFor/${currentStudent.uid}`] = true;
+          });
+          if (Object.keys(updates).length > 0) await fbDb.ref().update(updates).catch(() => {});
+          delete myChatThreads[target.peerUid];
+          if (activeChatId === target.chatId) {
+            activeChatId = null;
+            activePeerUid = null;
+            if (activeMsgRef) { try { activeMsgRef.off(); } catch (_) {} activeMsgRef = null; }
+            const msgBox = document.getElementById("msChatMessages");
+            if (msgBox) msgBox.innerHTML = "";
+            if (window.innerWidth < 768) {
+              document.getElementById("msChatMain").classList.add("hidden");
+              document.getElementById("msChatMain").classList.remove("flex");
+              document.getElementById("msChatSidebar").classList.remove("hidden");
+            }
+          }
+          renderChatList();
+          showToast("Chat deleted!", "success");
+        } catch (err) {
+          showToast("Could not delete chat.", "error");
+        }
+      } else if (target.type === "group" && target.chatId !== COMMUNITY_GROUP_ID) {
+        if (!confirm("Leave and delete this group from your chat list?")) return;
+        try {
+          await fbDb.ref(`groups/${target.chatId}/members/${currentStudent.uid}`).remove();
+          await fbDb.ref("pins/" + currentStudent.uid + "/" + target.chatId).remove().catch(() => {});
+          renderChatList();
+          showToast("Group removed from your list!", "success");
+        } catch (err) {
+          showToast("Could not remove group.", "error");
+        }
+      } else {
+        showToast("Official Lumina LK channel cannot be deleted.", "info");
+      }
+    });
+
+    // Chat Filter Pills (All / Chats / Groups / Channels)
+    document.querySelectorAll(".ms-chat-filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeChatFilter = btn.dataset.chatFilter || "all";
+        document.querySelectorAll(".ms-chat-filter-btn").forEach((b) => {
+          const isAct = b.dataset.chatFilter === activeChatFilter;
+          b.className = "ms-chat-filter-btn px-3 py-1 rounded-full text-[11px] shrink-0 transition cursor-pointer " + (isAct
+            ? "font-extrabold bg-emerald-500/25 text-emerald-300 border border-emerald-400/40"
+            : "font-bold bg-white/5 text-slate-300 border border-white/10 hover:bg-white/10");
+        });
+        renderChatList();
+      });
+    });
+
+    // Cover Photo Cropper & Portrait Repositioner Logic
+    let coverCropImg = null, coverZoom = 1, coverOffX = 0, coverOffY = 0, coverDragging = false, coverStartX = 0, coverStartY = 0;
+    function drawCoverCropPreview() {
+      const canvas = document.getElementById("msCoverCropCanvas");
+      if (!canvas || !coverCropImg) return;
+      const ctx = canvas.getContext("2d");
+      const cw = canvas.width, ch = canvas.height;
+      ctx.fillStyle = "#000";
+      ctx.fillRect(0, 0, cw, ch);
+      const baseScale = Math.max(cw / coverCropImg.width, ch / coverCropImg.height);
+      const s = baseScale * coverZoom;
+      const w = coverCropImg.width * s, h = coverCropImg.height * s;
+      // Clamp offsets so edges never expose black bars
+      const maxX = Math.max(0, (w - cw) / 2);
+      const maxY = Math.max(0, (h - ch) / 2);
+      coverOffX = Math.max(-maxX, Math.min(maxX, coverOffX));
+      coverOffY = Math.max(-maxY, Math.min(maxY, coverOffY));
+      const x = (cw - w) / 2 + coverOffX;
+      const y = (ch - h) / 2 + coverOffY;
+      ctx.drawImage(coverCropImg, x, y, w, h);
+    }
+
+    function openCoverPhotoCropper(file) {
+      const r = new FileReader();
+      r.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          coverCropImg = img; coverZoom = 1; coverOffX = 0; coverOffY = 0;
+          const sl = document.getElementById("msCoverCropZoomSlider");
+          if (sl) sl.value = "1";
+          drawCoverCropPreview();
+          const m = document.getElementById("msCoverCropModal");
+          m.classList.remove("hidden");
+          m.classList.add("flex");
+        };
+        img.src = r.result;
+      };
+      r.readAsDataURL(file);
+    }
+
+    (function wireCoverPhotoCropper() {
+      const stage = document.getElementById("msCoverCropStage");
+      const slider = document.getElementById("msCoverCropZoomSlider");
+      if (!stage || !slider) return;
+      slider.addEventListener("input", () => { coverZoom = Number(slider.value) || 1; drawCoverCropPreview(); });
+      const startD = (x, y) => { coverDragging = true; coverStartX = x - coverOffX; coverStartY = y - coverOffY; };
+      const moveD = (x, y) => { if (!coverDragging) return; coverOffX = x - coverStartX; coverOffY = y - coverStartY; drawCoverCropPreview(); };
+      const endD = () => { coverDragging = false; };
+      stage.addEventListener("mousedown", (e) => startD(e.clientX, e.clientY));
+      window.addEventListener("mousemove", (e) => moveD(e.clientX, e.clientY));
+      window.addEventListener("mouseup", endD);
+      stage.addEventListener("touchstart", (e) => { if (e.touches[0]) startD(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      stage.addEventListener("touchmove", (e) => { if (e.touches[0]) moveD(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      stage.addEventListener("touchend", endD, { passive: true });
+
+      document.getElementById("msCancelCoverCropBtn").addEventListener("click", () => {
+        document.getElementById("msCoverCropModal").classList.add("hidden");
+      });
+      document.getElementById("msCoverCropResetBtn").addEventListener("click", () => {
+        coverZoom = 1; coverOffX = 0; coverOffY = 0;
+        slider.value = "1";
+        drawCoverCropPreview();
+      });
+      document.getElementById("msCoverCropSaveBtn").addEventListener("click", async () => {
+        if (!coverCropImg || !currentStudent) return;
+        const out = document.createElement("canvas");
+        out.width = 1200; out.height = 450;
+        const ctx = out.getContext("2d");
+        const ratio = 1200 / 480;
+        const baseScale = Math.max(480 / coverCropImg.width, 180 / coverCropImg.height);
+        const s = baseScale * coverZoom * ratio;
+        const w = coverCropImg.width * s, h = coverCropImg.height * s;
+        const x = (1200 - w) / 2 + coverOffX * ratio;
+        const y = (450 - h) / 2 + coverOffY * ratio;
+        ctx.drawImage(coverCropImg, x, y, w, h);
+        const dataUrl = out.toDataURL("image/jpeg", 0.92);
+        document.getElementById("msCoverCropModal").classList.add("hidden");
+        currentStudent.coverUrl = dataUrl;
+        saveStoredStudent(currentStudent);
+        if (fbDb) await fbDb.ref("users/" + currentStudent.uid + "/coverUrl").set(dataUrl);
+        showToast("HD Cover photo saved!", "success");
+        openSettingsSubModal("account");
+      });
+    })();
+
+    // Multi-Account Switcher (Up to 3 Accounts) UI + Instant Switch Logic
+    function renderLuminaAccountSwitcher() {
+      const listEl = document.getElementById("luminaSavedAccountsList");
+      const cntEl = document.getElementById("luminaAccountsCountLbl");
+      const addBtn = document.getElementById("luminaAddAnotherAccountBtn");
+      if (!listEl || !currentStudent) return;
+      upsertSavedLuminaAccount(currentStudent);
+      const accounts = getSavedLuminaAccounts();
+      if (cntEl) cntEl.textContent = `${accounts.length} / 3`;
+      if (addBtn) addBtn.classList.toggle("hidden", accounts.length >= 3);
+
+      listEl.innerHTML = accounts.map((acc) => {
+        const isCurrent = acc.uid === currentStudent.uid;
+        return `
+          <div class="px-4 py-3 flex items-center justify-between gap-2.5 ${isCurrent ? 'bg-emerald-500/10' : 'hover:bg-white/5'} transition">
+            <button type="button" data-switch-acc="${escapeHtml(acc.uid)}" class="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer">
+              ${avatarHtml(acc, (acc.name || "S").slice(0, 2).toUpperCase(), "w-9 h-9")}
+              <div class="min-w-0 flex-1">
+                <div class="text-sm font-bold text-white truncate">${escapeHtml(acc.name || "Student")}</div>
+                <div class="text-[11px] text-emerald-300 truncate">@${escapeHtml(acc.username || "student")}</div>
+              </div>
+            </button>
+            ${isCurrent
+              ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/35 shrink-0">Active</span>`
+              : `<button type="button" data-remove-acc="${escapeHtml(acc.uid)}" title="Remove saved account" class="w-7 h-7 rounded-full bg-white/5 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 flex items-center justify-center text-xs cursor-pointer shrink-0">✕</button>`}
+          </div>`;
+      }).join("");
+
+      listEl.querySelectorAll("[data-switch-acc]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const uid = btn.dataset.switchAcc;
+          if (uid && uid !== currentStudent.uid) switchLuminaAccount(uid);
+        });
+      });
+      listEl.querySelectorAll("[data-remove-acc]").forEach((btn) => {
+        btn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          const uid = btn.dataset.removeAcc;
+          const remaining = getSavedLuminaAccounts().filter((a) => a.uid !== uid);
+          persistSavedLuminaAccounts(remaining);
+          renderLuminaAccountSwitcher();
+          showToast("Saved account removed.", "info");
+        });
+      });
+    }
+
+    async function switchLuminaAccount(targetUid) {
+      const accounts = getSavedLuminaAccounts();
+      const found = accounts.find((a) => a.uid === targetUid);
+      if (!found) return;
+
+      // 1. Cleanly tear down ALL listeners & in-memory state of old account so zero chats leak!
+      stopAllRealtimeListenersForSwitch();
+
+      // 2. Load fresh profile from Firebase if available
+      let nextStu = { ...found };
+      if (fbDb) {
+        try {
+          const snap = await fbDb.ref("users/" + targetUid).once("value");
+          const fresh = snap.val();
+          if (fresh) nextStu = { ...nextStu, ...fresh, uid: targetUid };
+        } catch (_) {}
+      }
+
+      // 3. Activate switched account & bind isolated listeners
+      saveStoredStudent(nextStu);
+      tagOneSignalStudent(nextStu);
+      startPresenceAndRealtimeListeners(nextStu);
+
+      const subEl = document.getElementById("msChatMyProfileSub");
+      if (subEl) subEl.textContent = `@${nextStu.username || "student"} • Online`;
+      renderLuminaSettingsProfile();
+      renderLuminaAccountSwitcher();
+      renderChatList();
+      renderLuminaContacts();
+      renderLuminaStatuses();
+
+      // 4. Show requested "Successfully switched to <username>" popup with Okay button
+      const modal = document.getElementById("msAccountSwitchedModal");
+      const txtEl = document.getElementById("msAccountSwitchedText");
+      if (txtEl) txtEl.textContent = `Successfully switched to "${nextStu.username || nextStu.name || "Student"}"`;
+      if (modal) {
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      }
+    }
+
+    (function wireAccountSwitcherControls() {
+      const addBtn = document.getElementById("luminaAddAnotherAccountBtn");
+      if (addBtn) {
+        addBtn.addEventListener("click", () => {
+          if (getSavedLuminaAccounts().length >= 3) {
+            showToast("You can add up to 3 accounts.", "info");
+            return;
+          }
+          window._luminaAddingAccountMode = true;
+          const backBtn = document.getElementById("authGateCancelAddAccBtn");
+          if (backBtn) backBtn.classList.remove("hidden");
+          openAuthGate("signup");
+        });
+      }
+      const backBtn = document.getElementById("authGateCancelAddAccBtn");
+      if (backBtn) {
+        backBtn.addEventListener("click", () => {
+          window._luminaAddingAccountMode = false;
+          backBtn.classList.add("hidden");
+          closeAuthGate();
+        });
+      }
+      const okBtn = document.getElementById("msAccountSwitchedOkayBtn");
+      if (okBtn) {
+        okBtn.addEventListener("click", () => {
+          const m = document.getElementById("msAccountSwitchedModal");
+          if (m) { m.classList.add("hidden"); m.classList.remove("flex"); }
+        });
+      }
+    })();
 
     const chatListEl = document.getElementById("msChatList");
     const startChatHold = (e) => {
@@ -9659,26 +10505,277 @@
         if (msg) openMediaLightbox(msg);
         return;
       }
-      const bubble = e.target.closest("[data-msg-bubble]");
-      if (!bubble) return;
-      const msg = activeMessagesList.find((x) => x.id === bubble.dataset.msgBubble);
-      if (!msg || msg.deletedForAll) return;
+      // Single tap on bubble no longer opens menu accidentally (use Touch & Hold, Right-Click, or Swipe Left for Info)
+    });
+
+    // ---- Starred Messages Helper ----
+    function getStarredMsgsMap() {
+      try { return JSON.parse(localStorage.getItem("lumina_starred_msgs_v1") || "{}"); } catch (_) { return {}; }
+    }
+    function setStarredMsgsMap(obj) {
+      try { localStorage.setItem("lumina_starred_msgs_v1", JSON.stringify(obj || {})); } catch (_) {}
+    }
+
+    function formatMsgInfoTime(val) {
+      if (!val) return "—";
+      if (val === true) return "Yes";
+      const ts = Number(val);
+      if (!ts || !isFinite(ts)) return "Yes";
+      const d = new Date(ts);
+      const now = new Date();
+      const tStr = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
+      if (d.toDateString() === now.toDateString()) return `today ${tStr}`;
+      const yest = new Date(now);
+      yest.setDate(now.getDate() - 1);
+      if (d.toDateString() === yest.toDateString()) return `yesterday ${tStr}`;
+      return `${d.toLocaleDateString([], { month: "short", day: "numeric" })} ${tStr}`;
+    }
+
+    async function openMessageInfoModal(msg, bubbleEl) {
+      if (!msg || !currentStudent) return;
+      const modal = document.getElementById("msMsgInfoModal");
+      const datePill = document.getElementById("msMsgInfoDatePill");
+      const previewBg = document.getElementById("msMsgInfoPreviewBg");
+      const bubbleHost = document.getElementById("msMsgInfoBubbleHost");
+      const cardEl = document.getElementById("msMsgInfoCard");
+
+      const msgDate = msg.ts ? new Date(msg.ts) : new Date();
+      const today = new Date();
+      datePill.textContent = msgDate.toDateString() === today.toDateString()
+        ? "Today"
+        : msgDate.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
+
+      // Copy current chat wallpaper if set
+      const chatWrap = document.getElementById("msChatMessages");
+      if (chatWrap && chatWrap.style.backgroundImage) {
+        previewBg.style.backgroundImage = chatWrap.style.backgroundImage;
+      } else {
+        previewBg.style.backgroundImage = "";
+      }
+
+      bubbleHost.innerHTML = "";
+      if (bubbleEl) {
+        const clone = bubbleEl.cloneNode(true);
+        clone.style.transform = "";
+        clone.classList.add("shadow-xl");
+        bubbleHost.appendChild(clone);
+      } else {
+        const txt = activeChatType === "dm" ? await decryptDmText(msg, activeChatId) : (msg.text || "");
+        const tStr = msg.ts ? new Date(msg.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false }) : "";
+        bubbleHost.innerHTML = `<div class="px-3.5 py-2 ms-wa-bubble-me text-sm text-white shadow-xl"><div>${escapeHtml(txt || (msg.file && msg.file.fileName) || "Message")}</div><div class="text-[10px] text-white/75 text-right mt-1">${tStr} ✓✓</div></div>`;
+      }
+
+      if (activeChatType === "dm") {
+        const peerUid = activePeerUid;
+        const readVal = msg.readBy && peerUid ? msg.readBy[peerUid] : null;
+        const delivVal = (msg.deliveredTo && peerUid ? msg.deliveredTo[peerUid] : null) || readVal;
+        cardEl.innerHTML = `
+          <div class="px-4 py-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="text-sky-400 font-black text-sm">✓✓</span>
+              <span class="text-[15px] font-semibold text-white">Read</span>
+            </div>
+            <span class="text-sm text-slate-400">${escapeHtml(formatMsgInfoTime(readVal))}</span>
+          </div>
+          <div class="px-4 py-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="text-slate-400 font-bold text-sm">✓✓</span>
+              <span class="text-[15px] font-semibold text-white">Delivered</span>
+            </div>
+            <span class="text-sm text-slate-400">${escapeHtml(formatMsgInfoTime(delivVal))}</span>
+          </div>
+        `;
+      } else {
+        const readers = Object.keys(msg.readBy || {}).filter((u) => u !== currentStudent.uid);
+        const rowsHtml = readers.length === 0
+          ? `<div class="px-4 py-4 text-xs text-slate-400">No one has read this message yet.</div>`
+          : readers.map((u) => {
+              const user = allChatUsersMap[u] || { name: "Student" };
+              return `
+                <div class="px-4 py-3 flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    ${avatarHtml(user, (user.name || "S").slice(0, 2).toUpperCase(), "w-8 h-8")}
+                    <span class="text-sm font-semibold text-white truncate">${escapeHtml(user.name || "Student")}</span>
+                  </div>
+                  <span class="text-xs text-slate-400 shrink-0">${escapeHtml(formatMsgInfoTime(msg.readBy[u]))}</span>
+                </div>`;
+            }).join("");
+        cardEl.innerHTML = `
+          <div class="px-4 py-2.5 bg-white/5 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-400">
+            <span>✓✓</span><span>Read by (${readers.length})</span>
+          </div>
+          ${rowsHtml}
+        `;
+      }
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    document.getElementById("msMsgInfoBackBtn").addEventListener("click", () => {
+      document.getElementById("msMsgInfoModal").classList.add("hidden");
+      document.getElementById("msMsgInfoModal").classList.remove("flex");
+    });
+
+    function openWhatsAppMsgMenu(bubble, msg) {
+      if (!bubble || !msg || msg.deletedForAll) return;
       activeActionMsg = msg;
+      window._activeActionBubbleEl = bubble;
       const isMe = currentStudent && msg.senderUid === currentStudent.uid;
       const within12h = (Date.now() - (msg.ts || 0)) <= 12 * 3600 * 1000;
+      const hasText = Boolean(msg.text || msg.enc);
+      document.getElementById("msActEditBtn").classList.toggle("hidden", !(isMe && hasText && !msg.file));
+      document.getElementById("msActInfoBtn").classList.toggle("hidden", !isMe);
       document.getElementById("msActDeleteAllBtn").classList.toggle("hidden", !(isMe && within12h));
+      document.getElementById("msActDeleteSub").classList.add("hidden");
       document.getElementById("msExtraReactionRow").classList.add("hidden");
 
-      // Clone crisp unblurred bubble into preview
+      const starred = Boolean(getStarredMsgsMap()[msg.id]);
+      document.getElementById("msActStarLabel").textContent = starred ? "Unstar" : "Star";
+      document.getElementById("msActStarIcon").setAttribute("fill", starred ? "currentColor" : "none");
+
       const previewWrap = document.getElementById("msActBubblePreview");
       previewWrap.innerHTML = "";
       const clone = bubble.cloneNode(true);
-      clone.classList.add("shadow-2xl", "ring-1", "ring-white/25");
+      clone.style.transform = "";
+      clone.classList.add("shadow-2xl", "ring-1", "ring-white/20");
       previewWrap.appendChild(clone);
 
+      if (navigator.vibrate) { try { navigator.vibrate(15); } catch (_) {} }
       const m = document.getElementById("msMsgActionModal");
       m.classList.remove("hidden");
       m.classList.add("flex");
+    }
+
+    // Touch-and-Hold (400ms) + Swipe Left (Message Info) + Swipe Right (Reply) + Right-Click
+    (() => {
+      const container = document.getElementById("msChatMessages");
+      if (!container) return;
+      let holdTimer = null;
+      let startX = 0, startY = 0;
+      let activeBubble = null;
+      let activeMsg = null;
+      let swiping = false;
+
+      container.addEventListener("touchstart", (e) => {
+        if (e.touches.length !== 1) return;
+        const b = e.target.closest("[data-msg-bubble]");
+        if (!b || e.target.closest("[data-audio-player]") || e.target.closest("[data-open-lightbox]") || e.target.closest("[data-open-viewonce]") || e.target.closest("a, button")) return;
+        const msg = activeMessagesList.find((x) => x.id === b.dataset.msgBubble);
+        if (!msg || msg.deletedForAll) return;
+        activeBubble = b;
+        activeMsg = msg;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        swiping = false;
+        clearTimeout(holdTimer);
+        holdTimer = setTimeout(() => {
+          if (!swiping && activeBubble && activeMsg) {
+            openWhatsAppMsgMenu(activeBubble, activeMsg);
+            activeBubble = null;
+            activeMsg = null;
+          }
+        }, 400);
+      }, { passive: true });
+
+      container.addEventListener("touchmove", (e) => {
+        if (!activeBubble || !activeMsg || e.touches.length !== 1) return;
+        const dx = e.touches[0].clientX - startX;
+        const dy = e.touches[0].clientY - startY;
+        if (Math.abs(dx) > 10 || Math.abs(dy) > 10) {
+          clearTimeout(holdTimer);
+        }
+        if (Math.abs(dx) > 16 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+          swiping = true;
+          const isMe = currentStudent && activeMsg.senderUid === currentStudent.uid;
+          if (dx < 0 && isMe) {
+            activeBubble.style.transform = `translateX(${Math.max(-68, dx)}px)`;
+          } else if (dx > 0) {
+            activeBubble.style.transform = `translateX(${Math.min(60, dx)}px)`;
+          }
+        }
+      }, { passive: true });
+
+      container.addEventListener("touchend", async (e) => {
+        clearTimeout(holdTimer);
+        if (!activeBubble || !activeMsg) return;
+        const b = activeBubble;
+        const m = activeMsg;
+        const endX = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientX : startX;
+        const dx = endX - startX;
+        b.style.transform = "";
+        activeBubble = null;
+        activeMsg = null;
+        if (swiping) {
+          const isMe = currentStudent && m.senderUid === currentStudent.uid;
+          if (dx < -48 && isMe) {
+            openMessageInfoModal(m, b);
+          } else if (dx > 48) {
+            const txt = activeChatType === "dm" ? await decryptDmText(m, activeChatId) : (m.text || "");
+            const prev = txt || (m.file ? (m.file.viewOnce ? "① Photo" : m.file.fileName || "Media") : "Message");
+            setReplyBanner(m, prev.slice(0, 80));
+          }
+        }
+        swiping = false;
+      });
+
+      container.addEventListener("touchcancel", () => {
+        clearTimeout(holdTimer);
+        if (activeBubble) activeBubble.style.transform = "";
+        activeBubble = null;
+        activeMsg = null;
+        swiping = false;
+      });
+
+      // Desktop right-click & long mouse press support
+      container.addEventListener("contextmenu", (e) => {
+        const b = e.target.closest("[data-msg-bubble]");
+        if (!b) return;
+        const msg = activeMessagesList.find((x) => x.id === b.dataset.msgBubble);
+        if (!msg || msg.deletedForAll) return;
+        e.preventDefault();
+        openWhatsAppMsgMenu(b, msg);
+      });
+    })();
+
+    // New Menu Button Handlers: Edit, Info, Star, Delete Sub-Menu
+    document.getElementById("msActDeleteTriggerBtn").addEventListener("click", () => {
+      document.getElementById("msActDeleteSub").classList.toggle("hidden");
+    });
+
+    document.getElementById("msActInfoBtn").addEventListener("click", () => {
+      document.getElementById("msMsgActionModal").classList.add("hidden");
+      if (activeActionMsg) openMessageInfoModal(activeActionMsg, window._activeActionBubbleEl || null);
+    });
+
+    document.getElementById("msActStarBtn").addEventListener("click", () => {
+      if (!activeActionMsg) return;
+      const map = getStarredMsgsMap();
+      if (map[activeActionMsg.id]) {
+        delete map[activeActionMsg.id];
+        showToast("Message unstarred.", "info");
+      } else {
+        map[activeActionMsg.id] = Date.now();
+        showToast("Message starred ★", "success");
+      }
+      setStarredMsgsMap(map);
+      document.getElementById("msMsgActionModal").classList.add("hidden");
+    });
+
+    document.getElementById("msActEditBtn").addEventListener("click", async () => {
+      if (!activeActionMsg || !fbDb || !currentStudent) return;
+      const curTxt = activeChatType === "dm" ? await decryptDmText(activeActionMsg, activeChatId) : (activeActionMsg.text || "");
+      document.getElementById("msMsgActionModal").classList.add("hidden");
+      const edited = prompt("Edit message:", curTxt);
+      if (edited === null || !edited.trim() || edited.trim() === curTxt) return;
+      const base = activeChatType === "group" ? "groupMessages/" + (activeChatId || COMMUNITY_GROUP_ID) : "dmMessages/" + activeChatId;
+      if (activeChatType === "dm") {
+        const encPayload = await encryptDmText(edited.trim(), activeChatId);
+        await fbDb.ref(`${base}/${activeActionMsg.id}`).update({ ...encPayload, edited: true });
+      } else {
+        await fbDb.ref(`${base}/${activeActionMsg.id}`).update({ text: edited.trim(), edited: true });
+      }
+      showToast("Message updated.", "success");
     });
 
     // Close WA Blur Overlay on backdrop click or Cancel
