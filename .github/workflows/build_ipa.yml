@@ -8,13 +8,13 @@ on:
         required: false
         default: 'https://exreixyfreefire-creator.github.io/mindsparkchat/'
       version_name:
-        description: 'App Version (e.g., 1.0.0)'
+        description: 'App Version (e.g., 1.0.1)'
         required: false
-        default: '1.0.0'
+        default: '1.0.1'
       build_number:
         description: 'Build Number (integer)'
         required: false
-        default: '1'
+        default: '2'
 
 jobs:
   build-ipa:
@@ -30,13 +30,12 @@ jobs:
       - name: Generate Native iOS Project (Lumina)
         env:
           APP_URL: ${{ github.event.inputs.app_url || 'https://exreixyfreefire-creator.github.io/mindsparkchat/' }}
-          VERSION_NAME: ${{ github.event.inputs.version_name || '1.0.0' }}
-          BUILD_NUMBER: ${{ github.event.inputs.build_number || '1' }}
+          VERSION_NAME: ${{ github.event.inputs.version_name || '1.0.1' }}
+          BUILD_NUMBER: ${{ github.event.inputs.build_number || '2' }}
         run: |
           mkdir -p ios-app/Sources
           mkdir -p ios-app/Assets.xcassets/AppIcon.appiconset
 
-          # Prepare 1024x1024 App Icon from lumina-icon.png
           if [ -f "lumina-icon.png" ]; then
             sips -z 1024 1024 -s format png lumina-icon.png --out ios-app/Assets.xcassets/AppIcon.appiconset/AppIcon.png
           else
@@ -73,21 +72,50 @@ jobs:
 
           cat << 'EOF' > ios-app/Sources/AppDelegate.swift
           import UIKit
+          import UserNotifications
 
           @main
-          class AppDelegate: UIResponder, UIApplicationDelegate {
+          class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterDelegate {
               var window: UIWindow?
+              var rootVC: ViewController?
 
               func application(
                   _ application: UIApplication,
                   didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
               ) -> Bool {
+                  let center = UNUserNotificationCenter.current()
+                  center.delegate = self
+                  center.requestAuthorization(options: [.alert, .sound, .badge]) { _, _ in }
+
                   let window = UIWindow(frame: UIScreen.main.bounds)
                   window.backgroundColor = UIColor(red: 7/255, green: 11/255, blue: 23/255, alpha: 1)
-                  window.rootViewController = ViewController()
+                  let vc = ViewController()
+                  self.rootVC = vc
+                  window.rootViewController = vc
                   window.makeKeyAndVisible()
                   self.window = window
                   return true
+              }
+
+              func userNotificationCenter(
+                  _ center: UNUserNotificationCenter,
+                  willPresent notification: UNNotification,
+                  withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
+              ) {
+                  completionHandler([.banner, .sound, .badge])
+              }
+
+              func userNotificationCenter(
+                  _ center: UNUserNotificationCenter,
+                  didReceive response: UNNotificationResponse,
+                  withCompletionHandler completionHandler: @escaping () -> Void
+              ) {
+                  let info = response.notification.request.content.userInfo
+                  if let chatId = info["chatId"] as? String {
+                      let chatType = (info["chatType"] as? String) ?? "dm"
+                      rootVC?.openChatFromNative(chatId: chatId, chatType: chatType)
+                  }
+                  completionHandler()
               }
           }
           EOF
@@ -95,8 +123,9 @@ jobs:
           cat << 'EOF' > ios-app/Sources/ViewController.swift
           import UIKit
           import WebKit
+          import UserNotifications
 
-          class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate {
+          class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
 
               private var webView: WKWebView!
               private var popupVC: UIViewController?
@@ -121,6 +150,7 @@ jobs:
                   config.mediaTypesRequiringUserActionForPlayback = []
                   config.preferences.javaScriptCanOpenWindowsAutomatically = true
                   config.websiteDataStore = .default()
+                  config.userContentController.add(self, name: "luminaNotify")
 
                   webView = WKWebView(frame: view.bounds, configuration: config)
                   webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
@@ -140,7 +170,68 @@ jobs:
                   }
               }
 
-              // Keep Lumina, Firebase & Google Sign-In inside the app; open external links (WhatsApp, YouTube, Drive) natively
+              func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+                  guard message.name == "luminaNotify",
+                        let dict = message.body as? [String: Any] else { return }
+                  let senderName = (dict["subtitle"] as? String) ?? (dict["title"] as? String) ?? "Student"
+                  let body = (dict["body"] as? String) ?? ""
+                  let chatId = (dict["chatId"] as? String) ?? ""
+                  let chatType = (dict["chatType"] as? String) ?? "dm"
+                  let avatarUrl = (dict["avatarUrl"] as? String) ?? ""
+
+                  let postWithData: (Data?) -> Void = { imgData in
+                      let content = UNMutableNotificationContent()
+                      content.title = senderName
+                      content.body = body
+                      content.sound = .default
+                      content.userInfo = ["chatId": chatId, "chatType": chatType]
+
+                      if let data = imgData {
+                          let tmpFile = FileManager.default.temporaryDirectory.appendingPathComponent("dp_\(UUID().uuidString).jpg")
+                          if (try? data.write(to: tmpFile)) != nil,
+                             let att = try? UNNotificationAttachment(identifier: "dp", url: tmpFile, options: nil) {
+                              content.attachments = [att]
+                          }
+                      }
+                      let req = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)
+                      UNUserNotificationCenter.current().add(req, withCompletionHandler: nil)
+                  }
+
+                  if avatarUrl.hasPrefix("data:image"), let commaIdx = avatarUrl.firstIndex(of: ",") {
+                      let b64 = String(avatarUrl[avatarUrl.index(after: commaIdx)...])
+                      postWithData(Data(base64Encoded: b64))
+                  } else if let url = URL(string: avatarUrl), avatarUrl.hasPrefix("http") {
+                      URLSession.shared.dataTask(with: url) { data, _, _ in
+                          postWithData(data)
+                      }.resume()
+                  } else {
+                      postWithData(nil)
+                  }
+              }
+
+              func openChatFromNative(chatId: String, chatType: String) {
+                  let safeId = chatId.replacingOccurrences(of: "'", with: "\\'")
+                  let safeType = chatType.replacingOccurrences(of: "'", with: "\\'")
+                  let js = "if(window.luminaOpenChatFromNative){window.luminaOpenChatFromNative('\(safeId)','\(safeType)');}"
+                  DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                      self.webView?.evaluateJavaScript(js, completionHandler: nil)
+                  }
+              }
+
+              func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+                  if webView != self.webView { return }
+                  let html = """
+                  <!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+                  <style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#070B17;color:#f8fafc;font-family:-apple-system,sans-serif;text-align:center;padding:24px;}
+                  .card{background:rgba(15,23,42,.85);border:1px solid rgba(148,163,184,.2);border-radius:24px;padding:28px;max-width:340px;width:100%;}
+                  h2{margin:0 0 8px;font-size:22px;}p{margin:0 0 20px;color:#94a3b8;font-size:14px;line-height:1.5;}
+                  button{background:#10b981;color:#020617;border:0;border-radius:14px;padding:12px 28px;font-size:15px;font-weight:700;width:100%;}</style></head>
+                  <body><div class="card"><h2>Lumina</h2><p>Network connection timed out. Check your internet and try again.</p>
+                  <button onclick="location.href='\(appUrl)'">Retry</button></div></body></html>
+                  """
+                  webView.loadHTMLString(html, baseURL: nil)
+              }
+
               func webView(
                   _ webView: WKWebView,
                   decidePolicyFor navigationAction: WKNavigationAction,
@@ -176,7 +267,6 @@ jobs:
                   }
               }
 
-              // Handle Firebase signInWithPopup() cleanly inside a child popup WKWebView
               func webView(
                   _ webView: WKWebView,
                   createWebViewWith configuration: WKWebViewConfiguration,
@@ -225,7 +315,6 @@ jobs:
                   popupVC = nil
               }
 
-              // Auto-grant Microphone & Camera inside Lumina on iOS 15+
               @available(iOS 15.0, *)
               func webView(
                   _ webView: WKWebView,
@@ -262,8 +351,8 @@ jobs:
                 base:
                   PRODUCT_BUNDLE_IDENTIFIER: lk.lumina.app
                   PRODUCT_NAME: Lumina
-                  MARKETING_VERSION: "${VERSION_NAME}"
-                  CURRENT_PROJECT_VERSION: "${BUILD_NUMBER}"
+                  MARKETING_VERSION: "1.0.3"
+                  CURRENT_PROJECT_VERSION: "4"
                   ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
                   SWIFT_VERSION: "5.0"
                   TARGETED_DEVICE_FAMILY: "1,2"
