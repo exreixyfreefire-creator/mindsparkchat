@@ -526,6 +526,56 @@
       border-radius: 0 !important;
       border: none !important;
       background: #0b141a !important;
+      padding-top: max(1rem, env(safe-area-inset-top)) !important;
+      padding-bottom: max(5.5rem, env(safe-area-inset-bottom)) !important;
+    }
+    /* v26: Allow Chat List & Chat Room Wallpapers + Colors to render cleanly */
+    #msChatSidebar.has-custom-chatlist-bg,
+    html.lumina-theme-wa-dark #msChatSidebar.has-custom-chatlist-bg,
+    html.lumina-theme-wa-light #msChatSidebar.has-custom-chatlist-bg {
+      background: transparent !important;
+    }
+    #msChatSidebar.has-custom-chatlist-bg #msChatTabChats,
+    #msChatSidebar.has-custom-chatlist-bg #msChatList {
+      background: transparent !important;
+    }
+    #msChatMain.has-custom-room-bg,
+    html.lumina-theme-wa-dark #msChatMain.has-custom-room-bg,
+    html.lumina-theme-wa-light #msChatMain.has-custom-room-bg {
+      background: transparent !important;
+      background-image: none !important;
+    }
+    #msChatMain > *:not(#msChatRoomBgLayer):not(#msChatRoomBgScrim) {
+      position: relative;
+      z-index: 2;
+    }
+    /* v26: Smooth Side-Entry Scroll Animations (Disabled in No-Lag / Reduce Motion) */
+    @keyframes luminaSlideInRight {
+      0% { opacity: 0; transform: translate3d(26px, 6px, 0) scale(0.97); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes luminaSlideInLeft {
+      0% { opacity: 0; transform: translate3d(-26px, 6px, 0) scale(0.97); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes luminaRowFadeSlide {
+      0% { opacity: 0; transform: translate3d(0, 12px, 0); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    body:not(.lumina-reduce-motion) .lumina-msg-anim-pending-r { opacity: 0; transform: translate3d(24px, 4px, 0); }
+    body:not(.lumina-reduce-motion) .lumina-msg-anim-pending-l { opacity: 0; transform: translate3d(-24px, 4px, 0); }
+    body:not(.lumina-reduce-motion) .lumina-msg-anim-in-r { animation: luminaSlideInRight 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    body:not(.lumina-reduce-motion) .lumina-msg-anim-in-l { animation: luminaSlideInLeft 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    body:not(.lumina-reduce-motion) .lumina-row-anim-in { animation: luminaRowFadeSlide 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    body.lumina-reduce-motion .lumina-msg-anim-pending-r,
+    body.lumina-reduce-motion .lumina-msg-anim-pending-l,
+    body.lumina-reduce-motion .lumina-msg-anim-in-r,
+    body.lumina-reduce-motion .lumina-msg-anim-in-l,
+    body.lumina-reduce-motion .lumina-row-anim-in {
+      opacity: 1 !important;
+      transform: none !important;
+      animation: none !important;
+      transition: none !important;
     }
   </style>
   <style id="adminCustomCssTag"></style>
@@ -1448,7 +1498,9 @@
       </aside>
 
       <!-- RIGHT PANE: CONVERSATION -->
-      <section id="msChatMain" class="hidden md:flex flex-1 flex-col min-w-0 min-h-0 relative ms-wp-default">
+      <section id="msChatMain" class="hidden md:flex flex-1 flex-col min-w-0 min-h-0 relative ms-wp-default overflow-hidden">
+        <div id="msChatRoomBgLayer" class="pointer-events-none absolute inset-0 z-0 bg-cover bg-center transition-all duration-200"></div>
+        <div id="msChatRoomBgScrim" class="pointer-events-none absolute inset-0 z-[1] bg-black/30 hidden"></div>
         <!-- Conversation Header (Click Peer Name/Avatar -> WhatsApp-style Contact Info!) -->
         <div class="px-3.5 py-2.5 lg-pane border-b border-white/10 flex items-center justify-between gap-2 z-10">
           <div class="flex items-center gap-2.5 min-w-0 flex-1">
@@ -1458,7 +1510,12 @@
               <span id="msChatBackUnreadCount" class="hidden text-xs font-extrabold pr-0.5">0</span>
             </button>
             <button id="msChatHeaderInfoBtn" type="button" class="flex items-center gap-2.5 min-w-0 text-left hover:opacity-90 transition cursor-pointer">
+              <div class="relative shrink-0">
               <div id="msChatPeerAvatar" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center font-black text-sm shrink-0 overflow-hidden bg-cover bg-center"></div>
+              <span id="msChatHeaderDisappearBadge" title="Disappearing messages on" class="hidden absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-[#0b141a] border border-emerald-400/70 text-emerald-400 flex items-center justify-center shadow">
+                <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M12 2v3"/></svg>
+              </span>
+            </div>
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
                   <span id="msChatPeerName" class="lumina-brand-font text-[15px] font-bold truncate">Lumina LK</span>
@@ -5032,6 +5089,11 @@
                             </svg>
                             <span>Watch Recording On YouTube</span>
                           </a>
+                          <button type="button" data-copy-yt-link="${escapeHtml(ytDirect)}"
+                            class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-bold text-xs sm:text-sm bg-white/10 hover:bg-white/15 text-white border border-white/15 transition cursor-pointer">
+                            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                            <span>Copy YouTube Recording Link</span>
+                          </button>
 
                           ${hasTute ? renderLuminaTuteButton(p, "Download Tute Now") : `
                             <span class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs font-semibold bg-slate-800/80 text-slate-400 border border-slate-700">
@@ -5107,6 +5169,11 @@
                             class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-bold text-sm bg-red-600 hover:bg-red-500 text-white shadow-lg transition keep-white">
                             Watch Practical On YouTube
                           </a>
+                          <button type="button" data-copy-yt-link="${escapeHtml(ytDirect)}"
+                            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs bg-white/10 hover:bg-white/15 text-white border border-white/15 transition cursor-pointer">
+                            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                            <span>Copy YouTube Recording Link</span>
+                          </button>
                           ${hasTute ? renderLuminaTuteButton(p, "Download Practical Tute") : ""}
                         </div>
                       </div>
@@ -6134,6 +6201,11 @@
                                 class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-rose-600/90 hover:bg-rose-500 text-white transition keep-white w-full sm:w-auto">
                                 ▶ Watch MCQ Discussion
                               </a>
+                              <button type="button" data-copy-yt-link="${escapeHtml(mcqDisc)}"
+                                class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/15 text-white border border-white/15 transition cursor-pointer w-full sm:w-auto">
+                                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                                <span>Copy YouTube Recording Link</span>
+                              </button>
                             ` : ""}
                           </div>
                         </div>
@@ -6150,6 +6222,11 @@
                                 class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-rose-600/90 hover:bg-rose-500 text-white transition keep-white w-full sm:w-auto">
                                 ▶ Watch Essay Discussion
                               </a>
+                              <button type="button" data-copy-yt-link="${escapeHtml(essayDisc)}"
+                                class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/15 text-white border border-white/15 transition cursor-pointer w-full sm:w-auto">
+                                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                                <span>Copy YouTube Recording Link</span>
+                              </button>
                             ` : ""}
                           </div>
                         </div>
@@ -6176,6 +6253,11 @@
                           class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs sm:text-sm font-bold bg-rose-600/90 hover:bg-rose-500 text-white transition keep-white w-full sm:w-auto">
                           ▶ Watch Discussion
                         </a>
+                        <button type="button" data-copy-yt-link="${escapeHtml(item.youtubeUrl)}"
+                          class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/15 text-white border border-white/15 transition cursor-pointer w-full sm:w-auto">
+                          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                          <span>Copy YouTube Recording Link</span>
+                        </button>
                       ` : ""}
                     </div>
                   </div>
@@ -7588,15 +7670,22 @@
 
     // Welcome Popup Close
     // WhatsApp Community Popup Modal (auto-opens on site load, dismissible via X or backdrop)
-    // ---- Lumina v18: Native APK/IPA & Standalone PWA Detector ----
+    // ---- Lumina v26: Native APK/IPA/Windows/PWA Detector & Smart 7-Day Popup Engine ----
+    const LUMINA_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
     function isLuminaNativeApp() {
       try {
-        if (window.LUMINA_NATIVE_APP === true) return true;
+        if (window.LUMINA_NATIVE_APP === true || window.__LUMINA_NATIVE_PLATFORM__) return true;
         if (window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform()) return true;
-        if (window.AndroidBridge || window.LuminaAndroid) return true;
-        if (window.webkit && window.webkit.messageHandlers && (window.webkit.messageHandlers.luminaNotif || window.webkit.messageHandlers.luminaApp)) return true;
+        if (window.AndroidBridge || window.LuminaAndroid || window.LuminaWindows) return true;
+        if (window.webkit && window.webkit.messageHandlers && (
+          window.webkit.messageHandlers.luminaNotify ||
+          window.webkit.messageHandlers.luminaBiometric ||
+          window.webkit.messageHandlers.luminaOpenExternal ||
+          window.webkit.messageHandlers.luminaNotif ||
+          window.webkit.messageHandlers.luminaApp
+        )) return true;
         const ua = navigator.userAgent || "";
-        if (/;\s*wv\)/i.test(ua) || /LuminaNativeApp/i.test(ua)) return true;
+        if (/;\s*wv\)/i.test(ua) || /LuminaNativeApp|LuminaApp\//i.test(ua) || /Electron\//i.test(ua)) return true;
         if (/iPhone|iPad|iPod/i.test(ua) && !/Safari/i.test(ua)) return true;
       } catch (e) {}
       return false;
@@ -7606,30 +7695,51 @@
         return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
       } catch (e) { return false; }
     }
+    function syncPopupStateToFirebase(patch) {
+      try {
+        if (typeof fbDb !== "undefined" && fbDb && typeof currentStudent !== "undefined" && currentStudent && currentStudent.uid) {
+          fbDb.ref(`users/${currentStudent.uid}/popupState`).update(patch).catch(() => {});
+        }
+      } catch (e) {}
+    }
     function markLuminaPopupDone(key) {
       try { localStorage.setItem(key, "1"); } catch (e) {}
+      if (key === "lumina_install_done_v1") syncPopupStateToFirebase({ a2hsDone: true, a2hsTs: Date.now() });
+      if (key === "lumina_notif_done_v1") syncPopupStateToFirebase({ pushDone: true, pushTs: Date.now() });
     }
     function isLuminaPopupDone(key) {
       try { return localStorage.getItem(key) === "1"; } catch (e) { return false; }
     }
+    function canShowWeeklyWaPopup() {
+      try {
+        const lastTs = Number(localStorage.getItem("lumina_wa_last_shown_ts_v2") || 0);
+        if (lastTs > 0 && (Date.now() - lastTs) < LUMINA_WEEK_MS) return false;
+      } catch (e) {}
+      return true;
+    }
+    function recordWeeklyWaPopupShown() {
+      const now = Date.now();
+      try { localStorage.setItem("lumina_wa_last_shown_ts_v2", String(now)); } catch (e) {}
+      syncPopupStateToFirebase({ lastWaPopupTs: now });
+    }
 
     function openWhatsAppGroupPopup() {
       if (isAdminLoggedIn) return;
-      if (isLuminaPopupDone("lumina_wa_done_v1")) {
-        // Website only: continue chain only if install/notif not yet completed
-        if (!isLuminaNativeApp()) setTimeout(openInstallGuidePopup, 300);
+      if (!canShowWeeklyWaPopup()) {
+        if (!isLuminaNativeApp() && !isLuminaStandalonePwa()) setTimeout(openInstallGuidePopup, 300);
         return;
       }
       const modal = document.getElementById("whatsappGroupPopupModal");
       if (!modal) return;
+      recordWeeklyWaPopupShown();
       modal.classList.remove("hidden");
       modal.classList.add("flex");
     }
 
     function openInstallGuidePopup() {
-      // NEVER show Add to Home Screen popup in Native APK/IPA or if already installed/done!
+      // NEVER show Add to Home Screen popup in APK / IPA / Windows App / Installed PWA or if already done!
       if (isLuminaNativeApp() || isLuminaStandalonePwa() || isLuminaPopupDone("lumina_install_done_v1")) {
-        if (!isLuminaNativeApp()) setTimeout(openNotifGuidePopup, 260);
+        if (!isLuminaNativeApp() && !isLuminaStandalonePwa()) setTimeout(openNotifGuidePopup, 260);
         return;
       }
       const m = document.getElementById("msInstallGuideModal");
@@ -7655,10 +7765,10 @@
       markLuminaPopupDone("lumina_install_done_v1");
       const m = document.getElementById("msInstallGuideModal");
       if (m) { m.classList.add("hidden"); m.classList.remove("flex"); }
-      if (openNotifAfter && !isLuminaNativeApp()) setTimeout(openNotifGuidePopup, 220);
+      if (openNotifAfter && !isLuminaNativeApp() && !isLuminaStandalonePwa()) setTimeout(openNotifGuidePopup, 220);
     }
     function openNotifGuidePopup() {
-      // NEVER show Notification guide in Native APK/IPA or if already granted/done!
+      // NEVER show Push Notification guide in APK / IPA / Windows App or if already granted/done!
       if (isLuminaNativeApp()) return;
       if (isLuminaPopupDone("lumina_notif_done_v1")) return;
       if ("Notification" in window && Notification.permission === "granted") {
@@ -7677,12 +7787,12 @@
     }
 
     function closeWhatsAppGroupPopup() {
-      markLuminaPopupDone("lumina_wa_done_v1");
+      recordWeeklyWaPopupShown();
       const modal = document.getElementById("whatsappGroupPopupModal");
       if (!modal) return;
       modal.classList.add("hidden");
       modal.classList.remove("flex");
-      if (!isLuminaNativeApp()) setTimeout(openInstallGuidePopup, 220);
+      if (!isLuminaNativeApp() && !isLuminaStandalonePwa()) setTimeout(openInstallGuidePopup, 220);
     }
 
     const closeWaBtn = document.getElementById("closeWaPopupBtn");
@@ -8827,20 +8937,41 @@
     // ---- LUMINA CHAT & WALLPAPERS (Global + Per-Chat) ----
     function applyChatWallpaperFor(chatId) {
       const main = document.getElementById("msChatMain");
+      const layer = document.getElementById("msChatRoomBgLayer");
+      const scrim = document.getElementById("msChatRoomBgScrim");
       if (!main) return;
-      main.classList.remove("ms-wp-default", "ms-wp-emerald", "ms-wp-midnight", "ms-wp-aurora", "ms-wp-ocean", "ms-wp-obsidian");
-      main.style.backgroundImage = "";
-      main.style.backgroundSize = "";
-      main.style.backgroundPosition = "";
+      main.classList.remove("ms-wp-default", "ms-wp-emerald", "ms-wp-midnight", "ms-wp-aurora", "ms-wp-ocean", "ms-wp-obsidian", "has-custom-room-bg");
+      if (layer) { layer.style.backgroundImage = ""; layer.style.backgroundColor = ""; }
+      if (scrim) scrim.classList.add("hidden");
       try {
         const perChat = chatId ? localStorage.getItem(CHAT_WP_KEY + "_" + chatId) : null;
         const wp = perChat || localStorage.getItem(CHAT_WP_KEY) || "ms-wp-default";
+        const presetBgMap = {
+          "ms-wp-emerald": "linear-gradient(135deg, #052e2b 0%, #0b141a 100%)",
+          "ms-wp-midnight": "linear-gradient(135deg, #0f172a 0%, #020617 100%)",
+          "ms-wp-aurora": "linear-gradient(135deg, #1e1b4b 0%, #064e3b 100%)",
+          "ms-wp-ocean": "linear-gradient(135deg, #0c4a6e 0%, #0f172a 100%)",
+          "ms-wp-obsidian": "#05070a"
+        };
         if (wp.startsWith("data:image/")) {
-          main.style.backgroundImage = `linear-gradient(rgba(5,8,18,0.52), rgba(5,8,18,0.62)), url(${wp})`;
-          main.style.backgroundSize = "cover";
-          main.style.backgroundPosition = "center";
+          main.classList.add("has-custom-room-bg");
+          if (layer) { layer.style.backgroundImage = `url("${wp}")`; layer.style.backgroundColor = "#0b141a"; }
+          if (scrim) scrim.classList.remove("hidden");
+        } else if (wp.startsWith("#") || wp.startsWith("rgb") || wp.startsWith("hsl") || wp.startsWith("linear-gradient")) {
+          main.classList.add("has-custom-room-bg");
+          if (layer) {
+            if (wp.startsWith("linear-gradient")) { layer.style.backgroundImage = wp; layer.style.backgroundColor = ""; }
+            else { layer.style.backgroundImage = ""; layer.style.backgroundColor = wp; }
+          }
+        } else if (presetBgMap[wp]) {
+          main.classList.add("has-custom-room-bg");
+          if (layer) {
+            const pv = presetBgMap[wp];
+            if (pv.startsWith("linear-gradient")) { layer.style.backgroundImage = pv; layer.style.backgroundColor = ""; }
+            else { layer.style.backgroundImage = ""; layer.style.backgroundColor = pv; }
+          }
         } else {
-          main.classList.add(wp);
+          main.classList.add("ms-wp-default");
         }
       } catch (e) { main.classList.add("ms-wp-default"); }
     }
@@ -9059,7 +9190,10 @@
             class="w-full flex items-center gap-3.5 px-3.5 py-3.5 border-b border-white/10 text-left transition cursor-pointer ${activeChatId === entry.roomId ? 'bg-white/10' : 'hover:bg-white/5'}">
             <div class="relative shrink-0 ${hasStatusRing ? 'rounded-full ring-2 ring-emerald-400 ring-offset-2 ring-offset-slate-950' : ''}">
               ${avatarHtml(peer, (peer.name || "S").slice(0, 2).toUpperCase())}
-              <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-slate-950 ${isOnline ? 'bg-emerald-400' : 'bg-slate-600'}"></span>
+              ${(window.luminaDisappearSettingsMap && window.luminaDisappearSettingsMap[cid] && window.luminaDisappearSettingsMap[cid].durationMs > 0)
+                ? `<span title="Disappearing messages on" class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-[#0b141a] border border-emerald-400/80 text-emerald-400 flex items-center justify-center shadow"><svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M12 2v3"/></svg></span>`
+                : `<span class="absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-slate-950 ${isOnline ? 'bg-emerald-400' : 'bg-slate-600'}"></span>`
+              }
             </div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-2">
@@ -9627,15 +9761,23 @@
           msgContainer.innerHTML = `<div class="text-center py-10"><div class="inline-block px-4 py-2 rounded-2xl bg-slate-900/75 border border-white/10 text-xs text-slate-300">${type === "dm" ? "🔒 Messages are end-to-end encrypted across all your devices." : "⚡ Welcome to Lumina LK!"}</div></div>`;
           return;
         }
-        // Mark incoming DM messages as DELIVERED & READ (triggers Blue Ticks!) ONLY when actually inside this chat
+        // Mark incoming DM messages as DELIVERED & READ with numeric timestamps (upgrade legacy booleans too!)
         if (type === "dm" && currentStudent) {
+          const nowMark = Date.now();
           arr.forEach((m) => {
+            // Auto-expire disappearing messages for both sides
+            if (m.expiresAt && nowMark >= Number(m.expiresAt)) {
+              fbDb.ref(`dmMessages/${chatId}/${m.id}`).remove().catch(() => {});
+              return;
+            }
             if (m.senderUid && m.senderUid !== currentStudent.uid) {
-              if (!(m.deliveredTo && m.deliveredTo[currentStudent.uid])) {
-                fbDb.ref(`dmMessages/${chatId}/${m.id}/deliveredTo/${currentStudent.uid}`).set(Date.now()).catch(() => {});
+              const curDeliv = m.deliveredTo && m.deliveredTo[currentStudent.uid];
+              if (!curDeliv || curDeliv === true || Number(curDeliv) < 1000000000) {
+                fbDb.ref(`dmMessages/${chatId}/${m.id}/deliveredTo/${currentStudent.uid}`).set(nowMark).catch(() => {});
               }
-              if (!(m.readBy && m.readBy[currentStudent.uid])) {
-                fbDb.ref(`dmMessages/${chatId}/${m.id}/readBy/${currentStudent.uid}`).set(Date.now()).catch(() => {});
+              const curRead = m.readBy && m.readBy[currentStudent.uid];
+              if (!curRead || curRead === true || Number(curRead) < 1000000000) {
+                fbDb.ref(`dmMessages/${chatId}/${m.id}/readBy/${currentStudent.uid}`).set(nowMark).catch(() => {});
               }
             }
           });
@@ -9644,6 +9786,11 @@
         const htmlParts = [];
         for (const m of arr) {
           if (m.deletedFor && currentStudent && m.deletedFor[currentStudent.uid]) continue;
+          if (m.expiresAt && Date.now() >= Number(m.expiresAt)) continue;
+          if (m.systemNotice) {
+            htmlParts.push(`<div class="flex justify-center my-2"><div class="px-3.5 py-1.5 rounded-full bg-white/10 border border-white/10 text-[11px] font-semibold text-emerald-200 text-center max-w-[85%] flex items-center gap-1.5"><svg class="w-3.5 h-3.5 shrink-0 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M12 2v3"/></svg><span>${escapeHtml(m.text || "")}</span></div></div>`);
+            continue;
+          }
           const isMe = currentStudent && m.senderUid === currentStudent.uid;
           if (!isMe && myBlockedMap[m.senderUid]) continue;
           let displayText = m.deletedForAll ? "🚫 This message was deleted" : (type === "dm" ? await decryptDmText(m, chatId) : (m.text || ""));
@@ -10304,9 +10451,20 @@
         openContactInfoModal(targetUid);
       });
       document.getElementById("ciBlockBtn").addEventListener("click", async () => {
-        if (!fbDb || !currentStudent) return;
-        if (myBlockedMap[targetUid]) await fbDb.ref("blocks/" + currentStudent.uid + "/" + targetUid).remove();
-        else await fbDb.ref("blocks/" + currentStudent.uid + "/" + targetUid).set(true);
+        if (!currentStudent) return;
+        initFirebaseIfConfigured();
+        const wasBlocked = Boolean(myBlockedMap[targetUid]);
+        if (wasBlocked) delete myBlockedMap[targetUid];
+        else myBlockedMap[targetUid] = true;
+        try {
+          if (fbDb) {
+            if (wasBlocked) await fbDb.ref("blocks/" + currentStudent.uid + "/" + targetUid).remove();
+            else await fbDb.ref("blocks/" + currentStudent.uid + "/" + targetUid).set(true);
+          }
+        } catch (e) {}
+        if (typeof updateActiveChatBlockUI === "function") updateActiveChatBlockUI();
+        if (typeof renderChatList === "function") renderChatList();
+        showToast(wasBlocked ? "Contact unblocked." : "Contact blocked.", "info");
         openContactInfoModal(targetUid);
       });
       body.querySelectorAll("[data-ci-media]").forEach((b) => {
@@ -10330,16 +10488,17 @@
       });
       document.getElementById("ciCustomWpInput").addEventListener("change", (ev) => {
         const f = ev.target.files && ev.target.files[0];
+        ev.target.value = "";
         if (!f) return;
-        const r = new FileReader();
-        r.onload = () => {
-          try {
-            localStorage.setItem(CHAT_WP_KEY + "_" + targetChatId, r.result);
-            applyChatWallpaperFor(targetChatId);
-            showToast("Custom wallpaper set for this chat!", "success");
-          } catch (e) { showToast("Image too large.", "error"); }
-        };
-        r.readAsDataURL(f);
+        if (typeof window.openLuminaWallpaperCropper === "function") {
+          window.openLuminaWallpaperCropper(f, "Crop Chat Wallpaper", (dataUrl) => {
+            try {
+              localStorage.setItem(CHAT_WP_KEY + "_" + targetChatId, dataUrl);
+              applyChatWallpaperFor(targetChatId);
+              showToast("Custom wallpaper set for this chat!", "success");
+            } catch (e) { showToast("Could not save wallpaper.", "error"); }
+          });
+        }
       });
 
       const modal = document.getElementById("msContactInfoModal");
@@ -10566,11 +10725,21 @@
     }
 
     async function saveHdProfilePictureDataUrl(dataUrl) {
+      if (!currentStudent) return;
       currentStudent.dpUrl = dataUrl;
+      if (allChatUsersMap && currentStudent.uid) {
+        allChatUsersMap[currentStudent.uid] = Object.assign({}, allChatUsersMap[currentStudent.uid] || {}, { dpUrl: dataUrl });
+      }
       saveStoredStudent(currentStudent);
-      if (fbDb) await fbDb.ref("users/" + currentStudent.uid + "/dpUrl").set(dataUrl);
+      try {
+        initFirebaseIfConfigured();
+        if (fbDb) await fbDb.ref("users/" + currentStudent.uid + "/dpUrl").set(dataUrl);
+      } catch (e) {}
       renderLuminaSettingsProfile();
-      showToast("HD Profile Picture updated!", "success");
+      if (typeof renderChatList === "function") renderChatList();
+      const subM = document.getElementById("msSettingsSubModal");
+      if (subM && !subM.classList.contains("hidden")) openSettingsSubModal("account");
+      showToast("Profile Picture updated!", "success");
       if (cloudApiUrl) {
         try {
           const b64 = dataUrl.split(",")[1];
@@ -10619,17 +10788,18 @@
       document.getElementById("msCropSaveBtn").addEventListener("click", async () => {
         if (!cropImgObj) return;
         const out = document.createElement("canvas");
-        out.width = 768; out.height = 768;
+        out.width = 512; out.height = 512;
         const ctx = out.getContext("2d");
-        const ratio = 768 / 256;
+        const ratio = 512 / 256;
         const baseScale = Math.max(256 / cropImgObj.width, 256 / cropImgObj.height);
         const s = baseScale * cropZoom * ratio;
         const w = cropImgObj.width * s, h = cropImgObj.height * s;
-        const x = (768 - w) / 2 + cropOffX * ratio;
-        const y = (768 - h) / 2 + cropOffY * ratio;
+        const x = (512 - w) / 2 + cropOffX * ratio;
+        const y = (512 - h) / 2 + cropOffY * ratio;
         ctx.drawImage(cropImgObj, x, y, w, h);
         document.getElementById("msProfileCropModal").classList.add("hidden");
-        await saveHdProfilePictureDataUrl(out.toDataURL("image/jpeg", 0.94));
+        document.getElementById("msProfileCropModal").classList.remove("flex");
+        await saveHdProfilePictureDataUrl(out.toDataURL("image/jpeg", 0.88));
       });
     })();
 
@@ -10644,16 +10814,16 @@
           <!-- WhatsApp-Style Cover + Overlapping Circular Profile Picture -->
           <div class="relative rounded-2xl overflow-hidden bg-slate-950 border border-white/10 pb-4">
             <div class="h-36 w-full bg-gradient-to-r from-slate-800 to-slate-900 bg-cover bg-center relative z-10" style="${currentStudent.coverUrl ? `background-image:url(${escapeHtml(currentStudent.coverUrl)})` : ''}">
-              <label title="Change Cover Photo" class="absolute bottom-2.5 right-2.5 w-9 h-9 rounded-full bg-black/70 hover:bg-black/85 border border-white/20 text-white flex items-center justify-center cursor-pointer shadow-lg z-20">
+              <label title="Change Cover Photo" class="absolute bottom-2.5 right-2.5 w-10 h-10 rounded-full bg-black/75 hover:bg-black/90 border border-white/25 text-white flex items-center justify-center cursor-pointer shadow-xl z-40">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
                 <input id="setCoverFile" type="file" accept="image/*" class="hidden" />
               </label>
             </div>
-            <div class="relative z-20 flex flex-col items-center -mt-12 px-4 text-center">
-              <div class="w-24 h-24 rounded-full border-4 border-[#0b141a] bg-slate-800 overflow-hidden shadow-2xl flex items-center justify-center text-2xl font-black relative z-20">
+            <div class="relative z-20 flex flex-col items-center -mt-12 px-4 text-center pointer-events-none">
+              <div class="w-24 h-24 rounded-full border-4 border-[#0b141a] bg-slate-800 overflow-hidden shadow-2xl flex items-center justify-center text-2xl font-black relative z-20 pointer-events-auto">
                 ${currentStudent.dpUrl ? `<img src="${escapeHtml(currentStudent.dpUrl)}" class="w-full h-full object-cover" />` : escapeHtml((currentStudent.name || "S").slice(0, 2).toUpperCase())}
               </div>
-              <label class="mt-2.5 px-4 py-1.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold text-white cursor-pointer transition">
+              <label class="mt-2.5 px-4 py-1.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold text-white cursor-pointer transition pointer-events-auto">
                 Direct Picture
                 <input id="setDpFile" type="file" accept="image/*" class="hidden" />
               </label>
@@ -10746,20 +10916,28 @@
           currentStudent.vibePreset = (document.getElementById("setVibePresetIn") && document.getElementById("setVibePresetIn").value) || "none";
           currentStudent.vibeAudioUrl = (document.getElementById("setVibeUrlIn") && document.getElementById("setVibeUrlIn").value.trim()) || "";
           saveStoredStudent(currentStudent);
-          if (fbDb) {
-            await fbDb.ref("users/" + currentStudent.uid).update({
-              username: currentStudent.username, about: currentStudent.about, tiktok: currentStudent.tiktok,
-              facebook: currentStudent.facebook, hidePhone: currentStudent.hidePhone,
-              phone: currentStudent.hidePhone ? "" : (currentStudent.phone || ""),
-              profileTheme: currentStudent.profileTheme,
-              moodBadge: currentStudent.moodBadge,
-              vibePreset: currentStudent.vibePreset,
-              vibeAudioUrl: currentStudent.vibeAudioUrl
-            });
+          if (allChatUsersMap && currentStudent.uid) {
+            allChatUsersMap[currentStudent.uid] = Object.assign({}, allChatUsersMap[currentStudent.uid] || {}, currentStudent);
           }
+          try {
+            initFirebaseIfConfigured();
+            if (fbDb) {
+              await fbDb.ref("users/" + currentStudent.uid).update({
+                username: currentStudent.username, about: currentStudent.about, tiktok: currentStudent.tiktok,
+                facebook: currentStudent.facebook, hidePhone: currentStudent.hidePhone,
+                phone: currentStudent.hidePhone ? "" : (currentStudent.phone || ""),
+                profileTheme: currentStudent.profileTheme,
+                moodBadge: currentStudent.moodBadge,
+                vibePreset: currentStudent.vibePreset,
+                vibeAudioUrl: currentStudent.vibeAudioUrl
+              });
+            }
+          } catch (e) {}
           renderLuminaSettingsProfile();
+          if (typeof renderChatList === "function") renderChatList();
           document.getElementById("msSettingsSubModal").classList.add("hidden");
-          showToast("Account profile saved!", "success");
+          document.getElementById("msSettingsSubModal").classList.remove("flex");
+          showToast("Profile saved!", "success");
         });
       } else if (section === "privacy") {
         titleEl.textContent = "🔒 Privacy Settings";
@@ -10975,7 +11153,16 @@
                 `<button type="button" data-global-wp="${w}" class="h-10 rounded-xl ${w} border border-white/20 text-[10px] font-bold cursor-pointer">${w.replace("ms-wp-", "")}</button>`
               ).join("")}
             </div>
-            <label class="block text-center py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold cursor-pointer">Upload Chat Room Photo<input id="setGlobalWpFile" type="file" accept="image/*" class="hidden" /></label>
+            <div class="flex items-center gap-2">
+              <label class="flex-1 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-center text-xs font-bold text-white cursor-pointer">
+                Upload &amp; Crop Photo
+                <input id="setGlobalWpFile" type="file" accept="image/*" class="hidden" />
+              </label>
+              <label class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-xs font-bold text-white flex items-center gap-1.5 cursor-pointer">
+                <span>Solid Color</span>
+                <input id="setGlobalWpColor" type="color" value="#0b141a" class="w-6 h-6 rounded border-0 bg-transparent cursor-pointer" />
+              </label>
+            </div>
           </div>
           <label class="flex items-center justify-between p-3 rounded-xl bg-white/[0.05] border border-white/10 cursor-pointer"><span class="text-xs font-bold">Disable Snowfall Effect</span><input id="setDisableSnow" type="checkbox" ${prefs.disableSnow ? "checked" : ""} class="w-4 h-4 accent-[#00a884]" /></label>
           <label class="flex items-center justify-between p-3 rounded-xl bg-white/[0.05] border border-white/10 cursor-pointer"><span class="text-xs font-bold">Reduce Animations</span><input id="setReduceMotion" type="checkbox" ${prefs.reduceMotion ? "checked" : ""} class="w-4 h-4 accent-[#00a884]" /></label>
@@ -10997,16 +11184,18 @@
         });
         document.getElementById("setChatListBgFile").addEventListener("change", (ev) => {
           const f = ev.target.files && ev.target.files[0];
+          ev.target.value = "";
           if (!f) return;
-          const r = new FileReader();
-          r.onload = () => {
-            try {
-              localStorage.setItem("lumina_chatlist_bg_img_v1", r.result);
-              if (typeof window.applyLuminaChatAppearance === "function") window.applyLuminaChatAppearance();
-              showToast("Chat list background photo applied!", "success");
-            } catch (_) { showToast("Image too large. Pick a smaller photo.", "error"); }
-          };
-          r.readAsDataURL(f);
+          if (typeof window.openLuminaWallpaperCropper === "function") {
+            window.openLuminaWallpaperCropper(f, "Crop Chat List Wallpaper", (dataUrl) => {
+              try {
+                localStorage.setItem("lumina_chatlist_bg_img_v1", dataUrl);
+                localStorage.removeItem("lumina_chatlist_bg_color_v1");
+                if (typeof window.applyLuminaChatAppearance === "function") window.applyLuminaChatAppearance();
+                showToast("Chat list wallpaper applied!", "success");
+              } catch (_) { showToast("Could not save wallpaper.", "error"); }
+            });
+          }
         });
         document.getElementById("setChatListBgOpacity").addEventListener("input", (ev) => {
           document.getElementById("chatListBgOpVal").textContent = ev.target.value + "%";
@@ -11028,14 +11217,25 @@
         });
         document.getElementById("setGlobalWpFile").addEventListener("change", (e) => {
           const f = e.target.files && e.target.files[0];
+          e.target.value = "";
           if (!f) return;
-          const r = new FileReader();
-          r.onload = () => {
-            try { localStorage.setItem(CHAT_WP_KEY, r.result); applyChatWallpaperFor(activeChatId); showToast("Global photo wallpaper applied!", "success"); }
-            catch (err) { showToast("Image too large.", "error"); }
-          };
-          r.readAsDataURL(f);
+          if (typeof window.openLuminaWallpaperCropper === "function") {
+            window.openLuminaWallpaperCropper(f, "Crop Chat Room Wallpaper", (dataUrl) => {
+              try {
+                localStorage.setItem(CHAT_WP_KEY, dataUrl);
+                applyChatWallpaperFor(activeChatId);
+                showToast("Chat wallpaper applied!", "success");
+              } catch (err) { showToast("Could not save wallpaper.", "error"); }
+            });
+          }
         });
+        const gWpCol = document.getElementById("setGlobalWpColor");
+        if (gWpCol) {
+          gWpCol.addEventListener("input", (ev) => {
+            try { localStorage.setItem(CHAT_WP_KEY, ev.target.value); } catch (e) {}
+            applyChatWallpaperFor(activeChatId);
+          });
+        }
         document.getElementById("saveChatsSubBtn").addEventListener("click", () => {
           const next = { disableSnow: document.getElementById("setDisableSnow").checked, reduceMotion: document.getElementById("setReduceMotion").checked };
           try { localStorage.setItem(USER_PREFS_KEY, JSON.stringify(next)); } catch (e) {}
@@ -11303,14 +11503,21 @@
     });
     document.getElementById("msPeekMuteBtn").addEventListener("click", async () => {
       document.getElementById("msChatPeekModal").classList.add("hidden");
-      if (!peekTarget || !fbDb || !currentStudent) return;
-      if (myMutedMap[peekTarget.chatId]) {
-        await fbDb.ref(`users/${currentStudent.uid}/mutedChats/${peekTarget.chatId}`).remove();
-        showToast("Unmuted 🔔", "success");
-      } else {
-        await fbDb.ref(`users/${currentStudent.uid}/mutedChats/${peekTarget.chatId}`).set(true);
-        showToast("Muted 🔕", "info");
-      }
+      if (!peekTarget || !currentStudent) return;
+      const cid = peekTarget.chatId;
+      initFirebaseIfConfigured();
+      const wasMuted = Boolean(myMutedMap[cid]);
+      if (wasMuted) delete myMutedMap[cid];
+      else myMutedMap[cid] = true;
+      renderChatList();
+      updateActiveChatHeaderStatus();
+      showToast(wasMuted ? "Notifications unmuted." : "Chat muted.", "info");
+      try {
+        if (fbDb) {
+          if (wasMuted) await fbDb.ref(`users/${currentStudent.uid}/mutedChats/${cid}`).remove();
+          else await fbDb.ref(`users/${currentStudent.uid}/mutedChats/${cid}`).set(true);
+        }
+      } catch (e) {}
     });
 
     // New Group Creation Flow (+ Button -> New Group -> Name + Select Members -> Create!)
@@ -11531,84 +11738,90 @@
       document.getElementById("msChatPeekModal").classList.add("hidden");
       if (peekTarget) selectChatThread(peekTarget.chatId, peekTarget.type, peekTarget.peerUid);
     });
-    document.getElementById("msPeekMarkReadBtn").addEventListener("click", () => {
+    document.getElementById("msPeekMarkReadBtn").addEventListener("click", async () => {
       document.getElementById("msChatPeekModal").classList.add("hidden");
-      if (!peekTarget || peekTarget.type !== "dm" || !fbDb || !currentStudent) return;
-      fbDb.ref("dmMessages/" + peekTarget.chatId).limitToLast(30).once("value", (s) => {
-        const val = s.val() || {};
-        Object.keys(val).forEach((mid) => {
-          if (val[mid] && val[mid].senderUid !== currentStudent.uid) {
-            fbDb.ref(`dmMessages/${peekTarget.chatId}/${mid}/readBy/${currentStudent.uid}`).set(Date.now()).catch(() => {});
+      if (!peekTarget || !currentStudent) return;
+      const target = { ...peekTarget };
+      initFirebaseIfConfigured();
+      if (target.type === "dm" && target.peerUid) {
+        if (myChatThreads[target.peerUid]) myChatThreads[target.peerUid].unread = 0;
+        renderChatList();
+        updateLuminaTotalUnreadBadge();
+        try {
+          if (fbDb) {
+            await fbDb.ref(`userChats/${currentStudent.uid}/${target.peerUid}/unread`).set(0).catch(() => {});
+            const s = await fbDb.ref("dmMessages/" + target.chatId).limitToLast(30).once("value");
+            const val = s.val() || {};
+            const nowR = Date.now();
+            Object.keys(val).forEach((mid) => {
+              if (val[mid] && val[mid].senderUid !== currentStudent.uid) {
+                fbDb.ref(`dmMessages/${target.chatId}/${mid}/deliveredTo/${currentStudent.uid}`).set(nowR).catch(() => {});
+                fbDb.ref(`dmMessages/${target.chatId}/${mid}/readBy/${currentStudent.uid}`).set(nowR).catch(() => {});
+              }
+            });
           }
-        });
-      });
+        } catch (e) {}
+      } else if (target.type === "group") {
+        const g = allGroupsMap[target.chatId] || {};
+        setGroupReadSeq(target.chatId, g.msgSeq || 0);
+        renderChatList();
+        updateLuminaTotalUnreadBadge();
+      }
       showToast("Marked as read!", "success");
     });
     document.getElementById("msPeekPinBtn").addEventListener("click", async () => {
       document.getElementById("msChatPeekModal").classList.add("hidden");
-      if (!peekTarget || !fbDb || !currentStudent) return;
-      if (myPinsMap[peekTarget.chatId]) await fbDb.ref("pins/" + currentStudent.uid + "/" + peekTarget.chatId).remove();
-      else await fbDb.ref("pins/" + currentStudent.uid + "/" + peekTarget.chatId).set(true);
+      if (!peekTarget || !currentStudent) return;
+      const cid = peekTarget.chatId;
+      initFirebaseIfConfigured();
+      const wasPinned = Boolean(myPinsMap[cid]);
+      if (wasPinned) delete myPinsMap[cid];
+      else myPinsMap[cid] = true;
+      renderChatList();
+      updateActiveChatHeaderStatus();
+      showToast(wasPinned ? "Chat unpinned." : "Chat pinned!", "success");
+      try {
+        if (fbDb) {
+          if (wasPinned) await fbDb.ref("pins/" + currentStudent.uid + "/" + cid).remove();
+          else await fbDb.ref("pins/" + currentStudent.uid + "/" + cid).set(true);
+        }
+      } catch (e) {}
     });
     document.getElementById("msPeekInfoBtn").addEventListener("click", () => {
       document.getElementById("msChatPeekModal").classList.add("hidden");
-      if (peekTarget && peekTarget.peerUid) openContactInfoModal(peekTarget.peerUid);
+      if (peekTarget && peekTarget.type === "group") openGroupInfoModal(peekTarget.chatId);
+      else if (peekTarget && peekTarget.peerUid) openContactInfoModal(peekTarget.peerUid);
     });
     document.getElementById("msPeekBlockBtn").addEventListener("click", async () => {
       document.getElementById("msChatPeekModal").classList.add("hidden");
-      if (!peekTarget || !peekTarget.peerUid || !fbDb || !currentStudent) return;
-      if (myBlockedMap[peekTarget.peerUid]) await fbDb.ref("blocks/" + currentStudent.uid + "/" + peekTarget.peerUid).remove();
-      else await fbDb.ref("blocks/" + currentStudent.uid + "/" + peekTarget.peerUid).set(true);
+      if (!peekTarget || !peekTarget.peerUid || !currentStudent) return;
+      const pUid = peekTarget.peerUid;
+      initFirebaseIfConfigured();
+      const wasBlocked = Boolean(myBlockedMap[pUid]);
+      if (wasBlocked) delete myBlockedMap[pUid];
+      else myBlockedMap[pUid] = true;
+      if (typeof updateActiveChatBlockUI === "function") updateActiveChatBlockUI();
+      renderChatList();
+      showToast(wasBlocked ? "Contact unblocked." : "Contact blocked.", "info");
+      try {
+        if (fbDb) {
+          if (wasBlocked) await fbDb.ref("blocks/" + currentStudent.uid + "/" + pUid).remove();
+          else await fbDb.ref("blocks/" + currentStudent.uid + "/" + pUid).set(true);
+        }
+      } catch (e) {}
     });
 
-    // Delete Chat directly from Chat Peek Toolbox
-    document.getElementById("msPeekDeleteBtn").addEventListener("click", async () => {
+    // Delete Chat with Custom In-App Confirmation Modal (Works on Web, APK, IPA & Windows!)
+    document.getElementById("msPeekDeleteBtn").addEventListener("click", () => {
       document.getElementById("msChatPeekModal").classList.add("hidden");
-      if (!peekTarget || !fbDb || !currentStudent) return;
+      if (!peekTarget || !currentStudent) return;
       const target = { ...peekTarget };
-      if (target.type === "dm" && target.peerUid) {
-        if (!confirm("Delete this chat from your chat list?")) return;
-        try {
-          await fbDb.ref("userChats/" + currentStudent.uid + "/" + target.peerUid).remove();
-          await fbDb.ref("pins/" + currentStudent.uid + "/" + target.chatId).remove().catch(() => {});
-          // Hide existing messages for this user so reopening starts clean
-          const snap = await fbDb.ref("dmMessages/" + target.chatId).once("value");
-          const msgs = snap.val() || {};
-          const updates = {};
-          Object.keys(msgs).forEach((mid) => {
-            updates[`dmMessages/${target.chatId}/${mid}/deletedFor/${currentStudent.uid}`] = true;
-          });
-          if (Object.keys(updates).length > 0) await fbDb.ref().update(updates).catch(() => {});
-          delete myChatThreads[target.peerUid];
-          if (activeChatId === target.chatId) {
-            activeChatId = null;
-            activePeerUid = null;
-            if (activeMsgRef) { try { activeMsgRef.off(); } catch (_) {} activeMsgRef = null; }
-            const msgBox = document.getElementById("msChatMessages");
-            if (msgBox) msgBox.innerHTML = "";
-            if (window.innerWidth < 768) {
-              document.getElementById("msChatMain").classList.add("hidden");
-              document.getElementById("msChatMain").classList.remove("flex");
-              document.getElementById("msChatSidebar").classList.remove("hidden");
-            }
-          }
-          renderChatList();
-          showToast("Chat deleted!", "success");
-        } catch (err) {
-          showToast("Could not delete chat.", "error");
-        }
-      } else if (target.type === "group" && target.chatId !== COMMUNITY_GROUP_ID) {
-        if (!confirm("Leave and delete this group from your chat list?")) return;
-        try {
-          await fbDb.ref(`groups/${target.chatId}/members/${currentStudent.uid}`).remove();
-          await fbDb.ref("pins/" + currentStudent.uid + "/" + target.chatId).remove().catch(() => {});
-          renderChatList();
-          showToast("Group removed from your list!", "success");
-        } catch (err) {
-          showToast("Could not remove group.", "error");
-        }
-      } else {
+      if (target.type === "group" && target.chatId === COMMUNITY_GROUP_ID) {
         showToast("Official Lumina LK channel cannot be deleted.", "info");
+        return;
+      }
+      if (typeof window.luminaConfirmDeleteChat === "function") {
+        window.luminaConfirmDeleteChat(target);
       }
     });
 
@@ -11692,21 +11905,28 @@
       document.getElementById("msCoverCropSaveBtn").addEventListener("click", async () => {
         if (!coverCropImg || !currentStudent) return;
         const out = document.createElement("canvas");
-        out.width = 1200; out.height = 450;
+        out.width = 960; out.height = 360;
         const ctx = out.getContext("2d");
-        const ratio = 1200 / 480;
+        const ratio = 960 / 480;
         const baseScale = Math.max(480 / coverCropImg.width, 180 / coverCropImg.height);
         const s = baseScale * coverZoom * ratio;
         const w = coverCropImg.width * s, h = coverCropImg.height * s;
-        const x = (1200 - w) / 2 + coverOffX * ratio;
-        const y = (450 - h) / 2 + coverOffY * ratio;
+        const x = (960 - w) / 2 + coverOffX * ratio;
+        const y = (360 - h) / 2 + coverOffY * ratio;
         ctx.drawImage(coverCropImg, x, y, w, h);
-        const dataUrl = out.toDataURL("image/jpeg", 0.92);
+        const dataUrl = out.toDataURL("image/jpeg", 0.85);
         document.getElementById("msCoverCropModal").classList.add("hidden");
+        document.getElementById("msCoverCropModal").classList.remove("flex");
         currentStudent.coverUrl = dataUrl;
+        if (allChatUsersMap && currentStudent.uid) {
+          allChatUsersMap[currentStudent.uid] = Object.assign({}, allChatUsersMap[currentStudent.uid] || {}, { coverUrl: dataUrl });
+        }
         saveStoredStudent(currentStudent);
-        if (fbDb) await fbDb.ref("users/" + currentStudent.uid + "/coverUrl").set(dataUrl);
-        showToast("HD Cover photo saved!", "success");
+        try {
+          initFirebaseIfConfigured();
+          if (fbDb) await fbDb.ref("users/" + currentStudent.uid + "/coverUrl").set(dataUrl);
+        } catch (e) {}
+        showToast("Cover photo saved!", "success");
         openSettingsSubModal("account");
       });
     })();
@@ -12115,22 +12335,26 @@
 
       if (activeChatType === "dm") {
         const peerUid = activePeerUid;
-        const readVal = msg.readBy && peerUid ? msg.readBy[peerUid] : null;
-        const delivVal = (msg.deliveredTo && peerUid ? msg.deliveredTo[peerUid] : null) || readVal;
+        const rawRead = msg.readBy && peerUid ? msg.readBy[peerUid] : null;
+        const rawDeliv = msg.deliveredTo && peerUid ? msg.deliveredTo[peerUid] : null;
+        const readTs = (typeof rawRead === "number" && rawRead > 1000000000) ? rawRead : (rawRead ? (msg.ts || null) : null);
+        const delivTs = (typeof rawDeliv === "number" && rawDeliv > 1000000000)
+          ? rawDeliv
+          : (readTs || ((rawDeliv || rawRead || (presenceMap[peerUid] && presenceMap[peerUid].online)) ? (msg.ts || Date.now()) : null));
         cardEl.innerHTML = `
           <div class="px-4 py-3.5 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-              <span class="text-sky-400 font-black text-sm">✓✓</span>
+              <span class="text-[#53bdeb] font-black text-sm">✓✓</span>
               <span class="text-[15px] font-semibold text-white">Read</span>
             </div>
-            <span class="text-sm text-slate-400">${escapeHtml(formatMsgInfoTime(readVal))}</span>
+            <span class="text-sm text-slate-400">${escapeHtml(formatMsgInfoTime(readTs))}</span>
           </div>
           <div class="px-4 py-3.5 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3">
               <span class="text-slate-400 font-bold text-sm">✓✓</span>
               <span class="text-[15px] font-semibold text-white">Delivered</span>
             </div>
-            <span class="text-sm text-slate-400">${escapeHtml(formatMsgInfoTime(delivVal))}</span>
+            <span class="text-sm text-slate-400">${escapeHtml(formatMsgInfoTime(delivTs))}</span>
           </div>
         `;
       } else {
@@ -12394,9 +12618,45 @@
     });
 
     document.getElementById("msActDeleteMeBtn").addEventListener("click", async () => {
-      if (!activeActionMsg || !fbDb || !currentStudent) return;
+      if (!activeActionMsg || !currentStudent) return;
+      const delMsg = activeActionMsg;
+      initFirebaseIfConfigured();
       const base = activeChatType === "group" ? "groupMessages/" + (activeChatId || COMMUNITY_GROUP_ID) : "dmMessages/" + activeChatId;
-      await fbDb.ref(`${base}/${activeActionMsg.id}/deletedFor/${currentStudent.uid}`).set(true);
+      try {
+        if (fbDb) await fbDb.ref(`${base}/${delMsg.id}/deletedFor/${currentStudent.uid}`).set(true);
+      } catch (e) {}
+      if (!delMsg.deletedFor) delMsg.deletedFor = {};
+      delMsg.deletedFor[currentStudent.uid] = true;
+      // Update Chat List preview & timestamp to previous non-deleted message if DM
+      if (activeChatType === "dm" && activePeerUid) {
+        const remaining = (activeMessagesList || []).filter((x) => x && x.id !== delMsg.id && !(x.deletedFor && x.deletedFor[currentStudent.uid]) && !(x.expiresAt && Date.now() >= Number(x.expiresAt)));
+        const prev = remaining.length > 0 ? remaining[remaining.length - 1] : null;
+        let prevPreview = "No messages yet";
+        let prevTs = 0;
+        let prevSender = "";
+        if (prev) {
+          prevTs = prev.ts || Date.now();
+          prevSender = prev.senderUid || "";
+          if (prev.deletedForAll) prevPreview = "This message was deleted";
+          else if (prev.file) prevPreview = prev.file.viewOnce ? "Photo" : (prev.file.fileName || "Media");
+          else prevPreview = (await decryptDmText(prev, activeChatId)) || "Message";
+          prevPreview = String(prevPreview).slice(0, 80);
+        }
+        if (!myChatThreads[activePeerUid]) myChatThreads[activePeerUid] = {};
+        myChatThreads[activePeerUid].lastPreview = prevPreview;
+        myChatThreads[activePeerUid].updatedAt = prevTs;
+        myChatThreads[activePeerUid].lastSenderUid = prevSender;
+        try {
+          if (fbDb) {
+            await fbDb.ref(`userChats/${currentStudent.uid}/${activePeerUid}`).update({
+              lastPreview: prevPreview,
+              updatedAt: prevTs,
+              lastSenderUid: prevSender
+            });
+          }
+        } catch (e) {}
+        renderChatList();
+      }
       document.getElementById("msMsgActionModal").classList.add("hidden");
       showToast("Deleted for you.", "info");
     });
@@ -15107,15 +15367,49 @@
         });
       }
       document.querySelectorAll("[data-disappear-opt]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          if (!activeDisappearTarget || activeDisappearTarget.type !== "dm") return;
+        btn.addEventListener("click", async () => {
+          if (!activeDisappearTarget || activeDisappearTarget.type !== "dm" || !currentStudent) return;
           const val = btn.dataset.disappearOpt;
+          const durMap = { "24h": 24 * 3600 * 1000, "7d": 7 * 24 * 3600 * 1000, "90d": 90 * 24 * 3600 * 1000 };
+          const lblMap = { off: "Off", "24h": "24 Hours", "7d": "7 Days", "90d": "90 Days" };
+          const durationMs = durMap[val] || 0;
+          const cid = activeDisappearTarget.chatId;
           const dMap = getJsonStore(DISAPP_KEY);
-          if (val === "off") delete dMap[activeDisappearTarget.chatId];
-          else dMap[activeDisappearTarget.chatId] = val;
+          if (val === "off") delete dMap[cid];
+          else dMap[cid] = val;
           setJsonStore(DISAPP_KEY, dMap);
+          if (!window.luminaDisappearSettingsMap) window.luminaDisappearSettingsMap = {};
+          const payload = {
+            mode: val,
+            durationMs,
+            label: lblMap[val] || "Off",
+            enabledByUid: currentStudent.uid,
+            enabledByName: currentStudent.name || "Student",
+            updatedAt: Date.now()
+          };
+          if (durationMs > 0) window.luminaDisappearSettingsMap[cid] = payload;
+          else delete window.luminaDisappearSettingsMap[cid];
           document.getElementById("luminaDisappearModal").classList.add("hidden");
-          showToast(`Disappearing messages set to ${val === "off" ? "Off" : val}.`, "success");
+          try {
+            initFirebaseIfConfigured();
+            if (fbDb) {
+              if (durationMs > 0) await fbDb.ref(`dmSettings/${cid}/disappearing`).set(payload);
+              else await fbDb.ref(`dmSettings/${cid}/disappearing`).set({ mode: "off", durationMs: 0, enabledByUid: currentStudent.uid, enabledByName: currentStudent.name || "Student", updatedAt: Date.now() });
+              const noticeTxt = durationMs > 0
+                ? `Disappearing messages turned on by ${currentStudent.name || "Student"} (${lblMap[val]}).`
+                : `Disappearing messages turned off by ${currentStudent.name || "Student"}.`;
+              await fbDb.ref(`dmMessages/${cid}`).push({
+                systemNotice: true,
+                text: noticeTxt,
+                senderUid: currentStudent.uid,
+                senderName: currentStudent.name || "Student",
+                ts: Date.now()
+              });
+            }
+          } catch (e) {}
+          if (typeof renderChatList === "function") renderChatList();
+          if (typeof window.luminaSyncHeaderDisappearBadge === "function") window.luminaSyncHeaderDisappearBadge();
+          showToast(durationMs > 0 ? `Disappearing messages on (${lblMap[val]}).` : "Disappearing messages turned off.", "success");
         });
       });
       const closeDisBtn = document.getElementById("closeDisappearModalBtn");
@@ -17396,23 +17690,27 @@
         if (theme === "wa-dark") document.documentElement.classList.add("lumina-theme-wa-dark");
         else if (theme === "wa-light") document.documentElement.classList.add("lumina-theme-wa-light");
 
+        const sidebar = document.getElementById("msChatSidebar");
         const bgLayer = document.getElementById("msChatListBgLayer");
         const scrim = document.getElementById("msChatListBgScrim");
         if (bgLayer) {
           const img = localStorage.getItem("lumina_chatlist_bg_img_v1") || "";
           const col = localStorage.getItem("lumina_chatlist_bg_color_v1") || "";
-          const op = Math.max(10, Math.min(100, Number(localStorage.getItem("lumina_chatlist_bg_opacity_v1") || 45))) / 100;
+          const op = Math.max(10, Math.min(100, Number(localStorage.getItem("lumina_chatlist_bg_opacity_v1") || 65))) / 100;
           if (img) {
+            if (sidebar) sidebar.classList.add("has-custom-chatlist-bg");
             bgLayer.style.backgroundImage = `url("${img}")`;
-            bgLayer.style.backgroundColor = "";
+            bgLayer.style.backgroundColor = "#0b141a";
             bgLayer.style.opacity = String(op);
             if (scrim) scrim.style.display = "block";
           } else if (col) {
+            if (sidebar) sidebar.classList.add("has-custom-chatlist-bg");
             bgLayer.style.backgroundImage = "";
             bgLayer.style.backgroundColor = col;
             bgLayer.style.opacity = String(op);
             if (scrim) scrim.style.display = "none";
           } else {
+            if (sidebar) sidebar.classList.remove("has-custom-chatlist-bg");
             bgLayer.style.backgroundImage = "";
             bgLayer.style.backgroundColor = "";
             bgLayer.style.opacity = "0";
@@ -17625,6 +17923,504 @@
         }
       }, 300);
     })();
+  
+    // =========================================================================
+    // LUMINA v26 MASTER RUNTIME ENGINE
+    // =========================================================================
+    (function initLuminaV26MasterEngine() {
+      // 1. Universal External URL Opener (Launches real YouTube App / Chrome / Safari on APK, IPA, Windows & Web!)
+      window.luminaOpenExternalUrl = function (rawUrl) {
+        if (!rawUrl) return;
+        const url = String(rawUrl).trim();
+        try {
+          if (window.LuminaAndroid && typeof window.LuminaAndroid.openExternalUrl === "function") {
+            window.LuminaAndroid.openExternalUrl(url);
+            return;
+          }
+          if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.luminaOpenExternal) {
+            window.webkit.messageHandlers.luminaOpenExternal.postMessage({ url });
+            return;
+          }
+          if (window.LuminaWindows && typeof window.LuminaWindows.openExternalUrl === "function") {
+            window.LuminaWindows.openExternalUrl(url);
+            return;
+          }
+        } catch (_) {}
+        window.open(url, "_blank", "noopener,noreferrer");
+      };
+
+      function copyTextReliable(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+        }
+        return Promise.resolve(fallbackCopy(text));
+      }
+      function fallbackCopy(text) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+        } catch (_) {}
+      }
+
+      // 2. VPN YouTube Sign-in Notice Popup (shown when opening YouTube in Lumina Player + button in player header)
+      let currentVpnNoticeUrl = "";
+      window.openLuminaYtVpnNotice = function (ytUrl) {
+        if (!ytUrl) return;
+        currentVpnNoticeUrl = ytUrl;
+        const urlBox = document.getElementById("luminaYtVpnUrlBox");
+        if (urlBox) urlBox.textContent = ytUrl;
+        const m = document.getElementById("luminaYtVpnNoticeModal");
+        if (m) { m.classList.remove("hidden"); m.classList.add("flex"); }
+      };
+      const closeVpnBtn = document.getElementById("closeYtVpnNoticeBtn");
+      if (closeVpnBtn) {
+        closeVpnBtn.addEventListener("click", () => {
+          const m = document.getElementById("luminaYtVpnNoticeModal");
+          if (m) { m.classList.add("hidden"); m.classList.remove("flex"); }
+        });
+      }
+      const vpnCopyBtn = document.getElementById("luminaYtVpnCopyBtn");
+      if (vpnCopyBtn) {
+        vpnCopyBtn.addEventListener("click", () => {
+          if (!currentVpnNoticeUrl) return;
+          copyTextReliable(currentVpnNoticeUrl);
+          showToast("Link Copied! Paste in Chrome or Safari.", "success");
+        });
+      }
+      const vpnOpenBtn = document.getElementById("luminaYtVpnOpenExtBtn");
+      if (vpnOpenBtn) {
+        vpnOpenBtn.addEventListener("click", () => {
+          if (!currentVpnNoticeUrl) return;
+          const m = document.getElementById("luminaYtVpnNoticeModal");
+          if (m) { m.classList.add("hidden"); m.classList.remove("flex"); }
+          window.luminaOpenExternalUrl(currentVpnNoticeUrl);
+        });
+      }
+
+      // Hook openLuminaPlayerV1 to show VPN Notice Popup & add a quick "VPN Notice" button in player header
+      if (typeof window.openLuminaPlayerV1 === "function") {
+        const origOpenLp = window.openLuminaPlayerV1;
+        window.openLuminaPlayerV1 = function (opts) {
+          const res = origOpenLp.apply(this, arguments);
+          try {
+            const ytId = opts && opts.ytId ? String(opts.ytId).trim() : "";
+            if (ytId) {
+              const fullUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(ytId)}`;
+              const hdr = document.getElementById("lpTopHeader");
+              if (hdr && !document.getElementById("lpVpnHelpBtn")) {
+                const b = document.createElement("button");
+                b.id = "lpVpnHelpBtn";
+                b.type = "button";
+                b.className = "px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-[11px] font-extrabold shrink-0 cursor-pointer";
+                b.textContent = "VPN / Sign-in?";
+                b.addEventListener("click", () => window.openLuminaYtVpnNotice(window.__luminaActiveYtUrl || fullUrl));
+                hdr.appendChild(b);
+              }
+              window.__luminaActiveYtUrl = fullUrl;
+              setTimeout(() => window.openLuminaYtVpnNotice(fullUrl), 450);
+            }
+          } catch (_) {}
+          return res;
+        };
+      }
+
+      // 3. "Copy YouTube Recording Link" Buttons -> "Link Copied!" Popup with "Open in YouTube App"
+      let lastCopiedYtUrl = "";
+      document.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-copy-yt-link]");
+        if (!btn) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const url = btn.getAttribute("data-copy-yt-link") || "";
+        if (!url) return;
+        lastCopiedYtUrl = url;
+        copyTextReliable(url);
+        const uEl = document.getElementById("luminaYtCopiedUrlText");
+        if (uEl) uEl.textContent = url;
+        const m = document.getElementById("luminaYtCopiedModal");
+        if (m) { m.classList.remove("hidden"); m.classList.add("flex"); }
+      });
+      const closeCopiedBtn = document.getElementById("closeYtCopiedBtn");
+      if (closeCopiedBtn) {
+        closeCopiedBtn.addEventListener("click", () => {
+          const m = document.getElementById("luminaYtCopiedModal");
+          if (m) { m.classList.add("hidden"); m.classList.remove("flex"); }
+        });
+      }
+      const openYtAppBtn = document.getElementById("luminaYtCopiedOpenAppBtn");
+      if (openYtAppBtn) {
+        openYtAppBtn.addEventListener("click", () => {
+          const m = document.getElementById("luminaYtCopiedModal");
+          if (m) { m.classList.add("hidden"); m.classList.remove("flex"); }
+          if (lastCopiedYtUrl) window.luminaOpenExternalUrl(lastCopiedYtUrl);
+        });
+      }
+
+      // 4. Unified Interactive Wallpaper Cropper (Chat List + Chat Room)
+      let wpImg = null, wpZoom = 1, wpOffX = 0, wpOffY = 0, wpDrag = false, wpSX = 0, wpSY = 0, wpCb = null;
+      function drawWpCrop() {
+        const c = document.getElementById("luminaWpCropCanvas");
+        if (!c || !wpImg) return;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#0b141a";
+        ctx.fillRect(0, 0, c.width, c.height);
+        const baseScale = Math.max(c.width / wpImg.width, c.height / wpImg.height);
+        const s = baseScale * wpZoom;
+        const w = wpImg.width * s, h = wpImg.height * s;
+        const x = (c.width - w) / 2 + wpOffX;
+        const y = (c.height - h) / 2 + wpOffY;
+        ctx.drawImage(wpImg, x, y, w, h);
+      }
+      window.openLuminaWallpaperCropper = function (file, titleText, onSave) {
+        const r = new FileReader();
+        r.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            wpImg = img; wpZoom = 1; wpOffX = 0; wpOffY = 0; wpCb = onSave;
+            const tEl = document.getElementById("luminaWpCropTitle");
+            if (tEl) tEl.textContent = titleText || "Crop Wallpaper";
+            const sl = document.getElementById("luminaWpCropZoomSlider");
+            if (sl) sl.value = "1";
+            drawWpCrop();
+            const m = document.getElementById("luminaWpCropModal");
+            if (m) { m.classList.remove("hidden"); m.classList.add("flex"); }
+          };
+          img.src = r.result;
+        };
+        r.readAsDataURL(file);
+      };
+      const wpStage = document.getElementById("luminaWpCropStage");
+      const wpSlider = document.getElementById("luminaWpCropZoomSlider");
+      if (wpStage && wpSlider) {
+        wpSlider.addEventListener("input", () => { wpZoom = Number(wpSlider.value) || 1; drawWpCrop(); });
+        const startW = (x, y) => { wpDrag = true; wpSX = x - wpOffX; wpSY = y - wpOffY; };
+        const moveW = (x, y) => { if (!wpDrag) return; wpOffX = x - wpSX; wpOffY = y - wpSY; drawWpCrop(); };
+        const endW = () => { wpDrag = false; };
+        wpStage.addEventListener("mousedown", (e) => startW(e.clientX, e.clientY));
+        window.addEventListener("mousemove", (e) => moveW(e.clientX, e.clientY));
+        window.addEventListener("mouseup", endW);
+        wpStage.addEventListener("touchstart", (e) => { if (e.touches[0]) startW(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+        wpStage.addEventListener("touchmove", (e) => { if (e.touches[0]) moveW(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+        wpStage.addEventListener("touchend", endW, { passive: true });
+        document.getElementById("luminaWpCropResetBtn").addEventListener("click", () => { wpZoom = 1; wpOffX = 0; wpOffY = 0; wpSlider.value = "1"; drawWpCrop(); });
+        document.getElementById("luminaWpCropCancelBtn").addEventListener("click", () => {
+          const m = document.getElementById("luminaWpCropModal");
+          if (m) { m.classList.add("hidden"); m.classList.remove("flex"); }
+        });
+        document.getElementById("luminaWpCropSaveBtn").addEventListener("click", () => {
+          if (!wpImg) return;
+          const out = document.createElement("canvas");
+          out.width = 720; out.height = 1280;
+          const ctx = out.getContext("2d");
+          const ratio = 720 / 360;
+          const baseScale = Math.max(360 / wpImg.width, 640 / wpImg.height);
+          const s = baseScale * wpZoom * ratio;
+          const w = wpImg.width * s, h = wpImg.height * s;
+          const x = (720 - w) / 2 + wpOffX * ratio;
+          const y = (1280 - h) / 2 + wpOffY * ratio;
+          ctx.fillStyle = "#0b141a";
+          ctx.fillRect(0, 0, 720, 1280);
+          ctx.drawImage(wpImg, x, y, w, h);
+          const dataUrl = out.toDataURL("image/jpeg", 0.8);
+          const m = document.getElementById("luminaWpCropModal");
+          if (m) { m.classList.add("hidden"); m.classList.remove("flex"); }
+          if (typeof wpCb === "function") wpCb(dataUrl);
+        });
+      }
+
+      // 5. Custom In-App Delete Chat Confirmation Modal (100% iOS WKWebView safe)
+      let pendingDelChatTarget = null;
+      window.luminaConfirmDeleteChat = function (target) {
+        pendingDelChatTarget = target;
+        const tEl = document.getElementById("luminaDelChatTitle");
+        const mEl = document.getElementById("luminaDelChatMsg");
+        if (tEl) tEl.textContent = target.type === "group" ? "Leave & Delete Group?" : "Delete Chat?";
+        if (mEl) mEl.textContent = target.type === "group"
+          ? "You will leave this group and remove it from your chat list."
+          : "This conversation and its messages will be deleted from your chat list.";
+        const modal = document.getElementById("luminaDeleteChatConfirmModal");
+        if (modal) { modal.classList.remove("hidden"); modal.classList.add("flex"); }
+      };
+      const delCancelBtn = document.getElementById("luminaDelChatCancelBtn");
+      if (delCancelBtn) {
+        delCancelBtn.addEventListener("click", () => {
+          pendingDelChatTarget = null;
+          const modal = document.getElementById("luminaDeleteChatConfirmModal");
+          if (modal) { modal.classList.add("hidden"); modal.classList.remove("flex"); }
+        });
+      }
+      const delOkBtn = document.getElementById("luminaDelChatOkBtn");
+      if (delOkBtn) {
+        delOkBtn.addEventListener("click", async () => {
+          const target = pendingDelChatTarget;
+          pendingDelChatTarget = null;
+          const modal = document.getElementById("luminaDeleteChatConfirmModal");
+          if (modal) { modal.classList.add("hidden"); modal.classList.remove("flex"); }
+          if (!target || !currentStudent) return;
+          initFirebaseIfConfigured();
+          if (target.type === "dm" && target.peerUid) {
+            delete myChatThreads[target.peerUid];
+            delete myPinsMap[target.chatId];
+            if (activeChatId === target.chatId) {
+              activeChatId = null; activePeerUid = null;
+              if (activeMsgRef) { try { activeMsgRef.off(); } catch (_) {} activeMsgRef = null; }
+              const msgBox = document.getElementById("msChatMessages");
+              if (msgBox) msgBox.innerHTML = "";
+              if (window.innerWidth < 768) {
+                document.getElementById("msChatMain").classList.add("hidden");
+                document.getElementById("msChatMain").classList.remove("flex");
+                document.getElementById("msChatSidebar").classList.remove("hidden");
+              }
+            }
+            renderChatList();
+            showToast("Chat deleted!", "success");
+            try {
+              if (fbDb) {
+                await fbDb.ref("userChats/" + currentStudent.uid + "/" + target.peerUid).remove();
+                await fbDb.ref("pins/" + currentStudent.uid + "/" + target.chatId).remove().catch(() => {});
+                const snap = await fbDb.ref("dmMessages/" + target.chatId).once("value");
+                const msgs = snap.val() || {};
+                const updates = {};
+                Object.keys(msgs).forEach((mid) => { updates[`dmMessages/${target.chatId}/${mid}/deletedFor/${currentStudent.uid}`] = true; });
+                if (Object.keys(updates).length > 0) await fbDb.ref().update(updates).catch(() => {});
+              }
+            } catch (_) {}
+          } else if (target.type === "group" && target.chatId !== COMMUNITY_GROUP_ID) {
+            if (allGroupsMap[target.chatId] && allGroupsMap[target.chatId].members) delete allGroupsMap[target.chatId].members[currentStudent.uid];
+            delete myPinsMap[target.chatId];
+            renderChatList();
+            showToast("Group removed!", "success");
+            try {
+              if (fbDb) {
+                await fbDb.ref(`groups/${target.chatId}/members/${currentStudent.uid}`).remove();
+                await fbDb.ref("pins/" + currentStudent.uid + "/" + target.chatId).remove().catch(() => {});
+              }
+            } catch (_) {}
+          }
+        });
+      }
+
+      // 6. Real-Time Shared Disappearing Messages Sync (Both Sides!) + Header DP Badge + Outgoing expiresAt
+      window.luminaDisappearSettingsMap = {};
+      window.luminaSyncHeaderDisappearBadge = function () {
+        const badge = document.getElementById("msChatHeaderDisappearBadge");
+        if (!badge) return;
+        const on = Boolean(activeChatType === "dm" && activeChatId && window.luminaDisappearSettingsMap[activeChatId] && window.luminaDisappearSettingsMap[activeChatId].durationMs > 0);
+        badge.classList.toggle("hidden", !on);
+      };
+      let v26FbWired = false;
+      setInterval(() => {
+        if (v26FbWired || !fbDb || !currentStudent || !currentStudent.uid) return;
+        v26FbWired = true;
+        // Sync dmSettings (disappearing) for all DMs
+        fbDb.ref("dmSettings").on("value", (snap) => {
+          const all = snap.val() || {};
+          const next = {};
+          const localDis = {};
+          Object.keys(all).forEach((cid) => {
+            if (all[cid] && all[cid].disappearing && Number(all[cid].disappearing.durationMs) > 0) {
+              next[cid] = all[cid].disappearing;
+              localDis[cid] = all[cid].disappearing.mode || "24h";
+            }
+          });
+          window.luminaDisappearSettingsMap = next;
+          try { localStorage.setItem("lumina_disappear_v1", JSON.stringify(localDis)); } catch (_) {}
+          window.luminaSyncHeaderDisappearBadge();
+          if (typeof renderChatList === "function") renderChatList();
+        });
+        // Sync popupState from Firebase so 7-day WA timer & web A2HS/Push dismissal persist across devices
+        fbDb.ref(`users/${currentStudent.uid}/popupState`).once("value", (s) => {
+          const st = s.val();
+          if (!st) return;
+          if (st.a2hsDone) try { localStorage.setItem("lumina_install_done_v1", "1"); } catch (_) {}
+          if (st.pushDone) try { localStorage.setItem("lumina_notif_done_v1", "1"); } catch (_) {}
+          if (st.lastWaPopupTs) {
+            const cur = Number(localStorage.getItem("lumina_wa_last_shown_ts_v2") || 0);
+            if (Number(st.lastWaPopupTs) > cur) {
+              try { localStorage.setItem("lumina_wa_last_shown_ts_v2", String(st.lastWaPopupTs)); } catch (_) {}
+            }
+          }
+        });
+        // Auto-stamp expiresAt on any newly pushed DM message if disappearing is ON
+        fbDb.ref("dmMessages").on("child_changed", (roomSnap) => {
+          const cid = roomSnap.key;
+          const dis = window.luminaDisappearSettingsMap[cid];
+          if (!dis || !dis.durationMs) return;
+          const msgs = roomSnap.val() || {};
+          const keys = Object.keys(msgs).slice(-3);
+          keys.forEach((mid) => {
+            const m = msgs[mid];
+            if (m && !m.systemNotice && !m.expiresAt && m.senderUid === currentStudent.uid) {
+              fbDb.ref(`dmMessages/${cid}/${mid}/expiresAt`).set((m.ts || Date.now()) + Number(dis.durationMs)).catch(() => {});
+            }
+          });
+        });
+      }, 1500);
+
+      // Keep header badge synced whenever active chat changes
+      if (typeof updateActiveChatHeaderStatus === "function") {
+        const origHdrStatus = updateActiveChatHeaderStatus;
+        updateActiveChatHeaderStatus = function () {
+          origHdrStatus.apply(this, arguments);
+          window.luminaSyncHeaderDisappearBadge();
+        };
+      }
+
+      // 7. Smooth Side-Entry Scroll Animations for Chat Messages & Chat List (Disabled in No-Lag Mode!)
+      function setupScrollAnimations() {
+        const msgBox = document.getElementById("msChatMessages");
+        const chatList = document.getElementById("msChatList");
+        if (msgBox && "IntersectionObserver" in window) {
+          const msgObs = new IntersectionObserver((entries) => {
+            if (document.body.classList.contains("lumina-reduce-motion")) return;
+            entries.forEach((en) => {
+              if (!en.isIntersecting) return;
+              const el = en.target;
+              if (el.dataset.luminaAnimDone) return;
+              el.dataset.luminaAnimDone = "1";
+              const isRight = el.classList.contains("justify-end");
+              el.classList.remove("lumina-msg-anim-pending-r", "lumina-msg-anim-pending-l");
+              el.classList.add(isRight ? "lumina-msg-anim-in-r" : "lumina-msg-anim-in-l");
+              msgObs.unobserve(el);
+            });
+          }, { root: msgBox, threshold: 0.05 });
+
+          const mMut = new MutationObserver(() => {
+            if (document.body.classList.contains("lumina-reduce-motion")) return;
+            msgBox.querySelectorAll(":scope > div").forEach((row) => {
+              if (row.dataset.luminaObserved) return;
+              row.dataset.luminaObserved = "1";
+              if (row.classList.contains("justify-end") || row.classList.contains("justify-start")) {
+                msgObs.observe(row);
+              }
+            });
+          });
+          mMut.observe(msgBox, { childList: true });
+        }
+        if (chatList && "IntersectionObserver" in window) {
+          const rowObs = new IntersectionObserver((entries) => {
+            if (document.body.classList.contains("lumina-reduce-motion")) return;
+            entries.forEach((en) => {
+              if (!en.isIntersecting) return;
+              const el = en.target;
+              if (el.dataset.luminaRowAnim) return;
+              el.dataset.luminaRowAnim = "1";
+              el.classList.add("lumina-row-anim-in");
+              rowObs.unobserve(el);
+            });
+          }, { root: chatList, threshold: 0.05 });
+
+          const lMut = new MutationObserver(() => {
+            if (document.body.classList.contains("lumina-reduce-motion")) return;
+            chatList.querySelectorAll(":scope > button").forEach((btn) => {
+              if (btn.dataset.luminaRowObs) return;
+              btn.dataset.luminaRowObs = "1";
+              rowObs.observe(btn);
+            });
+          });
+          lMut.observe(chatList, { childList: true });
+        }
+      }
+      setupScrollAnimations();
+    })();
+
   </script>
+
+    <!-- v26: VPN YouTube Sign-in Notice Modal -->
+    <div id="luminaYtVpnNoticeModal" class="fixed inset-0 z-[220] hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+      <div class="w-full max-w-sm rounded-3xl bg-[#111b21] border border-white/15 shadow-2xl overflow-hidden text-white relative">
+        <div class="flex items-center justify-between px-4 py-3 border-b border-white/10 bg-[#0b141a]">
+          <div class="flex items-center gap-2">
+            <svg class="w-4 h-4 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <span class="text-xs font-extrabold tracking-wide uppercase text-amber-300">VPN / Sign-in Notice</span>
+          </div>
+          <button id="closeYtVpnNoticeBtn" type="button" aria-label="Close" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div class="p-4 space-y-3 max-h-[82vh] overflow-y-auto">
+          <div class="rounded-2xl overflow-hidden border border-white/15 bg-black">
+            <img src="data:image/jpeg;base64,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" alt="YouTube Sign in to confirm you're not a bot" class="w-full max-h-52 object-contain mx-auto bg-black" />
+          </div>
+          <p class="text-[13px] leading-relaxed text-slate-100 font-medium">
+            ඔබ VPN ක්‍රමයක් භාවිතා කරන්නේනම් මෙම YouTube Recording එක නැරඹිය නොහැකි වන අතර පහල ඇති <strong>Copy Link</strong> බොත්තම ඔබා Chrome හෝ Safari හෝ වෙනත් Browser ඇප් එකකින් ඕපන් කර නරඹන්න.
+          </p>
+          <div class="px-3 py-2 rounded-xl bg-black/50 border border-white/10 text-[11px] text-emerald-300 font-mono break-all select-all" id="luminaYtVpnUrlBox"></div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button id="luminaYtVpnCopyBtn" type="button" class="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer transition">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span>Copy Link</span>
+            </button>
+            <button id="luminaYtVpnOpenExtBtn" type="button" class="py-2.5 px-3 rounded-xl bg-[#00a884] hover:bg-emerald-400 text-slate-950 text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer transition">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              <span>Open in YT / Browser</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- v26: Link Copied! + Open in YouTube App Popup -->
+    <div id="luminaYtCopiedModal" class="fixed inset-0 z-[225] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+      <div class="w-full max-w-xs rounded-3xl bg-[#111b21] border border-white/15 shadow-2xl p-5 text-center space-y-3.5 text-white relative">
+        <button id="closeYtCopiedBtn" type="button" aria-label="Close" class="absolute top-3 right-3 w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center cursor-pointer">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+        <div class="w-12 h-12 mx-auto rounded-full bg-[#00a884]/20 border border-[#00a884]/50 text-[#00a884] flex items-center justify-center">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <h3 class="text-base font-extrabold text-white">Link Copied!</h3>
+        <div id="luminaYtCopiedUrlText" class="px-2.5 py-1.5 rounded-xl bg-black/45 border border-white/10 text-[11px] text-slate-300 font-mono break-all"></div>
+        <button id="luminaYtCopiedOpenAppBtn" type="button" class="w-full py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-extrabold flex items-center justify-center gap-2 cursor-pointer transition shadow-lg">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+          <span>Open in YouTube App</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- v26: Interactive Wallpaper Cropper Modal (Chat List & Chat Room) -->
+    <div id="luminaWpCropModal" class="fixed inset-0 z-[210] hidden items-center justify-center p-4 bg-black/92 backdrop-blur-xl">
+      <div class="w-full max-w-sm rounded-3xl bg-[#111b21] border border-white/15 p-5 space-y-4 text-white shadow-2xl">
+        <div class="flex items-center justify-between">
+          <h3 id="luminaWpCropTitle" class="text-sm font-extrabold">Crop Wallpaper</h3>
+          <button id="luminaWpCropCancelBtn" type="button" class="w-8 h-8 rounded-full bg-white/10 text-slate-200 flex items-center justify-center cursor-pointer">✕</button>
+        </div>
+        <div id="luminaWpCropStage" class="relative mx-auto w-[216px] h-[384px] rounded-2xl overflow-hidden border-2 border-[#00a884] bg-black touch-none cursor-grab shadow-xl">
+          <canvas id="luminaWpCropCanvas" width="360" height="640" class="w-full h-full"></canvas>
+        </div>
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-[11px] font-bold text-slate-300">
+            <span>Drag to position</span><span>Zoom</span>
+          </div>
+          <input id="luminaWpCropZoomSlider" type="range" min="1" max="3" step="0.02" value="1" class="w-full accent-[#00a884]" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="luminaWpCropResetBtn" type="button" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-extrabold cursor-pointer">Reset</button>
+          <button id="luminaWpCropSaveBtn" type="button" class="py-2.5 rounded-xl bg-[#00a884] hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer">Apply Wallpaper</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- v26: Custom In-App Delete Chat Confirmation Modal (100% iOS WKWebView safe) -->
+    <div id="luminaDeleteChatConfirmModal" class="fixed inset-0 z-[215] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+      <div class="w-full max-w-xs rounded-3xl bg-[#111b21] border border-white/15 p-5 space-y-4 text-white shadow-2xl">
+        <div class="space-y-1.5">
+          <h3 id="luminaDelChatTitle" class="text-base font-extrabold text-white">Delete Chat?</h3>
+          <p id="luminaDelChatMsg" class="text-xs text-slate-300 leading-relaxed">This will remove the conversation from your chat list.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="luminaDelChatCancelBtn" type="button" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-extrabold text-slate-200 cursor-pointer">Cancel</button>
+          <button id="luminaDelChatOkBtn" type="button" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-extrabold text-white cursor-pointer">Delete</button>
+        </div>
+      </div>
+    </div>
+
 </body>
 </html>
