@@ -1,0 +1,283 @@
+name: Build Lumina Windows App
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_url:
+        description: 'Live Lumina Website URL'
+        required: false
+        default: 'https://exreixyfreefire-creator.github.io/mindsparkchat/'
+      version_name:
+        description: 'Windows App Version (e.g., 1.0.1)'
+        required: false
+        default: '1.0.1'
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Set up Python (Icon Generator)
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Generate Lumina Windows Electron Project
+        shell: pwsh
+        env:
+          APP_URL: ${{ github.event.inputs.app_url || 'https://exreixyfreefire-creator.github.io/mindsparkchat/' }}
+          VERSION_NAME: ${{ github.event.inputs.version_name || '1.0.1' }}
+        run: |
+          New-Item -ItemType Directory -Force -Path "win-app/assets" | Out-Null
+
+          python -m pip install --quiet pillow
+          @'
+          from PIL import Image, ImageDraw
+          import os
+          os.makedirs("win-app/assets", exist_ok=True)
+          if os.path.exists("lumina-icon.png"):
+              img = Image.open("lumina-icon.png").convert("RGBA")
+          else:
+              img = Image.new("RGBA", (256, 256), (11, 20, 26, 255))
+              d = ImageDraw.Draw(img)
+              d.ellipse((24, 24, 232, 232), fill=(0, 168, 132, 255))
+          img.resize((256, 256), Image.LANCZOS).save("win-app/assets/icon.png")
+          img.save("win-app/assets/icon.ico", format="ICO", sizes=[(16,16),(32,32),(48,48),(64,64),(128,128),(256,256)])
+          print("Generated win-app/assets/icon.png and icon.ico")
+          '@ | python -
+
+          @"
+          {
+            "name": "lumina-desktop",
+            "productName": "Lumina",
+            "version": "$env:VERSION_NAME",
+            "description": "Lumina — Sri Lanka A/L Hub & Encrypted Messenger",
+            "main": "main.js",
+            "scripts": {
+              "dist": "electron-builder --win nsis portable"
+            },
+            "devDependencies": {
+              "electron": "^33.2.0",
+              "electron-builder": "^25.1.8"
+            },
+            "build": {
+              "appId": "lk.lumina.desktop",
+              "productName": "Lumina",
+              "directories": {
+                "output": "dist"
+              },
+              "win": {
+                "icon": "assets/icon.ico",
+                "target": [
+                  { "target": "nsis", "arch": ["x64"] },
+                  { "target": "portable", "arch": ["x64"] }
+                ]
+              },
+              "nsis": {
+                "oneClick": false,
+                "allowToChangeInstallationDirectory": true,
+                "createDesktopShortcut": true,
+                "createStartMenuShortcut": true,
+                "shortcutName": "Lumina"
+              },
+              "portable": {
+                "artifactName": "Lumina-Portable-\${version}.exe"
+              }
+            }
+          }
+          "@ | Set-Content -Path "win-app/package.json" -Encoding UTF8
+
+          @'
+          const { contextBridge, ipcRenderer } = require('electron');
+
+          contextBridge.exposeInMainWorld('__LUMINA_NATIVE_PLATFORM__', 'windows');
+          contextBridge.exposeInMainWorld('LUMINA_NATIVE_APP', true);
+          contextBridge.exposeInMainWorld('LuminaWindows', {
+            showNotification: (title, body, chatId, chatType, avatarUrl) => {
+              ipcRenderer.send('lumina-notify', {
+                title: String(title || 'Lumina'),
+                body: String(body || ''),
+                chatId: String(chatId || ''),
+                chatType: String(chatType || 'dm'),
+                avatarUrl: String(avatarUrl || '')
+              });
+            },
+            openExternalUrl: (url) => {
+              ipcRenderer.send('lumina-open-external', String(url || ''));
+            }
+          });
+          '@ | Set-Content -Path "win-app/preload.js" -Encoding UTF8
+
+          @'
+          const { app, BrowserWindow, ipcMain, Notification, Tray, Menu, nativeImage, shell } = require('electron');
+          const path = require('path');
+          const https = require('https');
+          const http = require('http');
+
+          const APP_URL = '__APP_URL_PLACEHOLDER__';
+          app.setAppUserModelId('lk.lumina.desktop');
+
+          let mainWindow = null;
+          let tray = null;
+          let isQuitting = false;
+
+          const gotLock = app.requestSingleInstanceLock();
+          if (!gotLock) {
+            app.quit();
+          } else {
+            app.on('second-instance', () => {
+              if (mainWindow) {
+                if (mainWindow.isMinimized()) mainWindow.restore();
+                mainWindow.show();
+                mainWindow.focus();
+              }
+            });
+          }
+
+          function fetchImageBuffer(urlStr, redirects = 0) {
+            return new Promise((resolve) => {
+              if (!urlStr || redirects > 3) return resolve(null);
+              if (urlStr.startsWith('data:image')) {
+                try {
+                  const idx = urlStr.indexOf(',');
+                  if (idx > 0) return resolve(Buffer.from(urlStr.slice(idx + 1), 'base64'));
+                } catch {}
+                return resolve(null);
+              }
+              if (!urlStr.startsWith('http://') && !urlStr.startsWith('https://')) return resolve(null);
+              const client = urlStr.startsWith('https://') ? https : http;
+              const req = client.get(urlStr, { timeout: 5000, headers: { 'User-Agent': 'LuminaDesktop/1.0' } }, (res) => {
+                if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
+                  res.resume();
+                  return resolve(fetchImageBuffer(res.headers.location, redirects + 1));
+                }
+                if (res.statusCode !== 200) { res.resume(); return resolve(null); }
+                const chunks = [];
+                res.on('data', (c) => chunks.push(c));
+                res.on('end', () => resolve(Buffer.concat(chunks)));
+              });
+              req.on('error', () => resolve(null));
+              req.on('timeout', () => { req.destroy(); resolve(null); });
+            });
+          }
+
+          function createWindow() {
+            const iconPath = path.join(__dirname, 'assets', 'icon.png');
+            mainWindow = new BrowserWindow({
+              width: 1200,
+              height: 800,
+              minWidth: 420,
+              minHeight: 620,
+              title: 'Lumina',
+              icon: iconPath,
+              backgroundColor: '#0b141a',
+              autoHideMenuBar: true,
+              webPreferences: {
+                preload: path.join(__dirname, 'preload.js'),
+                contextIsolation: true,
+                nodeIntegration: false,
+                sandbox: false
+              }
+            });
+
+            mainWindow.loadURL(APP_URL);
+
+            mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+              if (url.includes('firebaseapp.com') || url.includes('accounts.google.com') || url.includes('exreixyfreefire-creator.github.io')) {
+                return { action: 'allow' };
+              }
+              shell.openExternal(url);
+              return { action: 'deny' };
+            });
+
+            mainWindow.on('close', (e) => {
+              if (!isQuitting) {
+                e.preventDefault();
+                mainWindow.hide();
+              }
+            });
+
+            tray = new Tray(iconPath);
+            tray.setToolTip('Lumina — Running in background for notifications');
+            tray.setContextMenu(Menu.buildFromTemplate([
+              { label: 'Open Lumina', click: () => { mainWindow.show(); mainWindow.focus(); } },
+              { type: 'separator' },
+              { label: 'Quit Lumina', click: () => { isQuitting = true; app.quit(); } }
+            ]));
+            tray.on('click', () => {
+              if (mainWindow.isVisible()) mainWindow.focus();
+              else { mainWindow.show(); mainWindow.focus(); }
+            });
+          }
+
+          ipcMain.on('lumina-open-external', (_event, url) => {
+            if (typeof url === 'string' && /^https?:\/\//i.test(url)) {
+              shell.openExternal(url).catch(() => {});
+            }
+          });
+
+          ipcMain.on('lumina-notify', async (_event, payload) => {
+            try {
+              const fallbackIcon = path.join(__dirname, 'assets', 'icon.png');
+              let iconImg = nativeImage.createFromPath(fallbackIcon);
+              const buf = await fetchImageBuffer(payload.avatarUrl);
+              if (buf && buf.length > 0) {
+                const candidate = nativeImage.createFromBuffer(buf);
+                if (!candidate.isEmpty()) {
+                  iconImg = candidate.resize({ width: 128, height: 128 });
+                }
+              }
+              const n = new Notification({
+                title: payload.title || 'Lumina',
+                body: payload.body || '',
+                icon: iconImg,
+                silent: false
+              });
+              n.on('click', () => {
+                if (mainWindow) {
+                  if (mainWindow.isMinimized()) mainWindow.restore();
+                  mainWindow.show();
+                  mainWindow.focus();
+                  if (payload.chatId) {
+                    const safeId = JSON.stringify(payload.chatId);
+                    const safeType = JSON.stringify(payload.chatType || 'dm');
+                    mainWindow.webContents.executeJavaScript(
+                      `window.luminaOpenChatFromNative && window.luminaOpenChatFromNative(${safeId}, ${safeType});`
+                    ).catch(() => {});
+                  }
+                }
+              });
+              n.show();
+            } catch {}
+          });
+
+          app.whenReady().then(createWindow);
+          app.on('before-quit', () => { isQuitting = true; });
+          app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); else mainWindow.show(); });
+          '@ | Set-Content -Path "win-app/main.js" -Encoding UTF8
+
+          (Get-Content "win-app/main.js" -Raw).Replace('__APP_URL_PLACEHOLDER__', $env:APP_URL) | Set-Content "win-app/main.js" -Encoding UTF8
+
+      - name: Install Dependencies & Build Windows Installer + Portable EXE
+        working-directory: win-app
+        shell: pwsh
+        run: |
+          npm install
+          npm run dist
+          Get-ChildItem dist
+
+      - name: Upload Lumina Windows App Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Lumina-Windows-App
+          path: |
+            win-app/dist/*.exe
+          retention-days: 30
