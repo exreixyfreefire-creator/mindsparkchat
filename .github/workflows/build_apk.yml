@@ -8,13 +8,13 @@ on:
         required: false
         default: 'https://exreixyfreefire-creator.github.io/mindsparkchat/'
       version_name:
-        description: 'App Version Name (e.g., 1.0.6)'
+        description: 'App Version Name (e.g., 1.0.7)'
         required: false
-        default: '1.0.6'
+        default: '1.0.7'
       version_code:
         description: 'App Version Code (integer, increment for updates)'
         required: false
-        default: '7'
+        default: '8'
 
 jobs:
   build-apk:
@@ -25,7 +25,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -38,8 +38,8 @@ jobs:
       - name: Generate Native Android Project (Lumina)
         env:
           APP_URL: ${{ github.event.inputs.app_url || 'https://exreixyfreefire-creator.github.io/mindsparkchat/' }}
-          VERSION_NAME: ${{ github.event.inputs.version_name || '1.0.6' }}
-          VERSION_CODE: ${{ github.event.inputs.version_code || '7' }}
+          VERSION_NAME: ${{ github.event.inputs.version_name || '1.0.7' }}
+          VERSION_CODE: ${{ github.event.inputs.version_code || '8' }}
           ADI_SNIPPET: ${{ secrets.ADI_REGISTRATION_SNIPPET }}
         run: |
           mkdir -p android-app/app/src/main/java/lk/lumina/app
@@ -430,7 +430,7 @@ jobs:
                       val rawBmp = if (avatarUrl.startsWith("data:image")) {
                           val comma = avatarUrl.indexOf(',')
                           if (comma > 0) {
-                              val cleanB64 = avatarUrl.substring(comma + 1).replace("\s".toRegex(), "")
+                              val cleanB64 = avatarUrl.substring(comma + 1).replace(Regex("\\s+"), "")
                               val bytes = Base64.decode(cleanB64, Base64.DEFAULT)
                               BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
                           } else null
@@ -637,6 +637,10 @@ jobs:
                   webView.webViewClient = object : WebViewClient() {
                       override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
                           super.onPageStarted(view, url, favicon)
+                          view?.evaluateJavascript("window.__LUMINA_NATIVE_PLATFORM__='android';window.LUMINA_NATIVE_APP=true;", null)
+                      }
+                      override fun onPageFinished(view: WebView?, url: String?) {
+                          super.onPageFinished(view, url)
                           view?.evaluateJavascript("window.__LUMINA_NATIVE_PLATFORM__='android';window.LUMINA_NATIVE_APP=true;", null)
                       }
                       override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: WebResourceError?) {
