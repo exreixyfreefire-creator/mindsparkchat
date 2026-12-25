@@ -74,7 +74,7 @@ jobs:
               "name": "lumina-desktop",
               "productName": "LUMINA Edu LK",
               "version": version,
-              "description": "LUMINA Edu LK - Sri Lanka A/L Hub & Encrypted Messenger",
+              "description": "LUMINA Edu LK - Sri Lanka A/L Study Hub and Encrypted Messenger",
               "main": "main.js",
               "scripts": {
                   "dist": "electron-builder --win appx nsis portable"
