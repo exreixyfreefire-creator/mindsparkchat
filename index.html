@@ -410,6 +410,123 @@
       animation: msTelegramEmojiBounce 0.55s cubic-bezier(0.22, 1, 0.36, 1) both, msTelegramEmojiFloat 2.4s ease-in-out 0.6s infinite;
       filter: drop-shadow(0 6px 14px rgba(0,0,0,0.45));
     }
+
+    /* ===== LUMINA v25 WHATSAPP-GRADE UI, THEMES & CUSTOM CHAT LIST WALLPAPER ===== */
+    .lumina-theme-wa-dark #msChatOverlay,
+    .lumina-theme-wa-dark #msChatSidebar,
+    .lumina-theme-wa-dark #msChatMain {
+      background: #0b141a !important;
+      color: #e9edef !important;
+    }
+    .lumina-theme-wa-dark #msChatSidebar .lg-pane,
+    .lumina-theme-wa-dark #msChatMain .lg-pane {
+      background: #111b21 !important;
+      backdrop-filter: none !important;
+      border-color: rgba(255,255,255,0.08) !important;
+    }
+    .lumina-theme-wa-light #msChatOverlay,
+    .lumina-theme-wa-light #msChatSidebar {
+      background: #ffffff !important;
+      color: #111b21 !important;
+    }
+    .lumina-theme-wa-light #msChatMain {
+      background: #efeae2 !important;
+      color: #111b21 !important;
+    }
+    .lumina-theme-wa-light #msChatSidebar .lg-pane,
+    .lumina-theme-wa-light #msChatMain .lg-pane {
+      background: #f0f2f5 !important;
+      backdrop-filter: none !important;
+      color: #111b21 !important;
+      border-color: rgba(17,27,33,0.10) !important;
+    }
+    .lumina-theme-wa-light #msChatSidebar .text-white,
+    .lumina-theme-wa-light #msChatMain .text-white {
+      color: #111b21 !important;
+    }
+    .lumina-theme-wa-light #msChatSidebar .text-slate-400,
+    .lumina-theme-wa-light #msChatSidebar .text-slate-300,
+    .lumina-theme-wa-light #msChatMain .text-slate-300,
+    .lumina-theme-wa-light #msChatMain .text-slate-400 {
+      color: #54656f !important;
+    }
+    .lumina-theme-wa-light #msChatSearchInput,
+    .lumina-theme-wa-light #msChatMsgInput {
+      background: #ffffff !important;
+      color: #111b21 !important;
+      border-color: rgba(17,27,33,0.15) !important;
+    }
+    .lumina-theme-wa-light #msChatList button {
+      border-color: rgba(17,27,33,0.08) !important;
+    }
+    .lumina-theme-wa-light .wa-bubble-them {
+      background: #ffffff !important;
+      color: #111b21 !important;
+      border-color: rgba(17,27,33,0.08) !important;
+    }
+    .lumina-theme-wa-light .wa-bubble-me {
+      background: #d9fdd3 !important;
+      color: #111b21 !important;
+    }
+    /* WhatsApp Dark Chat Bubbles */
+    .wa-bubble-me {
+      background: #005c4b !important;
+      color: #e9edef !important;
+      border: none !important;
+    }
+    .wa-bubble-them {
+      background: #202c33 !important;
+      color: #e9edef !important;
+      border: 1px solid rgba(255,255,255,0.05) !important;
+    }
+    /* Chat List Custom Background Layer (never hurts readability) */
+    #msChatSidebar { position: relative; }
+    #msChatListBgLayer {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-size: cover;
+      background-position: center;
+      transition: opacity 0.2s ease;
+    }
+    #msChatListBgScrim {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: rgba(11, 20, 26, 0.55);
+      display: none;
+    }
+    .lumina-theme-wa-light #msChatListBgScrim {
+      background: rgba(255, 255, 255, 0.65);
+    }
+    #msChatSidebar > *:not(#msChatListBgLayer):not(#msChatListBgScrim) {
+      position: relative;
+      z-index: 1;
+    }
+    @keyframes luminaStarJump {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(0, 168, 132, 0); }
+      35% { box-shadow: 0 0 0 4px rgba(0, 168, 132, 0.75); }
+    }
+    .lumina-star-jump-flash {
+      animation: luminaStarJump 1.6s ease-out 2;
+      border-radius: 16px;
+    }
+    /* Fullscreen native app modals */
+    .lumina-fs-modal {
+      padding: 0 !important;
+      background: #0b141a !important;
+    }
+    .lumina-fs-modal > div {
+      width: 100% !important;
+      max-width: 100% !important;
+      height: 100% !important;
+      max-height: 100% !important;
+      border-radius: 0 !important;
+      border: none !important;
+      background: #0b141a !important;
+    }
   </style>
   <style id="adminCustomCssTag"></style>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
@@ -1181,6 +1298,7 @@
 
       <!-- LEFT PANE: LUMINA TABS (Chats / Updates / Contacts / Settings) -->
       <aside id="msChatSidebar" class="w-full md:w-80 lg:w-96 shrink-0 flex flex-col lg-pane border-r border-white/10 min-h-0 relative">
+          <div id="msChatListBgLayer"></div><div id="msChatListBgScrim"></div>
         <!-- Top Header -->
         <div class="px-4 pt-3.5 pb-2.5 border-b border-white/10 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2.5 min-w-0">
@@ -1224,12 +1342,21 @@
             <div id="msNotesRow" class="flex items-end gap-3 overflow-x-auto no-scrollbar pt-6 pb-1"></div>
           </div>
           <div id="msChatVaultBar" class="px-3 pb-1.5 flex items-center gap-2">
-            <button id="msOpenArchivedBtn" type="button" class="hidden flex-1 py-1.5 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-bold text-slate-300 flex items-center justify-between cursor-pointer">
-              <span>📦 Archived</span><span id="msArchivedCountBadge" class="px-1.5 py-0.5 rounded-full bg-white/10 text-[10px]">0</span>
+            <button id="msOpenArchivedBtn" type="button" class="hidden w-full py-2 px-3 rounded-xl bg-white/[0.06] hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-200 flex items-center justify-between cursor-pointer transition">
+              <span class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>
+                <span>Archived</span>
+              </span>
+              <span id="msArchivedCountBadge" class="px-2 py-0.5 rounded-full bg-white/10 text-[10px] font-bold">0</span>
             </button>
-            <button id="msOpenStarredBtn" type="button" title="Starred Messages" class="py-1.5 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/30 text-[11px] font-bold text-amber-300 cursor-pointer">⭐ Starred</button>
           </div>
-          <div id="msChatList" class="flex-1 overflow-y-auto ms-chat-scroll px-2 pb-24 space-y-1"></div>
+          <div id="msPullHiddenHint" class="hidden px-3 pb-1.5">
+            <div class="w-full py-1.5 px-3 rounded-xl bg-white/[0.06] border border-white/10 text-[11px] font-semibold text-slate-300 flex items-center justify-center gap-2">
+              <svg class="w-3.5 h-3.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span>Pull down once more for Hidden Chats</span>
+            </div>
+          </div>
+          <div id="msChatList" class="flex-1 overflow-y-auto ms-chat-scroll px-2 pb-24 space-y-0.5"></div>
         </div>
 
         <!-- TAB 2: UPDATES / STATUS -->
@@ -1273,36 +1400,49 @@
             </button>
           </div>
 
-          <div class="rounded-2xl bg-slate-900/75 border border-white/10 divide-y divide-white/10 overflow-hidden">
-            <button type="button" data-lumina-set="account" class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-white/5 transition">
-              <div class="flex items-center gap-3"><span class="text-lg">👤</span><div><div class="text-sm font-bold text-white">My Account</div><div class="text-[11px] text-slate-400">DP, Cover Photo, About, @username, TikTok &amp; Facebook</div></div></div>
-              <span class="text-slate-400">›</span>
+          <div class="rounded-2xl bg-white/[0.04] border border-white/10 divide-y divide-white/10 overflow-hidden">
+            <button type="button" data-lumina-set="account" class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-white/5 transition cursor-pointer">
+              <div class="flex items-center gap-3.5">
+                <span class="w-8 h-8 rounded-xl bg-white/[0.07] flex items-center justify-center text-slate-200 shrink-0"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/></svg></span>
+                <div><div class="text-sm font-bold text-white">My Account</div><div class="text-[11px] text-slate-400">Direct Picture, Cover Photo, About, @username</div></div>
+              </div>
+              <svg class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
             </button>
-            <button type="button" data-lumina-set="privacy" class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-white/5 transition">
-              <div class="flex items-center gap-3"><span class="text-lg">🔒</span><div><div class="text-sm font-bold text-white">Privacy</div><div class="text-[11px] text-slate-400">Last seen, Online, Phone visibility &amp; Blocked users</div></div></div>
-              <span class="text-slate-400">›</span>
+            <button type="button" data-lumina-set="privacy" class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-white/5 transition cursor-pointer">
+              <div class="flex items-center gap-3.5">
+                <span class="w-8 h-8 rounded-xl bg-white/[0.07] flex items-center justify-center text-slate-200 shrink-0"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+                <div><div class="text-sm font-bold text-white">Privacy</div><div class="text-[11px] text-slate-400">Last seen, Hide Chats, Biometrics &amp; PIN</div></div>
+              </div>
+              <svg class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
             </button>
-            <button type="button" data-lumina-set="chats" class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-white/5 transition">
-              <div class="flex items-center gap-3"><span class="text-lg">🎨</span><div><div class="text-sm font-bold text-white">Chats &amp; Effects</div><div class="text-[11px] text-slate-400">Default Wallpaper, Snowfall &amp; Reduce Animations</div></div></div>
-              <span class="text-slate-400">›</span>
+            <button type="button" data-lumina-set="chats" class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-white/5 transition cursor-pointer">
+              <div class="flex items-center gap-3.5">
+                <span class="w-8 h-8 rounded-xl bg-white/[0.07] flex items-center justify-center text-slate-200 shrink-0"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+                <div><div class="text-sm font-bold text-white">Chats &amp; Effects</div><div class="text-[11px] text-slate-400">Starred Messages, Dark/Light Mode, Wallpaper &amp; Fonts</div></div>
+              </div>
+              <svg class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
             </button>
           </div>
         </div>
 
-        <!-- FLOATING iOS LIQUID-GLASS BOTTOM TAB BAR -->
+        <!-- FLOATING iOS LIQUID-GLASS BOTTOM TAB BAR (CRISP SVG ICONS, ZERO EMOJIS) -->
         <div class="absolute bottom-3 left-3 right-3 z-20 lg-pill-bar rounded-full px-2 py-1.5 flex items-center justify-around">
           <button type="button" data-lumina-tab="updates" class="lumina-tab-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-full text-[10px] font-bold text-slate-300 transition cursor-pointer">
-            <span class="text-base leading-none">⭕</span><span>Updates</span>
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" stroke-dasharray="14 6"/></svg>
+            <span>Updates</span>
           </button>
           <button type="button" data-lumina-tab="chats" class="lumina-tab-btn relative flex flex-col items-center gap-0.5 px-3.5 py-1 rounded-full text-[10px] font-extrabold bg-white/15 text-emerald-300 transition cursor-pointer">
-            <span class="text-base leading-none">💬</span><span>Chats</span>
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span>Chats</span>
             <span id="luminaChatsUnreadBadge" class="hidden absolute -top-1 right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-black flex items-center justify-center shadow">0</span>
           </button>
           <button type="button" data-lumina-tab="contacts" class="lumina-tab-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-full text-[10px] font-bold text-slate-300 transition cursor-pointer">
-            <span class="text-base leading-none">👥</span><span>Contacts</span>
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Contacts</span>
           </button>
           <button type="button" data-lumina-tab="settings" class="lumina-tab-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-full text-[10px] font-bold text-slate-300 transition cursor-pointer">
-            <span class="text-base leading-none">⚙️</span><span>Settings</span>
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Settings</span>
           </button>
         </div>
       </aside>
@@ -1313,28 +1453,25 @@
         <div class="px-3.5 py-2.5 lg-pane border-b border-white/10 flex items-center justify-between gap-2 z-10">
           <div class="flex items-center gap-2.5 min-w-0 flex-1">
             <button id="msChatMobileBackBtn" type="button"
-              class="md:hidden w-9 h-9 rounded-full bg-white/10 flex items-center justify-center shrink-0">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg>
+              class="md:hidden h-9 px-2.5 rounded-full bg-white/10 hover:bg-white/15 flex items-center justify-center gap-1 shrink-0 cursor-pointer transition">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+              <span id="msChatBackUnreadCount" class="hidden text-xs font-extrabold pr-0.5">0</span>
             </button>
             <button id="msChatHeaderInfoBtn" type="button" class="flex items-center gap-2.5 min-w-0 text-left hover:opacity-90 transition cursor-pointer">
-              <div id="msChatPeerAvatar" class="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-400 to-sky-600 flex items-center justify-center font-black text-sm shrink-0 overflow-hidden bg-cover bg-center">⚡</div>
+              <div id="msChatPeerAvatar" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center font-black text-sm shrink-0 overflow-hidden bg-cover bg-center"></div>
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
-                  <span id="msChatPeerName" class="lumina-brand-font text-sm font-bold truncate">Lumina LK</span>
+                  <span id="msChatPeerName" class="lumina-brand-font text-[15px] font-bold truncate">Lumina LK</span>
                 </div>
-                <div id="msChatPeerStatus" class="text-[11px] text-slate-300 truncate">Community Group</div>
+                <div id="msChatPeerStatus" class="text-[11px] text-slate-300 truncate">tap for contact info</div>
               </div>
             </button>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button id="msChatArcadeBtn" type="button" title="Lumina Arcade (Tic-Tac-Toe & 2048)"
-              class="w-9 h-9 rounded-full bg-white/10 hover:bg-emerald-500/25 border border-white/10 hover:border-emerald-400/40 text-sm flex items-center justify-center transition cursor-pointer">🎮</button>
-            <button id="msChatWatchBtn" type="button" title="Watch Together Room"
-              class="w-9 h-9 rounded-full bg-white/10 hover:bg-sky-500/25 border border-white/10 hover:border-sky-400/40 text-sm flex items-center justify-center transition cursor-pointer">🎬</button>
-            <button id="msChatToolsBtn" type="button" title="Chat Tools (Starred, Poll, Disappearing, Lock, Archive, Search)"
-              class="w-9 h-9 rounded-full bg-white/10 hover:bg-fuchsia-500/25 border border-white/10 hover:border-fuchsia-400/40 text-sm flex items-center justify-center transition cursor-pointer">🧰</button>
-            <button id="msChatBattleBtn" type="button" title="1v1 A/L MCQ Battle" 
-              class="w-9 h-9 rounded-full bg-white/10 hover:bg-amber-500/25 border border-white/10 hover:border-amber-400/40 text-sm flex items-center justify-center transition cursor-pointer">⚔️</button>
+          <div class="hidden items-center gap-1.5 shrink-0">
+            <button id="msChatArcadeBtn" type="button"></button>
+            <button id="msChatWatchBtn" type="button"></button>
+            <button id="msChatToolsBtn" type="button"></button>
+            <button id="msChatBattleBtn" type="button"></button>
           </div>
           <div class="hidden items-center gap-1.5">
             <button id="msChatMuteBtn" type="button"></button>
@@ -1376,19 +1513,19 @@
         <!-- WhatsApp-Style Media Attachment Sheet -->
         <div id="msAttachSheet" class="hidden px-4 py-4 lg-pane border-t border-white/15 z-20">
           <div class="grid grid-cols-3 gap-3 max-w-sm mx-auto text-center">
-            <label class="flex flex-col items-center gap-1.5 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 cursor-pointer transition">
-              <div class="w-11 h-11 rounded-full bg-sky-500/20 text-sky-300 flex items-center justify-center text-xl">🖼️</div>
-              <span class="text-[11px] font-bold">Photos &amp; Videos</span>
+            <label class="flex flex-col items-center gap-1.5 p-3 rounded-2xl bg-white/[0.06] hover:bg-white/10 border border-white/10 cursor-pointer transition">
+              <div class="w-11 h-11 rounded-full bg-white/10 text-white flex items-center justify-center"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg></div>
+              <span class="text-[11px] font-semibold">Photos &amp; Videos</span>
               <input id="msAttachPhotoVideoInput" type="file" accept="image/*,video/*" class="hidden" />
             </label>
-            <label class="flex flex-col items-center gap-1.5 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 cursor-pointer transition">
-              <div class="w-11 h-11 rounded-full bg-violet-500/20 text-violet-300 flex items-center justify-center text-xl">🎵</div>
-              <span class="text-[11px] font-bold">Audio / Music</span>
+            <label class="flex flex-col items-center gap-1.5 p-3 rounded-2xl bg-white/[0.06] hover:bg-white/10 border border-white/10 cursor-pointer transition">
+              <div class="w-11 h-11 rounded-full bg-white/10 text-white flex items-center justify-center"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+              <span class="text-[11px] font-semibold">Audio</span>
               <input id="msAttachAudioInput" type="file" accept="audio/*" class="hidden" />
             </label>
-            <label class="flex flex-col items-center gap-1.5 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 cursor-pointer transition">
-              <div class="w-11 h-11 rounded-full bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-xl">📄</div>
-              <span class="text-[11px] font-bold">Document</span>
+            <label class="flex flex-col items-center gap-1.5 p-3 rounded-2xl bg-white/[0.06] hover:bg-white/10 border border-white/10 cursor-pointer transition">
+              <div class="w-11 h-11 rounded-full bg-white/10 text-white flex items-center justify-center"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+              <span class="text-[11px] font-semibold">Document</span>
               <input id="msAttachDocInput" type="file" class="hidden" />
             </label>
           </div>
@@ -1403,34 +1540,40 @@
           <button id="msReplyCancelBtn" type="button" class="w-7 h-7 rounded-full bg-white/10 text-slate-300 text-xs font-bold flex items-center justify-center shrink-0">✕</button>
         </div>
 
-        <!-- Message Composer -->
-        <form id="msChatComposer" class="px-3 py-2.5 lg-pane border-t border-white/10 flex items-center gap-2 z-10">
-          <button id="msAttachToggleBtn" type="button" title="Attach Photos, Videos, Music or Document"
-            class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/15 border border-white/10 flex items-center justify-center shrink-0 transition cursor-pointer text-lg">
-            ＋
+        <!-- WhatsApp iOS Dark Message Composer -->
+        <form id="msChatComposer" class="px-2.5 py-2 lg-pane border-t border-white/10 flex items-center gap-2 z-10">
+          <button id="msAttachToggleBtn" type="button" title="Attach Media or Document"
+            class="w-9 h-9 rounded-full hover:bg-white/10 text-white flex items-center justify-center shrink-0 transition cursor-pointer">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
           </button>
-          <button id="msEmojiToggleBtn" type="button" title="Emojis &amp; Stickers"
-            class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/15 border border-white/10 flex items-center justify-center shrink-0 transition cursor-pointer text-lg ms-apple-emoji">
-            😊
+          <div class="flex-1 min-w-0 flex items-center rounded-full bg-[#1f2c34] border border-white/10 pl-3.5 pr-1.5 py-1">
+            <input id="msChatMsgInput" type="text" autocomplete="off" placeholder="Message"
+              class="flex-1 min-w-0 bg-transparent outline-none text-base text-white placeholder-slate-400 py-1" />
+            <button id="msEmojiToggleBtn" type="button" title="Stickers &amp; Emojis"
+              class="w-8 h-8 rounded-full hover:bg-white/10 text-slate-200 flex items-center justify-center shrink-0 transition cursor-pointer">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3Z"/><path d="M15 3v6h6"/></svg>
+            </button>
+          </div>
+          <button id="msQuickCameraBtn" type="button" title="Camera / Photo"
+            class="w-9 h-9 rounded-full hover:bg-white/10 text-white flex items-center justify-center shrink-0 transition cursor-pointer">
+            <svg class="w-[21px] h-[21px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
           </button>
-          <input id="msChatMsgInput" type="text" autocomplete="off" placeholder="Message"
-            class="flex-1 min-w-0 px-4 py-2.5 rounded-full bg-slate-950/75 border border-white/10 focus:border-emerald-400/70 outline-none text-base text-white placeholder-slate-400" />
           <button id="msVoiceStartBtn" type="button" title="Record Voice Message"
-            class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/15 border border-white/10 flex items-center justify-center shrink-0 transition cursor-pointer">
-            🎤
+            class="w-9 h-9 rounded-full bg-white text-slate-950 hover:bg-slate-200 flex items-center justify-center shrink-0 transition cursor-pointer">
+            <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
           </button>
           <button id="msChatSendBtn" type="submit"
-            class="w-10 h-10 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 flex items-center justify-center shadow-lg shadow-emerald-500/25 shrink-0 transition cursor-pointer">
+            class="hidden w-9 h-9 rounded-full bg-[#00a884] hover:bg-emerald-400 text-slate-950 flex items-center justify-center shrink-0 transition cursor-pointer">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
           </button>
         </form>
-        <!-- WhatsApp-Style Emoji & Sticker Drawer -->
+        <!-- WhatsApp-Style Unified Emoji & Sticker Drawer (Monochrome SVG Tabs) -->
         <div id="msEmojiStickerDrawer" class="hidden flex-col lg-pane border-t border-white/10 h-72 z-20 shrink-0">
           <div class="flex items-center justify-between px-3 py-2 border-b border-white/10">
-            <div class="flex items-center gap-1.5 bg-slate-950/80 p-1 rounded-full border border-white/10">
-              <button id="msDrawerTabEmoji" type="button" class="px-3.5 py-1 rounded-full text-xs font-extrabold bg-emerald-500 text-slate-950 cursor-pointer">😊 Emojis</button>
-              <button id="msDrawerTabSticker" type="button" class="px-3.5 py-1 rounded-full text-xs font-extrabold text-slate-300 cursor-pointer">✨ Stickers</button>
-              <button id="msDrawerTabFavSticker" type="button" class="px-3 py-1 rounded-full text-xs font-extrabold text-slate-300 cursor-pointer">⭐ Favs</button>
+            <div class="flex items-center gap-1 bg-black/30 p-1 rounded-full border border-white/10">
+              <button id="msDrawerTabEmoji" type="button" class="px-3.5 py-1 rounded-full text-xs font-extrabold bg-[#00a884] text-slate-950 cursor-pointer">Emojis</button>
+              <button id="msDrawerTabSticker" type="button" class="px-3.5 py-1 rounded-full text-xs font-extrabold text-slate-300 cursor-pointer">Stickers</button>
+              <button id="msDrawerTabFavSticker" type="button" class="px-3.5 py-1 rounded-full text-xs font-extrabold text-slate-300 cursor-pointer">Favorites</button>
             </div>
             <button id="msCloseEmojiDrawerBtn" type="button" class="w-7 h-7 rounded-full bg-white/10 text-slate-300 text-xs font-bold flex items-center justify-center cursor-pointer">✕</button>
           </div>
@@ -1501,7 +1644,7 @@
     </div>
 
     <!-- WhatsApp-Style Contact Info Modal (Cover, DP, About, Socials, Phone, Media Gallery, Per-Chat Wallpaper, Contact Add/Block) -->
-    <div id="msContactInfoModal" class="fixed inset-0 z-[82] hidden items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md">
+    <div id="msContactInfoModal" class="fixed inset-0 z-[82] hidden items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md lumina-fs-modal">
       <div class="w-full max-w-md max-h-[90vh] overflow-y-auto ms-chat-scroll lg-card rounded-3xl overflow-hidden">
         <div id="msContactInfoBody"></div>
       </div>
@@ -1752,7 +1895,7 @@
     </div>
 
     <!-- Settings Sub-Modal (Account / Privacy / Chats & Effects) -->
-    <div id="msSettingsSubModal" class="fixed inset-0 z-[85] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div id="msSettingsSubModal" class="fixed inset-0 z-[85] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md lumina-fs-modal">
       <div class="w-full max-w-md max-h-[88vh] overflow-y-auto ms-chat-scroll lg-card rounded-3xl p-5 space-y-4">
         <div class="flex items-center justify-between">
           <h3 id="msSettingsSubTitle" class="text-base font-extrabold text-white">Settings</h3>
@@ -1848,7 +1991,7 @@
         </div>
         <div class="space-y-1.5">
           <div class="flex items-center justify-between text-[11px] font-bold text-slate-300">
-            <span>Drag up/down to pick exact area</span><span>Zoom</span>
+            <span>Drag up/down &amp; left/right to crop</span><span>Zoom</span>
           </div>
           <input id="msCoverCropZoomSlider" type="range" min="1" max="3" step="0.02" value="1" class="w-full accent-emerald-400" />
         </div>
@@ -1877,7 +2020,11 @@
           <h3 class="text-base font-extrabold">Crop Profile Picture (HD)</h3>
           <button id="msCancelCropBtn" type="button" class="w-8 h-8 rounded-full bg-white/10 text-slate-300 font-bold">✕</button>
         </div>
-        <div class="relative mx-auto w-64 h-64 rounded-full overflow-hidden border-2 border-emerald-400 bg-black touch-none cursor-grab" id="msCropStage">
+        <div class="flex items-center justify-center gap-2">
+          <button id="msCropShapeCircleBtn" type="button" class="px-3 py-1 rounded-full text-[11px] font-bold bg-[#00a884] text-slate-950 cursor-pointer">Circle</button>
+          <button id="msCropShapeSquareBtn" type="button" class="px-3 py-1 rounded-full text-[11px] font-bold bg-white/10 text-slate-300 cursor-pointer">Square</button>
+        </div>
+        <div class="relative mx-auto w-64 h-64 rounded-full overflow-hidden border-2 border-[#00a884] bg-black touch-none cursor-grab transition-all" id="msCropStage">
           <canvas id="msCropPreviewCanvas" width="256" height="256" class="w-full h-full"></canvas>
         </div>
         <div class="space-y-1">
@@ -1922,7 +2069,7 @@
     </div>
 
     <!-- Group Info & Admin Management Modal -->
-    <div id="msGroupInfoModal" class="fixed inset-0 z-[88] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div id="msGroupInfoModal" class="fixed inset-0 z-[88] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md lumina-fs-modal">
       <div class="w-full max-w-md max-h-[88vh] overflow-y-auto ms-chat-scroll lg-card rounded-3xl p-5 space-y-4">
         <div id="msGroupInfoBody"></div>
       </div>
@@ -2320,101 +2467,102 @@
   </div>
 
     <!-- ==================== LUMINA PLAYER v1 (CUSTOM IN-APP PLAYER) ==================== -->
-  <!-- Lumina Privacy & Vault Modals (Hide Chats Setup, 3-Option Verify, Hidden Vault, Archived, Disappearing, Add Member) -->
-  <div id="luminaHideChatsSetupModal" class="hidden fixed inset-0 z-[150] bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
-    <div class="w-full max-w-md max-h-[90vh] flex flex-col rounded-3xl bg-slate-900/95 border border-fuchsia-400/35 shadow-2xl overflow-hidden text-white">
-      <div class="px-5 py-3.5 bg-gradient-to-r from-slate-800 via-fuchsia-950/60 to-slate-900 border-b border-white/10 flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <span class="text-lg">🫣</span>
-          <h3 class="text-base font-black text-white">Hide Chats Security</h3>
-        </div>
-        <button id="closeHideChatsSetupBtn" type="button" class="w-8 h-8 rounded-full bg-black/40 hover:bg-white/15 text-white font-bold cursor-pointer">✕</button>
+  <!-- Lumina Privacy & Vault Modals (Clean Monochrome SVG, Pull-Down-Twice Hidden Chats) -->
+  <div id="luminaHideChatsSetupModal" class="hidden fixed inset-0 z-[150] bg-[#0b141a] flex items-center justify-center lumina-fs-modal">
+    <div class="w-full h-full flex flex-col bg-[#0b141a] overflow-hidden text-white">
+      <div class="px-4 py-3.5 bg-[#111b21] border-b border-white/10 flex items-center gap-3 shrink-0">
+        <button id="closeHideChatsSetupBtn" type="button" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/15 text-white flex items-center justify-center cursor-pointer">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <h3 class="text-base font-bold text-white">Hide Chats Security</h3>
       </div>
-      <div class="flex-1 overflow-y-auto ms-chat-scroll p-4 space-y-3.5 text-xs">
-        <div class="p-3.5 rounded-2xl bg-sky-500/15 border border-sky-400/35 text-sky-100 space-y-1.5 leading-relaxed">
-          <div class="font-extrabold text-sky-300 flex items-center gap-1.5"><span>ℹ️</span><span>How Hidden Chats Work</span></div>
-          <p>Set a secret access number — for example your phone number like <span class="px-1.5 py-0.5 rounded bg-slate-950 font-mono font-bold text-emerald-300">0703178267</span> or any custom digits you prefer. You can change this number anytime.</p>
-          <p class="text-sky-200/90">When you type that exact number in the <b>Chat Search bar</b>, the secret <b>Hidden Chats</b> folder will appear. Tap it and verify with <b>Face ID</b>, <b>Fingerprint / Touch ID</b>, or your <b>PIN</b> to open hidden chats &amp; groups.</p>
+      <div class="flex-1 overflow-y-auto ms-chat-scroll p-4 max-w-lg w-full mx-auto space-y-4 text-xs">
+        <div class="p-4 rounded-2xl bg-white/[0.05] border border-white/10 text-slate-200 space-y-1.5 leading-relaxed">
+          <div class="font-bold text-white flex items-center gap-2">
+            <svg class="w-4 h-4 text-[#00a884]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <span>How Hidden Chats Work</span>
+          </div>
+          <p class="text-slate-300">Scroll to the top of your Chat List and <b>pull down twice</b> to open Hidden Chats. Verify using <b>Face ID</b>, <b>Fingerprint / Touch ID</b>, or your <b>PIN</b>. No secret code is stored visibly anywhere in Settings.</p>
         </div>
 
-        <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-white/10 space-y-2">
-          <label for="hcSecretCodeInput" class="block font-extrabold text-emerald-300">1. Secret Access Number (Search Code)</label>
-          <input id="hcSecretCodeInput" type="text" inputmode="numeric" maxlength="16" placeholder="e.g. 0703178267"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-white/15 text-base font-mono text-white outline-none focus:border-emerald-400" />
-          <div class="text-[11px] text-slate-400">Type this exact number in Chat Search to reveal Hidden Chats (min 4 characters).</div>
-        </div>
+        <input id="hcSecretCodeInput" type="hidden" value="__pull_twice__" />
 
-        <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-white/10 space-y-2.5">
+        <div class="p-4 rounded-2xl bg-white/[0.05] border border-white/10 space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <div class="font-extrabold text-fuchsia-300">2. Face ID / Fingerprint Biometrics</div>
-            <span id="hcBioStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/10 text-slate-300">Not set up</span>
+            <div class="font-bold text-white">Face ID / Fingerprint Biometrics</div>
+            <span id="hcBioStatusBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/10 text-slate-300">Not set up</span>
           </div>
-          <p class="text-[11px] text-slate-400">Uses your device's built-in Apple Face ID / Touch ID or Android Fingerprint sensor (WebAuthn).</p>
+          <p class="text-[11px] text-slate-400">Uses your phone's native Apple Face ID / Touch ID or Android Fingerprint sensor.</p>
           <div class="flex gap-2">
-            <button id="hcRegisterBioBtn" type="button" class="flex-1 py-2.5 px-3 rounded-xl bg-fuchsia-500/25 hover:bg-fuchsia-500/35 border border-fuchsia-400/40 text-fuchsia-100 font-extrabold cursor-pointer">🪪 Enable Face ID / Fingerprint</button>
-            <button id="hcRemoveBioBtn" type="button" class="hidden py-2.5 px-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/35 text-rose-200 font-bold cursor-pointer">Remove</button>
+            <button id="hcRegisterBioBtn" type="button" class="flex-1 py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold flex items-center justify-center gap-2 cursor-pointer transition">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>
+              <span>Enable Face ID / Fingerprint</span>
+            </button>
+            <button id="hcRemoveBioBtn" type="button" class="hidden py-2.5 px-3 rounded-xl bg-white/10 hover:bg-rose-500/20 text-rose-300 font-bold cursor-pointer">Remove</button>
           </div>
         </div>
 
-        <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-white/10 space-y-2">
-          <label for="hcPinInput" class="block font-extrabold text-amber-300">3. Fallback PIN Number (Required)</label>
+        <div class="p-4 rounded-2xl bg-white/[0.05] border border-white/10 space-y-2">
+          <label for="hcPinInput" class="block font-bold text-white">Fallback PIN Number (Required)</label>
           <input id="hcPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="Enter 4–8 digit PIN"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-white/15 text-base font-mono text-white outline-none focus:border-amber-400" />
-          <div class="text-[11px] text-slate-400">Always works even if Face ID or Fingerprint fails or is unavailable.</div>
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#111b21] border border-white/15 text-base font-mono text-white outline-none focus:border-[#00a884]" />
+          <div class="text-[11px] text-slate-400">Works anytime even if Face ID or Fingerprint is unavailable.</div>
         </div>
 
-        <button id="hcSaveSetupBtn" type="button" class="w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm cursor-pointer shadow-lg">💾 Save Hide Chats Security</button>
+        <button id="hcSaveSetupBtn" type="button" class="w-full py-3 rounded-xl bg-[#00a884] hover:bg-emerald-400 text-slate-950 font-extrabold text-sm cursor-pointer transition">Save Security Settings</button>
       </div>
     </div>
   </div>
 
-  <!-- 3-Option Verification Modal for Hidden Chats -->
-  <div id="luminaHiddenUnlockModal" class="hidden fixed inset-0 z-[152] bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
-    <div class="w-full max-w-sm rounded-3xl bg-slate-900/95 border border-fuchsia-400/35 shadow-2xl overflow-hidden text-white">
-      <div class="px-5 py-3.5 bg-gradient-to-r from-slate-800 via-fuchsia-950/60 to-slate-900 border-b border-white/10 flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <span class="text-lg">🔐</span>
-          <h3 class="text-base font-black text-white">Unlock Hidden Chats</h3>
+  <!-- 3-Option Verification Modal for Hidden Chats (Clean Uniform Monochrome SVG Buttons) -->
+  <div id="luminaHiddenUnlockModal" class="hidden fixed inset-0 z-[152] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-[#111b21] border border-white/10 shadow-2xl overflow-hidden text-white">
+      <div class="px-5 py-3.5 border-b border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <svg class="w-5 h-5 text-[#00a884]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <h3 class="text-base font-bold text-white">Unlock Hidden Chats</h3>
         </div>
-        <button id="closeHiddenUnlockBtn" type="button" class="w-8 h-8 rounded-full bg-black/40 hover:bg-white/15 text-white font-bold cursor-pointer">✕</button>
+        <button id="closeHiddenUnlockBtn" type="button" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/15 text-white flex items-center justify-center cursor-pointer">✕</button>
       </div>
       <div class="p-4 space-y-2.5">
-        <p class="text-xs text-slate-300 text-center pb-1">Choose a verification method to access your hidden chats &amp; groups:</p>
-        <button id="hcVerifyFaceIdBtn" type="button" class="w-full py-3 px-4 rounded-2xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-100 font-extrabold text-sm flex items-center justify-center gap-2.5 cursor-pointer transition">
-          <span class="text-lg">🪪</span><span>Use Face ID</span>
+        <p class="text-xs text-slate-400 text-center pb-1">Verify your identity to access hidden chats &amp; groups</p>
+        <button id="hcVerifyFaceIdBtn" type="button" class="w-full py-3 px-4 rounded-xl bg-white/[0.07] hover:bg-white/12 border border-white/10 text-white font-semibold text-sm flex items-center justify-center gap-2.5 cursor-pointer transition">
+          <svg class="w-5 h-5 text-slate-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M4 16v2a2 2 0 0 0 2 2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M16 20h2a2 2 0 0 0 2-2v-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/><path d="M9 15c.85.63 1.885 1 3 1s2.15-.37 3-1"/></svg>
+          <span>Use Face ID</span>
         </button>
-        <button id="hcVerifyFingerprintBtn" type="button" class="w-full py-3 px-4 rounded-2xl bg-fuchsia-500/20 hover:bg-fuchsia-500/30 border border-fuchsia-400/40 text-fuchsia-100 font-extrabold text-sm flex items-center justify-center gap-2.5 cursor-pointer transition">
-          <span class="text-lg">👆</span><span>Use Fingerprint / Touch ID</span>
+        <button id="hcVerifyFingerprintBtn" type="button" class="w-full py-3 px-4 rounded-xl bg-white/[0.07] hover:bg-white/12 border border-white/10 text-white font-semibold text-sm flex items-center justify-center gap-2.5 cursor-pointer transition">
+          <svg class="w-5 h-5 text-slate-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>
+          <span>Use Fingerprint / Touch ID</span>
         </button>
-        <button id="hcVerifyPinToggleBtn" type="button" class="w-full py-3 px-4 rounded-2xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-100 font-extrabold text-sm flex items-center justify-center gap-2.5 cursor-pointer transition">
-          <span class="text-lg">🔢</span><span>Use PIN Number</span>
+        <button id="hcVerifyPinToggleBtn" type="button" class="w-full py-3 px-4 rounded-xl bg-white/[0.07] hover:bg-white/12 border border-white/10 text-white font-semibold text-sm flex items-center justify-center gap-2.5 cursor-pointer transition">
+          <svg class="w-5 h-5 text-slate-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="16" cy="12" r="1" fill="currentColor"/></svg>
+          <span>Use PIN Number</span>
         </button>
         <div id="hcPinVerifyBox" class="hidden pt-2 space-y-2">
           <input id="hcVerifyPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="Enter your PIN..."
-            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-base font-mono text-center tracking-widest text-white outline-none focus:border-emerald-400" />
-          <button id="hcVerifyPinSubmitBtn" type="button" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm cursor-pointer">Unlock with PIN</button>
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b141a] border border-white/15 text-base font-mono text-center tracking-widest text-white outline-none focus:border-[#00a884]" />
+          <button id="hcVerifyPinSubmitBtn" type="button" class="w-full py-2.5 rounded-xl bg-[#00a884] hover:bg-emerald-400 text-slate-950 font-extrabold text-sm cursor-pointer">Unlock with PIN</button>
         </div>
         <div id="hcVerifyStatusMsg" class="text-[11px] text-center text-rose-300 min-h-[16px]"></div>
       </div>
     </div>
   </div>
 
-  <!-- Unlocked Hidden Chats Vault Modal -->
-  <div id="luminaHiddenVaultModal" class="hidden fixed inset-0 z-[154] bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
-    <div class="w-full max-w-md max-h-[88vh] flex flex-col rounded-3xl bg-slate-900/95 border border-fuchsia-400/35 shadow-2xl overflow-hidden text-white">
-      <div class="px-5 py-3.5 bg-gradient-to-r from-slate-800 via-fuchsia-950/60 to-slate-900 border-b border-white/10 flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <span class="text-lg">🫣</span>
-          <h3 class="text-base font-black text-white">Hidden Chats</h3>
-        </div>
-        <button id="closeHiddenVaultBtn" type="button" class="w-8 h-8 rounded-full bg-black/40 hover:bg-white/15 text-white font-bold cursor-pointer">✕</button>
+  <!-- Unlocked Hidden Chats Vault Modal (Full-Screen) -->
+  <div id="luminaHiddenVaultModal" class="hidden fixed inset-0 z-[154] bg-[#0b141a] flex items-center justify-center lumina-fs-modal">
+    <div class="w-full h-full flex flex-col bg-[#0b141a] overflow-hidden text-white">
+      <div class="px-4 py-3.5 bg-[#111b21] border-b border-white/10 flex items-center gap-3 shrink-0">
+        <button id="closeHiddenVaultBtn" type="button" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/15 text-white flex items-center justify-center cursor-pointer">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <h3 class="text-base font-bold text-white">Hidden Chats</h3>
       </div>
-      <div id="luminaHiddenVaultBody" class="flex-1 overflow-y-auto ms-chat-scroll p-4 space-y-2 text-xs"></div>
+      <div id="luminaHiddenVaultBody" class="flex-1 overflow-y-auto ms-chat-scroll p-4 max-w-lg w-full mx-auto space-y-2 text-xs"></div>
     </div>
   </div>
 
   <!-- Archived Chats Modal -->
-  <div id="luminaArchivedChatsModal" class="hidden fixed inset-0 z-[150] bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
+  <div id="luminaArchivedChatsModal" class="hidden fixed inset-0 z-[150] bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 lumina-fs-modal">
     <div class="w-full max-w-md max-h-[85vh] flex flex-col rounded-3xl bg-slate-900/95 border border-white/15 shadow-2xl overflow-hidden text-white">
       <div class="px-5 py-3.5 bg-slate-800/80 border-b border-white/10 flex items-center justify-between">
         <div class="flex items-center gap-2"><span class="text-lg">📦</span><h3 class="text-base font-black text-white">Archived Chats</h3></div>
@@ -2442,7 +2590,7 @@
   </div>
 
   <!-- Admin-Only Add New Member Modal -->
-  <div id="luminaAddGroupMemberModal" class="hidden fixed inset-0 z-[152] bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
+  <div id="luminaAddGroupMemberModal" class="hidden fixed inset-0 z-[152] bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 lumina-fs-modal">
     <div class="w-full max-w-md max-h-[85vh] flex flex-col rounded-3xl bg-slate-900/95 border border-emerald-400/35 shadow-2xl overflow-hidden text-white">
       <div class="px-5 py-3.5 bg-slate-800/80 border-b border-white/10 flex items-center justify-between">
         <div class="flex items-center gap-2"><span class="text-lg">➕</span><h3 id="luminaAddMemberTitle" class="text-base font-black text-white">Add New Member</h3></div>
@@ -4533,59 +4681,52 @@
             </button>
           </div>
 
-          <!-- Lumina v17 Next-Gen Arena & Social Suite (Controllable via Admin CMS) -->
-          ${(appData.siteConfig && appData.siteConfig.showNextGenSuite === false) ? "" : `<div class="mt-4 w-full max-w-4xl">
+          <!-- Download Lumina Section (Admin-Managed Android, Apple IPA & Windows Links) -->
+          <div class="mt-5 w-full max-w-4xl">
             <div class="flex items-center justify-between mb-2.5 px-1">
-              <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-300/90 flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                Lumina Next-Gen Suite
+              <span class="text-xs font-extrabold tracking-wide text-slate-200 flex items-center gap-2">
+                <svg class="w-4 h-4 text-[#00a884]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4L12 2z"/></svg>
+                <span>Download Lumina</span>
               </span>
-              <span class="text-[10px] font-bold text-slate-400">Live Realtime • v17</span>
+              <span class="text-[10px] font-semibold text-slate-400">Official Apps</span>
             </div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              <button type="button" data-action="openMcqBattle"
-                class="group text-left rounded-2xl p-3.5 lg-card hover:border-amber-400/60 transition-all hover:-translate-y-0.5 cursor-pointer">
-                <div class="flex items-center justify-between mb-1.5">
-                  <span class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/35 flex items-center justify-center text-lg">⚔️</span>
-                  <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-amber-500/15 text-amber-300">1v1 LIVE</span>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <button type="button" data-download-app="android"
+                class="group text-left rounded-2xl p-4 bg-white/[0.05] hover:bg-white/[0.09] border border-white/10 hover:border-[#00a884]/50 transition-all flex items-center gap-3.5 cursor-pointer">
+                <span class="w-11 h-11 rounded-xl bg-white/[0.08] border border-white/10 flex items-center justify-center text-white shrink-0">
+                  <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 9.48l1.84-3.18a.5.5 0 1 0-.87-.5l-1.87 3.23a11.43 11.43 0 0 0-9.4 0L5.43 5.8a.5.5 0 1 0-.87.5l1.84 3.18C3.68 10.97 2 13.73 2 17h20c0-3.27-1.68-6.03-4.4-7.52zM7.5 14a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm9 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/></svg>
+                </span>
+                <div class="min-w-0">
+                  <div class="text-sm font-bold text-white truncate">Download Android Version</div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">APK Installer</div>
                 </div>
-                <div class="text-sm font-extrabold text-white">MCQ Battle</div>
-                <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">60s A/L duels &amp; Rank XP</p>
               </button>
 
-              <button type="button" data-action="openAnonBox"
-                class="group text-left rounded-2xl p-3.5 lg-card hover:border-fuchsia-400/60 transition-all hover:-translate-y-0.5 cursor-pointer relative">
-                <div class="flex items-center justify-between mb-1.5">
-                  <span class="w-9 h-9 rounded-xl bg-fuchsia-500/20 border border-fuchsia-400/35 flex items-center justify-center text-lg">🎭</span>
-                  <span id="hubAnonBadge" class="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-fuchsia-500/15 text-fuchsia-300">NGL BOX</span>
+              <button type="button" data-download-app="ios"
+                class="group text-left rounded-2xl p-4 bg-white/[0.05] hover:bg-white/[0.09] border border-white/10 hover:border-[#00a884]/50 transition-all flex items-center gap-3.5 cursor-pointer">
+                <span class="w-11 h-11 rounded-xl bg-white/[0.08] border border-white/10 flex items-center justify-center text-white shrink-0">
+                  <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.33c.67-.81 1.12-1.94.99-3.07-.96.04-2.13.64-2.82 1.45-.61.7-.115 1.85-1 2.95 1.07.08 2.16-.52 2.83-1.33z"/></svg>
+                </span>
+                <div class="min-w-0">
+                  <div class="text-sm font-bold text-white truncate">Download Apple IPA File</div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">iOS IPA Package</div>
                 </div>
-                <div class="text-sm font-extrabold text-white">Anonymous Box</div>
-                <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Secret Q&amp;A → Status card</p>
               </button>
 
-              <button type="button" data-action="openWatchTogether"
-                class="group text-left rounded-2xl p-3.5 lg-card hover:border-sky-400/60 transition-all hover:-translate-y-0.5 cursor-pointer">
-                <div class="flex items-center justify-between mb-1.5">
-                  <span class="w-9 h-9 rounded-xl bg-sky-500/20 border border-sky-400/35 flex items-center justify-center text-lg">🎬</span>
-                  <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-sky-500/15 text-sky-300">SYNC ROOM</span>
+              <button type="button" data-download-app="windows"
+                class="group text-left rounded-2xl p-4 bg-white/[0.05] hover:bg-white/[0.09] border border-white/10 hover:border-[#00a884]/50 transition-all flex items-center gap-3.5 cursor-pointer">
+                <span class="w-11 h-11 rounded-xl bg-white/[0.08] border border-white/10 flex items-center justify-center text-white shrink-0">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.557L10.355 4.5v7.075H3V5.557zm8.248-1.19L21 3v8.575h-9.752V4.367zM3 12.425h7.355V19.5L3 18.443v-6.018zm8.248 0H21V21l-9.752-1.367v-7.208z"/></svg>
+                </span>
+                <div class="min-w-0">
+                  <div class="text-sm font-bold text-white truncate">Download Windows App</div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">Windows Desktop (.exe)</div>
                 </div>
-                <div class="text-sm font-extrabold text-white">Watch Together</div>
-                <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Co-watch lessons + live chat</p>
-              </button>
-
-              <button type="button" data-action="openStudyLibrary"
-                class="group text-left rounded-2xl p-3.5 lg-card hover:border-emerald-400/60 transition-all hover:-translate-y-0.5 cursor-pointer">
-                <div class="flex items-center justify-between mb-1.5">
-                  <span class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/35 flex items-center justify-center text-lg">📚</span>
-                  <span id="hubLibraryLiveCount" class="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-emerald-500/15 text-emerald-300">LIVE DESKS</span>
-                </div>
-                <div class="text-sm font-extrabold text-white">Study Library</div>
-                <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Focus timer &amp; Lo-Fi rain</p>
               </button>
             </div>
-          </div>`}
+          </div>
 
-                    <!-- Custom Extra Buttons / Cards (from Admin CMS) -->
+          <!-- Custom Extra Buttons / Cards (from Admin CMS) -->
           ${customCards.length > 0 ? `
             <div class="mt-6 w-full max-w-4xl grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-left">
               ${customCards.map((card) => {
@@ -5250,10 +5391,12 @@
                       <span class="text-xs font-bold text-white">✨ Click / Tap Sparkle Animation</span>
                       <input id="cmsClickAnimEnabled" type="checkbox" ${cfg.clickAnimEnabled ? "checked" : ""} class="w-4 h-4 accent-sky-400" />
                     </label>
-                    <label class="flex items-center justify-between p-3.5 rounded-xl bg-slate-900/90 border border-amber-500/35 cursor-pointer sm:col-span-2">
-                      <span class="text-xs font-bold text-amber-200">⚔️ Show Next-Gen Buttons (1v1 MCQ Battle, Anonymous Box, Watch Together, Study Library)</span>
-                      <input id="cmsShowNextGenSuite" type="checkbox" ${cfg.showNextGenSuite !== false ? "checked" : ""} class="w-4 h-4 accent-amber-400" />
-                    </label>
+                    <div class="p-3.5 rounded-xl bg-slate-900/90 border border-white/15 space-y-2.5 sm:col-span-2">
+                      <div class="text-xs font-extrabold text-emerald-300">Download Lumina — App Download Links (Android / Apple IPA / Windows)</div>
+                      <input id="cmsDownloadAndroidUrl" type="url" value="${escapeHtml(cfg.downloadAndroidUrl || '')}" placeholder="Android APK Download URL (e.g. MediaFire / R2 / GitHub Release)" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-white/15 text-xs text-white outline-none" />
+                      <input id="cmsDownloadIosUrl" type="url" value="${escapeHtml(cfg.downloadIosUrl || '')}" placeholder="Apple IPA Download URL" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-white/15 text-xs text-white outline-none" />
+                      <input id="cmsDownloadWindowsUrl" type="url" value="${escapeHtml(cfg.downloadWindowsUrl || '')}" placeholder="Windows App (.exe) Download URL" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-white/15 text-xs text-white outline-none" />
+                    </div>
                     <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-900/90 border border-slate-800">
                       <span class="text-xs font-bold text-white">🌗 Default Site Theme</span>
                       <select id="cmsDefaultTheme" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-bold text-white outline-none">
@@ -6482,7 +6625,10 @@
             contactSubtitle: document.getElementById("cmsContactSubtitle").value.trim(),
             footerText: document.getElementById("cmsFooterText").value.trim(),
             snowEnabled: document.getElementById("cmsSnowEnabled").checked,
-            showNextGenSuite: document.getElementById("cmsShowNextGenSuite") ? document.getElementById("cmsShowNextGenSuite").checked : true,
+            showNextGenSuite: false,
+            downloadAndroidUrl: document.getElementById("cmsDownloadAndroidUrl") ? document.getElementById("cmsDownloadAndroidUrl").value.trim() : "",
+            downloadIosUrl: document.getElementById("cmsDownloadIosUrl") ? document.getElementById("cmsDownloadIosUrl").value.trim() : "",
+            downloadWindowsUrl: document.getElementById("cmsDownloadWindowsUrl") ? document.getElementById("cmsDownloadWindowsUrl").value.trim() : "",
             santaHatEnabled: document.getElementById("cmsSantaHatEnabled").checked,
             clickAnimEnabled: document.getElementById("cmsClickAnimEnabled").checked,
             defaultTheme: document.getElementById("cmsDefaultTheme").value,
@@ -8459,6 +8605,10 @@
         const cleanBody = String(body || "").trim() || "Sent a media message";
         const cleanAvatar = String(avatarUrl || "").trim();
         try {
+          if (window.LuminaWindows && typeof window.LuminaWindows.showNotification === "function") {
+            window.LuminaWindows.showNotification(cleanSender, cleanBody, String(chatId || ""), String(chatType || "dm"), cleanAvatar);
+            return true;
+          }
           if (window.LuminaAndroid && typeof window.LuminaAndroid.showNotification === "function") {
             window.LuminaAndroid.showNotification(cleanSender, cleanBody, String(chatId || ""), String(chatType || "dm"), cleanAvatar);
             return true;
@@ -8772,6 +8922,11 @@
         badge.textContent = total > 99 ? "99+" : String(total);
         badge.classList.toggle("hidden", total <= 0);
       }
+      const backBadge = document.getElementById("msChatBackUnreadCount");
+      if (backBadge) {
+        backBadge.textContent = total > 999 ? "999+" : String(total);
+        backBadge.classList.toggle("hidden", total <= 0);
+      }
     }
 
     function renderChatList() {
@@ -8785,7 +8940,7 @@
       const archivedMap = (typeof window.luminaGetArchivedMap === "function") ? window.luminaGetArchivedMap() : {};
       const hiddenMap = (typeof window.luminaGetHiddenMap === "function") ? window.luminaGetHiddenMap() : {};
       const hcCfg = (typeof window.luminaGetHideConfig === "function") ? window.luminaGetHideConfig() : null;
-      if (hcCfg && hcCfg.secretCode && rawQ && rawQ.toLowerCase() === String(hcCfg.secretCode).trim().toLowerCase()) {
+      if (false && hcCfg && hcCfg.secretCode && rawQ) {
         const hCount = Object.values(hiddenMap).filter(Boolean).length;
         rows.push(`
           <button type="button" id="msSecretHiddenChatsRow"
@@ -9578,16 +9733,20 @@
           }
 
           // Real-Time WhatsApp Ticks: 1 Grey (offline/sent), 2 Grey (delivered/online), 2 Blue (read/seen!)
-          let tickHtml = "";
+          const isStarredMsg = Boolean(!m.deletedForAll && typeof getStarredMsgsMap === "function" && getStarredMsgsMap()[m.id]);
+          const starSvgHtml = isStarredMsg
+            ? `<svg class="w-2.5 h-2.5 inline-block mr-1 opacity-80" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`
+            : "";
+          let tickHtml = starSvgHtml;
           if (isMe) {
             if (type === "dm" && peerUid) {
               const isRead = Boolean(m.readBy && m.readBy[peerUid]);
               const isDelivered = isRead || Boolean((m.deliveredTo && m.deliveredTo[peerUid]) || (presenceMap[peerUid] && presenceMap[peerUid].online));
-              tickHtml = isRead
-                ? `<span class="text-sky-400 font-black ml-0.5">✓✓</span>`
-                : (isDelivered ? `<span class="opacity-80 ml-0.5">✓✓</span>` : `<span class="opacity-65 ml-0.5">✓</span>`);
+                tickHtml = starSvgHtml + (isRead
+                ? `<span class="text-[#53bdeb] font-black ml-0.5">✓✓</span>`
+                : (isDelivered ? `<span class="opacity-80 ml-0.5">✓✓</span>` : `<span class="opacity-65 ml-0.5">✓</span>`));
             } else {
-              tickHtml = `<span class="opacity-80 ml-0.5">✓✓</span>`;
+              tickHtml = starSvgHtml + `<span class="opacity-80 ml-0.5">✓✓</span>`;
             }
           }
 
@@ -10484,18 +10643,18 @@
         body.innerHTML = `
           <!-- WhatsApp-Style Cover + Overlapping Circular Profile Picture -->
           <div class="relative rounded-2xl overflow-hidden bg-slate-950 border border-white/10 pb-4">
-            <div class="h-32 w-full bg-gradient-to-r from-emerald-600 via-teal-600 to-sky-700 bg-cover bg-center relative" style="${currentStudent.coverUrl ? `background-image:url(${escapeHtml(currentStudent.coverUrl)})` : ''}">
-              <label title="Change Cover Photo" class="absolute bottom-2.5 right-2.5 w-9 h-9 rounded-full bg-black/65 hover:bg-black/80 border border-white/25 text-white flex items-center justify-center cursor-pointer shadow-lg">
-                📷
+            <div class="h-36 w-full bg-gradient-to-r from-slate-800 to-slate-900 bg-cover bg-center relative z-10" style="${currentStudent.coverUrl ? `background-image:url(${escapeHtml(currentStudent.coverUrl)})` : ''}">
+              <label title="Change Cover Photo" class="absolute bottom-2.5 right-2.5 w-9 h-9 rounded-full bg-black/70 hover:bg-black/85 border border-white/20 text-white flex items-center justify-center cursor-pointer shadow-lg z-20">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
                 <input id="setCoverFile" type="file" accept="image/*" class="hidden" />
               </label>
             </div>
-            <div class="flex flex-col items-center -mt-12 px-4 text-center">
-              <div class="w-24 h-24 rounded-full border-4 border-slate-950 bg-slate-800 overflow-hidden shadow-2xl flex items-center justify-center text-2xl font-black">
+            <div class="relative z-20 flex flex-col items-center -mt-12 px-4 text-center">
+              <div class="w-24 h-24 rounded-full border-4 border-[#0b141a] bg-slate-800 overflow-hidden shadow-2xl flex items-center justify-center text-2xl font-black relative z-20">
                 ${currentStudent.dpUrl ? `<img src="${escapeHtml(currentStudent.dpUrl)}" class="w-full h-full object-cover" />` : escapeHtml((currentStudent.name || "S").slice(0, 2).toUpperCase())}
               </div>
-              <label class="mt-2 px-3.5 py-1 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-xs font-extrabold text-emerald-300 cursor-pointer">
-                Edit Profile Picture
+              <label class="mt-2.5 px-4 py-1.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold text-white cursor-pointer transition">
+                Direct Picture
                 <input id="setDpFile" type="file" accept="image/*" class="hidden" />
               </label>
               <div class="text-lg font-black text-white mt-1.5">${escapeHtml(currentStudent.name || "Student")}</div>
@@ -10702,32 +10861,164 @@
           showToast("Default font restored.", "info");
         });
         drawFonts("fancy");
+      } else if (section === "starred") {
+        titleEl.textContent = "Starred Messages";
+        const starMap = (typeof getStarredMsgsMap === "function") ? getStarredMsgsMap() : {};
+        const items = Object.entries(starMap).filter(([, v]) => Boolean(v))
+          .map(([id, v]) => (typeof v === "object" ? { id, ...v } : { id, text: "Starred message", ts: Number(v) || 0 }))
+          .sort((a, b) => (b.starredAt || b.ts || 0) - (a.starredAt || a.ts || 0));
+        if (items.length === 0) {
+          body.innerHTML = `<div class="text-center py-12 text-xs text-slate-400">No starred messages yet. Long-press any message, photo, or video and tap Star.</div>`;
+        } else {
+          body.innerHTML = `<div class="space-y-2.5">${items.map((it) => {
+            const dp = it.dpUrl || (it.senderUid && allChatUsersMap[it.senderUid] && allChatUsersMap[it.senderUid].dpUrl) || (it.chatId && allGroupsMap[it.chatId] && allGroupsMap[it.chatId].dpUrl) || "";
+            const title = it.chatName || it.senderName || "Chat";
+            const tStr = it.ts ? new Date(it.ts).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+            return `
+              <div class="p-3 rounded-2xl bg-white/[0.05] border border-white/10 flex items-center gap-3">
+                <button type="button" data-jump-star-id="${escapeHtml(it.id)}" data-jump-chat-id="${escapeHtml(it.chatId || "")}" data-jump-chat-type="${escapeHtml(it.chatType || "dm")}" data-jump-peer-uid="${escapeHtml(it.peerUid || "")}" class="flex items-center gap-3 flex-1 min-w-0 text-left cursor-pointer">
+                  <div class="w-10 h-10 rounded-full bg-white/10 overflow-hidden flex items-center justify-center text-xs font-bold shrink-0">
+                    ${dp ? `<img src="${escapeHtml(dp)}" class="w-full h-full object-cover" />` : escapeHtml(title.slice(0, 2).toUpperCase())}
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-xs font-bold text-white truncate">${escapeHtml(title)}</span>
+                      <span class="text-[10px] text-slate-400 shrink-0">${escapeHtml(tStr)}</span>
+                    </div>
+                    <div class="text-xs text-slate-300 truncate mt-0.5">${escapeHtml(it.text || (it.mediaType ? ("Media: " + it.mediaType) : "Message"))}</div>
+                  </div>
+                </button>
+                <button type="button" data-remove-star="${escapeHtml(it.id)}" title="Unstar" class="p-2 rounded-lg bg-white/10 hover:bg-white/15 text-slate-300 cursor-pointer shrink-0">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+              </div>`;
+          }).join("")}</div>`;
+          body.querySelectorAll("[data-jump-star-id]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const cid = btn.dataset.jumpChatId;
+              const ctype = btn.dataset.jumpChatType || "dm";
+              const puid = btn.dataset.jumpPeerUid || null;
+              const mid = btn.dataset.jumpStarId;
+              document.getElementById("msSettingsSubModal").classList.add("hidden");
+              if (cid) {
+                window._luminaJumpToMsgId = mid;
+                selectChatThread(cid, ctype, puid);
+              }
+            });
+          });
+          body.querySelectorAll("[data-remove-star]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const m = getStarredMsgsMap();
+              delete m[btn.dataset.removeStar];
+              setStarredMsgsMap(m);
+              openSettingsSubModal("starred");
+            });
+          });
+        }
       } else {
-        titleEl.textContent = "🎨 Chats & Performance";
+        titleEl.textContent = "Chats & Effects";
         let curFont = "System Default";
         try { curFont = localStorage.getItem(LUMINA_FONT_KEY) || "System Default"; } catch (e) {}
+        const curTheme = localStorage.getItem("lumina_chat_theme_v1") || "wa-dark";
+        const curBgOpacity = Number(localStorage.getItem("lumina_chatlist_bg_opacity_v1") || 45);
+        const curBgColor = localStorage.getItem("lumina_chatlist_bg_color_v1") || "";
+        const starCount = Object.values((typeof getStarredMsgsMap === "function") ? getStarredMsgsMap() : {}).filter(Boolean).length;
         body.innerHTML = `
-          <button id="openFontsSubBtn" type="button" class="w-full flex items-center justify-between p-3.5 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-left cursor-pointer">
-            <div>
-              <div class="text-xs font-extrabold text-white">🔤 Fonts</div>
-              <div class="text-[11px] text-emerald-300">Current: ${escapeHtml(curFont)} • 10 Fancy &amp; 10 Professional</div>
+          <button id="openStarredSubBtn" type="button" class="w-full flex items-center justify-between p-3.5 rounded-2xl bg-white/[0.06] hover:bg-white/10 border border-white/10 text-left cursor-pointer transition">
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center text-white"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
+              <div>
+                <div class="text-xs font-bold text-white">Starred Messages</div>
+                <div class="text-[11px] text-slate-400">${starCount} saved message${starCount === 1 ? "" : "s"}</div>
+              </div>
             </div>
-            <span class="text-emerald-300 font-bold">›</span>
+            <svg class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
           </button>
+
+          <button id="openFontsSubBtn" type="button" class="w-full flex items-center justify-between p-3.5 rounded-2xl bg-white/[0.06] hover:bg-white/10 border border-white/10 text-left cursor-pointer transition">
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center text-white text-xs font-black">Aa</span>
+              <div>
+                <div class="text-xs font-bold text-white">Fonts</div>
+                <div class="text-[11px] text-slate-400">Current: ${escapeHtml(curFont)}</div>
+              </div>
+            </div>
+            <svg class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+
+          <div class="p-3.5 rounded-2xl bg-white/[0.05] border border-white/10 space-y-2.5">
+            <div class="text-xs font-bold text-white">Chat Appearance Mode</div>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-chat-theme="wa-dark" class="py-2.5 rounded-xl text-xs font-bold border cursor-pointer ${curTheme === "wa-dark" ? "bg-[#00a884] text-slate-950 border-[#00a884]" : "bg-[#0b141a] text-white border-white/15"}">Dark Black</button>
+              <button type="button" data-chat-theme="wa-light" class="py-2.5 rounded-xl text-xs font-bold border cursor-pointer ${curTheme === "wa-light" ? "bg-[#00a884] text-slate-950 border-[#00a884]" : "bg-white text-slate-950 border-white/15"}">Pure White</button>
+              <button type="button" data-chat-theme="lumina" class="py-2.5 rounded-xl text-xs font-bold border cursor-pointer ${curTheme === "lumina" ? "bg-[#00a884] text-slate-950 border-[#00a884]" : "bg-slate-900 text-white border-white/15"}">Lumina Glass</button>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-white/[0.05] border border-white/10 space-y-2.5">
+            <div class="text-xs font-bold text-white">Chat List Background &amp; Opacity</div>
+            <div class="flex items-center gap-2">
+              <input id="setChatListBgColor" type="color" value="${escapeHtml(curBgColor || "#0b141a")}" class="w-10 h-9 rounded-lg bg-transparent border border-white/20 cursor-pointer" />
+              <label class="flex-1 text-center py-2 px-3 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-white cursor-pointer">Upload Background Photo<input id="setChatListBgFile" type="file" accept="image/*" class="hidden" /></label>
+              <button id="clearChatListBgBtn" type="button" class="py-2 px-3 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-slate-300 cursor-pointer">Reset</button>
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px] text-slate-300"><span>Background Opacity</span><span id="chatListBgOpVal">${curBgOpacity}%</span></div>
+              <input id="setChatListBgOpacity" type="range" min="10" max="100" step="5" value="${curBgOpacity}" class="w-full accent-[#00a884]" />
+            </div>
+          </div>
+
           <div class="space-y-2">
-            <div class="text-xs font-bold text-slate-300">Default Wallpaper (All Chats)</div>
+            <div class="text-xs font-bold text-slate-300">Chat Room Wallpaper</div>
             <div class="grid grid-cols-3 gap-2">
               ${["ms-wp-default", "ms-wp-emerald", "ms-wp-midnight", "ms-wp-aurora", "ms-wp-ocean", "ms-wp-obsidian"].map((w) =>
-                `<button type="button" data-global-wp="${w}" class="h-10 rounded-xl ${w} border border-white/25 text-[10px] font-bold cursor-pointer">${w.replace("ms-wp-", "")}</button>`
+                `<button type="button" data-global-wp="${w}" class="h-10 rounded-xl ${w} border border-white/20 text-[10px] font-bold cursor-pointer">${w.replace("ms-wp-", "")}</button>`
               ).join("")}
             </div>
-            <label class="block text-center py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold cursor-pointer">🖼️ Upload Custom Photo (All Chats)<input id="setGlobalWpFile" type="file" accept="image/*" class="hidden" /></label>
+            <label class="block text-center py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold cursor-pointer">Upload Chat Room Photo<input id="setGlobalWpFile" type="file" accept="image/*" class="hidden" /></label>
           </div>
-          <label class="flex items-center justify-between p-3 rounded-xl bg-slate-950/70 border border-white/10 cursor-pointer"><span class="text-xs font-bold">❄️ Disable Snowfall Effect (My Device)</span><input id="setDisableSnow" type="checkbox" ${prefs.disableSnow ? "checked" : ""} class="w-4 h-4 accent-emerald-400" /></label>
-          <label class="flex items-center justify-between p-3 rounded-xl bg-slate-950/70 border border-white/10 cursor-pointer"><span class="text-xs font-bold">⚡ Reduce Animations (Zero-Lag Mode)</span><input id="setReduceMotion" type="checkbox" ${prefs.reduceMotion ? "checked" : ""} class="w-4 h-4 accent-emerald-400" /></label>
-          <button id="saveChatsSubBtn" type="button" class="w-full py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-sm cursor-pointer">Apply Settings</button>
+          <label class="flex items-center justify-between p-3 rounded-xl bg-white/[0.05] border border-white/10 cursor-pointer"><span class="text-xs font-bold">Disable Snowfall Effect</span><input id="setDisableSnow" type="checkbox" ${prefs.disableSnow ? "checked" : ""} class="w-4 h-4 accent-[#00a884]" /></label>
+          <label class="flex items-center justify-between p-3 rounded-xl bg-white/[0.05] border border-white/10 cursor-pointer"><span class="text-xs font-bold">Reduce Animations</span><input id="setReduceMotion" type="checkbox" ${prefs.reduceMotion ? "checked" : ""} class="w-4 h-4 accent-[#00a884]" /></label>
+          <button id="saveChatsSubBtn" type="button" class="w-full py-3 rounded-xl bg-[#00a884] text-slate-950 font-extrabold text-sm cursor-pointer">Apply Settings</button>
         `;
+        document.getElementById("openStarredSubBtn").addEventListener("click", () => openSettingsSubModal("starred"));
         document.getElementById("openFontsSubBtn").addEventListener("click", () => openSettingsSubModal("fonts"));
+        body.querySelectorAll("[data-chat-theme]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            localStorage.setItem("lumina_chat_theme_v1", btn.dataset.chatTheme);
+            if (typeof window.applyLuminaChatAppearance === "function") window.applyLuminaChatAppearance();
+            openSettingsSubModal("chats");
+          });
+        });
+        document.getElementById("setChatListBgColor").addEventListener("input", (ev) => {
+          localStorage.setItem("lumina_chatlist_bg_color_v1", ev.target.value);
+          localStorage.removeItem("lumina_chatlist_bg_img_v1");
+          if (typeof window.applyLuminaChatAppearance === "function") window.applyLuminaChatAppearance();
+        });
+        document.getElementById("setChatListBgFile").addEventListener("change", (ev) => {
+          const f = ev.target.files && ev.target.files[0];
+          if (!f) return;
+          const r = new FileReader();
+          r.onload = () => {
+            try {
+              localStorage.setItem("lumina_chatlist_bg_img_v1", r.result);
+              if (typeof window.applyLuminaChatAppearance === "function") window.applyLuminaChatAppearance();
+              showToast("Chat list background photo applied!", "success");
+            } catch (_) { showToast("Image too large. Pick a smaller photo.", "error"); }
+          };
+          r.readAsDataURL(f);
+        });
+        document.getElementById("setChatListBgOpacity").addEventListener("input", (ev) => {
+          document.getElementById("chatListBgOpVal").textContent = ev.target.value + "%";
+          localStorage.setItem("lumina_chatlist_bg_opacity_v1", ev.target.value);
+          if (typeof window.applyLuminaChatAppearance === "function") window.applyLuminaChatAppearance();
+        });
+        document.getElementById("clearChatListBgBtn").addEventListener("click", () => {
+          localStorage.removeItem("lumina_chatlist_bg_img_v1");
+          localStorage.removeItem("lumina_chatlist_bg_color_v1");
+          if (typeof window.applyLuminaChatAppearance === "function") window.applyLuminaChatAppearance();
+          showToast("Chat list background reset.", "info");
+        });
         body.querySelectorAll("[data-global-wp]").forEach((b) => {
           b.addEventListener("click", () => {
             try { localStorage.setItem(CHAT_WP_KEY, b.dataset.globalWp); } catch (e) {}
@@ -12005,18 +12296,41 @@
       if (activeActionMsg) openMessageInfoModal(activeActionMsg, window._activeActionBubbleEl || null);
     });
 
-    document.getElementById("msActStarBtn").addEventListener("click", () => {
+    document.getElementById("msActStarBtn").addEventListener("click", async () => {
       if (!activeActionMsg) return;
       const map = getStarredMsgsMap();
       if (map[activeActionMsg.id]) {
         delete map[activeActionMsg.id];
         showToast("Message unstarred.", "info");
       } else {
-        map[activeActionMsg.id] = Date.now();
-        showToast("Message starred ★", "success");
+        let previewTxt = activeActionMsg.text || "";
+        if (activeChatType === "dm") {
+          try { previewTxt = await decryptDmText(activeActionMsg, activeChatId); } catch (_) {}
+        }
+        const senderObj = allChatUsersMap[activeActionMsg.senderUid] || {};
+        const grpObj = activeChatType === "group" ? (allGroupsMap[activeChatId] || {}) : null;
+        const peerObj = activePeerUid ? (allChatUsersMap[activePeerUid] || {}) : {};
+        map[activeActionMsg.id] = {
+          chatId: activeChatId || "",
+          chatType: activeChatType || "dm",
+          peerUid: activePeerUid || "",
+          senderUid: activeActionMsg.senderUid || "",
+          senderName: activeActionMsg.senderName || senderObj.name || "Student",
+          chatName: activeChatType === "group" ? (grpObj.name || "Group") : (peerObj.name || activeActionMsg.senderName || "Chat"),
+          dpUrl: activeChatType === "group" ? (grpObj.dpUrl || senderObj.dpUrl || "") : (peerObj.dpUrl || senderObj.dpUrl || ""),
+          text: String(previewTxt || "").slice(0, 140),
+          mediaType: activeActionMsg.file ? (activeActionMsg.file.mimeType || activeActionMsg.file.fileName || "Media") : "",
+          ts: activeActionMsg.ts || Date.now(),
+          starredAt: Date.now()
+        };
+        showToast("Message starred.", "success");
       }
       setStarredMsgsMap(map);
+      if (fbDb && currentStudent && currentStudent.uid) {
+        fbDb.ref(`users/${currentStudent.uid}/starredMsgs`).set(map).catch(() => {});
+      }
       document.getElementById("msMsgActionModal").classList.add("hidden");
+      if (typeof renderActiveMessages === "function") renderActiveMessages();
     });
 
     document.getElementById("msActEditBtn").addEventListener("click", async () => {
@@ -12767,17 +13081,25 @@
     }
     document.getElementById("msCloseStickerActionBtn").addEventListener("click", () => document.getElementById("msStickerActionModal").classList.add("hidden"));
     document.getElementById("msStickerActionModal").addEventListener("click", () => document.getElementById("msStickerActionModal").classList.add("hidden"));
-    document.getElementById("msStickerFavToggleBtn").addEventListener("click", () => {
+    document.getElementById("msStickerFavToggleBtn").addEventListener("click", (ev) => {
+      ev.stopPropagation();
       if (!activeStickerModalData) return;
       let favs = getStoredArr(FAV_STICKERS_KEY);
-      if (favs.includes(activeStickerModalData)) {
+      const exists = favs.includes(activeStickerModalData);
+      if (exists) {
         favs = favs.filter((x) => x !== activeStickerModalData);
         showToast("Removed from Favorite Stickers.", "info");
       } else {
         favs.unshift(activeStickerModalData);
-        showToast("Added to Favorite Stickers ⭐", "success");
+        showToast("Added to Favorite Stickers.", "success");
       }
-      saveStoredArr(FAV_STICKERS_KEY, favs.slice(0, 40));
+      const trimmed = favs.slice(0, 40);
+      saveStoredArr(FAV_STICKERS_KEY, trimmed);
+      try {
+        if (fbDb && currentStudent && currentStudent.uid) {
+          fbDb.ref(`users/${currentStudent.uid}/favStickers`).set(trimmed).catch(() => {});
+        }
+      } catch (_) {}
       renderStickerGrids();
       document.getElementById("msStickerActionModal").classList.add("hidden");
     });
@@ -14946,10 +15268,7 @@
         const code = (document.getElementById("hcSecretCodeInput").value || "").trim();
         const pin = (document.getElementById("hcPinInput").value || "").trim();
         const cfg = getHideConfig();
-        if (code.length < 4) {
-          showToast("Secret access number must be at least 4 characters (e.g. 0703178267).", "error");
-          return;
-        }
+        // Pull-down-twice gesture replaces visible secret code
         if (!cfg.pinHash && !/^\d{4,8}$/.test(pin)) {
           showToast("Please set a 4 to 8 digit Fallback PIN.", "error");
           return;
@@ -17057,8 +17376,255 @@
       fetchCloudData(true);
     }
   
-</script>
 
+    // =========================================================================
+    // LUMINA v25 MASTER RUNTIME ENGINE:
+    //  1. Instant Zero-Delay Chat & Message Cache Hydration (WhatsApp/Telegram speed)
+    //  2. Pull-Down-Twice Hidden Chats Gesture (Touch + Desktop Wheel)
+    //  3. WhatsApp Composer Live Mic <-> Send Toggle + Quick Camera Button
+    //  4. Chat Appearance Mode (Pure Dark / Pure White / Lumina) + Chat List BG Photo & Opacity
+    //  5. Download Lumina Home Buttons (Android / Apple IPA / Windows)
+    //  6. DP Cropper Circle/Square Toggle + Starred Message Jump + Sticker Cloud Sync
+    // =========================================================================
+    (function initLuminaV25Master() {
+      const CHAT_CACHE_KEY = "lumina_chat_cache_v1";
 
+      // 1. Apply Chat Appearance & Custom Chat List Background
+      window.applyLuminaChatAppearance = function () {
+        const theme = localStorage.getItem("lumina_chat_theme_v1") || "wa-dark";
+        document.documentElement.classList.remove("lumina-theme-wa-dark", "lumina-theme-wa-light");
+        if (theme === "wa-dark") document.documentElement.classList.add("lumina-theme-wa-dark");
+        else if (theme === "wa-light") document.documentElement.classList.add("lumina-theme-wa-light");
+
+        const bgLayer = document.getElementById("msChatListBgLayer");
+        const scrim = document.getElementById("msChatListBgScrim");
+        if (bgLayer) {
+          const img = localStorage.getItem("lumina_chatlist_bg_img_v1") || "";
+          const col = localStorage.getItem("lumina_chatlist_bg_color_v1") || "";
+          const op = Math.max(10, Math.min(100, Number(localStorage.getItem("lumina_chatlist_bg_opacity_v1") || 45))) / 100;
+          if (img) {
+            bgLayer.style.backgroundImage = `url("${img}")`;
+            bgLayer.style.backgroundColor = "";
+            bgLayer.style.opacity = String(op);
+            if (scrim) scrim.style.display = "block";
+          } else if (col) {
+            bgLayer.style.backgroundImage = "";
+            bgLayer.style.backgroundColor = col;
+            bgLayer.style.opacity = String(op);
+            if (scrim) scrim.style.display = "none";
+          } else {
+            bgLayer.style.backgroundImage = "";
+            bgLayer.style.backgroundColor = "";
+            bgLayer.style.opacity = "0";
+            if (scrim) scrim.style.display = "none";
+          }
+        }
+      };
+      window.applyLuminaChatAppearance();
+
+      // 2. Instant Local Cache Hydration & Periodic Snapshot for 0ms Chat Opening
+      function hydrateChatCacheImmediately() {
+        try {
+          const raw = localStorage.getItem(CHAT_CACHE_KEY);
+          if (!raw) return;
+          const c = JSON.parse(raw);
+          if (c && typeof c === "object") {
+            if (c.users && Object.keys(allChatUsersMap || {}).length === 0) Object.assign(allChatUsersMap, c.users);
+            if (c.groups && Object.keys(allGroupsMap || {}).length === 0) Object.assign(allGroupsMap, c.groups);
+            if (c.threads && Object.keys(myChatThreads || {}).length === 0) Object.assign(myChatThreads, c.threads);
+            if (c.contacts && Object.keys(myContactsMap || {}).length === 0) Object.assign(myContactsMap, c.contacts);
+            if (c.pins && Object.keys(myPinsMap || {}).length === 0) Object.assign(myPinsMap, c.pins);
+            if (c.muted && Object.keys(myMutedMap || {}).length === 0) Object.assign(myMutedMap, c.muted);
+            if (typeof renderChatList === "function" && currentStudent) renderChatList();
+            if (typeof updateLuminaTotalUnreadBadge === "function") updateLuminaTotalUnreadBadge();
+          }
+        } catch (_) {}
+      }
+      function persistChatCacheSnapshot() {
+        try {
+          if (!currentStudent) return;
+          if (Object.keys(myChatThreads || {}).length === 0 && Object.keys(allGroupsMap || {}).length === 0) return;
+          // Store lightweight snapshot (strip huge base64 coverUrls from users to stay fast & within quota)
+          const slimUsers = {};
+          Object.keys(allChatUsersMap || {}).forEach((uid) => {
+            const u = allChatUsersMap[uid];
+            if (!u) return;
+            slimUsers[uid] = {
+              uid: u.uid, name: u.name, username: u.username,
+              dpUrl: (u.dpUrl && u.dpUrl.length < 35000) ? u.dpUrl : "",
+              lastSeenPrivacy: u.lastSeenPrivacy || "everyone"
+            };
+          });
+          localStorage.setItem(CHAT_CACHE_KEY, JSON.stringify({
+            users: slimUsers,
+            groups: allGroupsMap || {},
+            threads: myChatThreads || {},
+            contacts: myContactsMap || {},
+            pins: myPinsMap || {},
+            muted: myMutedMap || {},
+            savedAt: Date.now()
+          }));
+        } catch (_) {}
+      }
+      hydrateChatCacheImmediately();
+      setInterval(persistChatCacheSnapshot, 4000);
+
+      // Sync Favorite Stickers & Starred Messages from Firebase on login so updates never lose them
+      let v25CloudSyncedUid = "";
+      setInterval(() => {
+        if (!fbDb || !currentStudent || !currentStudent.uid || v25CloudSyncedUid === currentStudent.uid) return;
+        v25CloudSyncedUid = currentStudent.uid;
+        fbDb.ref(`users/${currentStudent.uid}/favStickers`).once("value", (s) => {
+          const arr = s.val();
+          if (Array.isArray(arr) && arr.length > 0) {
+            const local = (typeof getStoredArr === "function") ? getStoredArr(FAV_STICKERS_KEY) : [];
+            const merged = Array.from(new Set([...local, ...arr])).slice(0, 40);
+            if (typeof saveStoredArr === "function") saveStoredArr(FAV_STICKERS_KEY, merged);
+            if (typeof renderStickerGrids === "function") renderStickerGrids();
+          }
+        }).catch(() => {});
+        fbDb.ref(`users/${currentStudent.uid}/starredMsgs`).once("value", (s) => {
+          const obj = s.val();
+          if (obj && typeof obj === "object" && typeof getStarredMsgsMap === "function") {
+            const merged = { ...obj, ...getStarredMsgsMap() };
+            setStarredMsgsMap(merged);
+          }
+        }).catch(() => {});
+      }, 2000);
+
+      // 3. Pull-Down-Twice at Top of Chat List -> Hidden Chats Verification
+      const chatListEl = document.getElementById("msChatList");
+      const pullHintEl = document.getElementById("msPullHiddenHint");
+      if (chatListEl) {
+        let pullStartY = 0;
+        let pullActive = false;
+        let pullCount = 0;
+        let pullResetTimer = null;
+
+        const registerTopPull = () => {
+          pullCount += 1;
+          clearTimeout(pullResetTimer);
+          if (pullCount === 1) {
+            if (pullHintEl) pullHintEl.classList.remove("hidden");
+            pullResetTimer = setTimeout(() => {
+              pullCount = 0;
+              if (pullHintEl) pullHintEl.classList.add("hidden");
+            }, 3000);
+          } else if (pullCount >= 2) {
+            pullCount = 0;
+            if (pullHintEl) pullHintEl.classList.add("hidden");
+            const cfg = (typeof window.luminaGetHideConfig === "function") ? window.luminaGetHideConfig() : {};
+            if (!cfg.pinHash && !cfg.bioCredId) {
+              showToast("Set up Hide Chats PIN or Biometrics in Settings → Privacy → Hide Chats first.", "info");
+              if (typeof window.luminaOpenHideChatsSetup === "function") window.luminaOpenHideChatsSetup();
+            } else if (typeof window.luminaOpenHiddenUnlockModal === "function") {
+              window.luminaOpenHiddenUnlockModal();
+            }
+          }
+        };
+
+        chatListEl.addEventListener("touchstart", (e) => {
+          if (chatListEl.scrollTop <= 2 && e.touches.length === 1) {
+            pullStartY = e.touches[0].clientY;
+            pullActive = true;
+          } else {
+            pullActive = false;
+          }
+        }, { passive: true });
+        chatListEl.addEventListener("touchend", (e) => {
+          if (!pullActive) return;
+          pullActive = false;
+          const dy = (e.changedTouches[0] ? e.changedTouches[0].clientY : pullStartY) - pullStartY;
+          if (dy > 65 && chatListEl.scrollTop <= 2) registerTopPull();
+        }, { passive: true });
+
+        // Desktop / Windows mouse-wheel pull-up-twice at top
+        let wheelCooldown = 0;
+        chatListEl.addEventListener("wheel", (e) => {
+          if (chatListEl.scrollTop <= 0 && e.deltaY < -45) {
+            const now = Date.now();
+            if (now - wheelCooldown > 450) {
+              wheelCooldown = now;
+              registerTopPull();
+            }
+          }
+        }, { passive: true });
+      }
+
+      // 4. WhatsApp Composer Live Mic <-> Send Button Switch + Quick Camera Button
+      const msgIn = document.getElementById("msChatMsgInput");
+      const micBtn = document.getElementById("msVoiceStartBtn");
+      const sendBtn = document.getElementById("msChatSendBtn");
+      const camBtn = document.getElementById("msQuickCameraBtn");
+      const syncComposerBtns = () => {
+        if (!msgIn || !micBtn || !sendBtn) return;
+        const hasTxt = msgIn.value.trim().length > 0;
+        sendBtn.classList.toggle("hidden", !hasTxt);
+        micBtn.classList.toggle("hidden", hasTxt);
+        if (camBtn) camBtn.classList.toggle("hidden", hasTxt);
+      };
+      if (msgIn) {
+        msgIn.addEventListener("input", syncComposerBtns);
+        const form = document.getElementById("msChatComposer");
+        if (form) form.addEventListener("submit", () => setTimeout(syncComposerBtns, 50));
+      }
+      if (camBtn) {
+        camBtn.addEventListener("click", () => {
+          const pv = document.getElementById("msAttachPhotoVideoInput");
+          if (pv) pv.click();
+        });
+      }
+
+      // 5. Download Lumina Home Buttons (delegated click)
+      document.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-download-app]");
+        if (!btn) return;
+        const platform = btn.dataset.downloadApp;
+        const cfg = (appData && appData.siteConfig) || {};
+        const urlMap = {
+          android: cfg.downloadAndroidUrl || "",
+          ios: cfg.downloadIosUrl || "",
+          windows: cfg.downloadWindowsUrl || ""
+        };
+        const targetUrl = String(urlMap[platform] || "").trim();
+        if (!targetUrl) {
+          showToast("Download link coming soon. Admin can set it in Admin Panel.", "info");
+          return;
+        }
+        window.open(targetUrl, "_blank", "noopener,noreferrer");
+      });
+
+      // 6. DP Cropper Circle / Square Toggle
+      const circleBtn = document.getElementById("msCropShapeCircleBtn");
+      const squareBtn = document.getElementById("msCropShapeSquareBtn");
+      const cropStage = document.getElementById("msCropStage");
+      if (circleBtn && squareBtn && cropStage) {
+        circleBtn.addEventListener("click", () => {
+          cropStage.classList.add("rounded-full");
+          cropStage.classList.remove("rounded-2xl");
+          circleBtn.className = "px-3 py-1 rounded-full text-[11px] font-bold bg-[#00a884] text-slate-950 cursor-pointer";
+          squareBtn.className = "px-3 py-1 rounded-full text-[11px] font-bold bg-white/10 text-slate-300 cursor-pointer";
+        });
+        squareBtn.addEventListener("click", () => {
+          cropStage.classList.remove("rounded-full");
+          cropStage.classList.add("rounded-2xl");
+          squareBtn.className = "px-3 py-1 rounded-full text-[11px] font-bold bg-[#00a884] text-slate-950 cursor-pointer";
+          circleBtn.className = "px-3 py-1 rounded-full text-[11px] font-bold bg-white/10 text-slate-300 cursor-pointer";
+        });
+      }
+
+      // 7. Jump & Highlight Starred Message after Chat Loads
+      setInterval(() => {
+        if (!window._luminaJumpToMsgId) return;
+        const targetEl = document.querySelector(`[data-msg-bubble="${CSS.escape(window._luminaJumpToMsgId)}"]`);
+        if (targetEl) {
+          window._luminaJumpToMsgId = null;
+          targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
+          targetEl.classList.add("lumina-star-jump-flash");
+          setTimeout(() => targetEl.classList.remove("lumina-star-jump-flash"), 3500);
+        }
+      }, 300);
+    })();
+  </script>
 </body>
 </html>
