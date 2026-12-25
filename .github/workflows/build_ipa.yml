@@ -8,13 +8,13 @@ on:
         required: false
         default: 'https://exreixyfreefire-creator.github.io/mindsparkchat/'
       version_name:
-        description: 'App Version (e.g., 1.0.7)'
+        description: 'App Version (e.g., 1.0.8)'
         required: false
-        default: '1.0.7'
+        default: '1.0.8'
       build_number:
         description: 'Build Number (integer)'
         required: false
-        default: '8'
+        default: '9'
       runner:
         description: 'GitHub macOS Runner (use Intel if arm64 queue is full)'
         required: false
@@ -40,8 +40,8 @@ jobs:
       - name: Generate Native iOS Project (Lumina)
         env:
           APP_URL: ${{ github.event.inputs.app_url || 'https://exreixyfreefire-creator.github.io/mindsparkchat/' }}
-          VERSION_NAME: ${{ github.event.inputs.version_name || '1.0.7' }}
-          BUILD_NUMBER: ${{ github.event.inputs.build_number || '8' }}
+          VERSION_NAME: ${{ github.event.inputs.version_name || '1.0.8' }}
+          BUILD_NUMBER: ${{ github.event.inputs.build_number || '9' }}
         run: |
           mkdir -p ios-app/Sources
           mkdir -p ios-app/Assets.xcassets/AppIcon.appiconset
@@ -272,7 +272,8 @@ jobs:
                       content.sound = .default
                       content.userInfo = ["chatId": chatId, "chatType": chatType]
 
-                      if let data = imgData, let jpgData = makeCircularJpeg(data) ?? imgData {
+                      if let data = imgData {
+                          let jpgData = makeCircularJpeg(data) ?? data
                           let tmpFile = FileManager.default.temporaryDirectory.appendingPathComponent("dp_\(UUID().uuidString).jpg")
                           if (try? jpgData.write(to: tmpFile)) != nil,
                              let att = try? UNNotificationAttachment(
@@ -333,9 +334,7 @@ jobs:
                   }
                   let scheme = (url.scheme ?? "").lowercased()
                   if scheme != "http" && scheme != "https" {
-                      if UIApplication.shared.canOpenURL(url) {
-                          UIApplication.shared.open(url)
-                      }
+                      UIApplication.shared.open(url, options: [:], completionHandler: nil)
                       decisionHandler(.cancel)
                       return
                   }
@@ -352,7 +351,7 @@ jobs:
                      host.contains("onesignal.com") {
                       decisionHandler(.allow)
                   } else {
-                      UIApplication.shared.open(url)
+                      UIApplication.shared.open(url, options: [:], completionHandler: nil)
                       decisionHandler(.cancel)
                   }
               }
