@@ -8,9 +8,9 @@ on:
         required: false
         default: 'https://exreixyfreefire-creator.github.io/mindsparkchat/'
       version_name:
-        description: 'Windows App Version (e.g., 1.0.1)'
+        description: 'Windows App Version (e.g., 1.0.2)'
         required: false
-        default: '1.0.1'
+        default: '1.0.2'
 
 jobs:
   build-windows:
@@ -20,29 +20,33 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Node.js 20
+      - name: Set up Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
-      - name: Set up Python (Icon Generator)
+      - name: Set up Python (Project & Icon Generator)
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
       - name: Generate Lumina Windows Electron Project
-        shell: pwsh
+        shell: bash
         env:
           APP_URL: ${{ github.event.inputs.app_url || 'https://exreixyfreefire-creator.github.io/mindsparkchat/' }}
-          VERSION_NAME: ${{ github.event.inputs.version_name || '1.0.1' }}
+          VERSION_NAME: ${{ github.event.inputs.version_name || '1.0.2' }}
         run: |
-          New-Item -ItemType Directory -Force -Path "win-app/assets" | Out-Null
-
           python -m pip install --quiet pillow
-          @'
+          python - << 'PYEOF'
+          import json, os
           from PIL import Image, ImageDraw
-          import os
+
+          app_url = os.environ.get("APP_URL", "https://exreixyfreefire-creator.github.io/mindsparkchat/").strip()
+          version = os.environ.get("VERSION_NAME", "1.0.2").strip()
+
           os.makedirs("win-app/assets", exist_ok=True)
+
+          # 1. Generate 256x256 PNG + multi-size Windows ICO
           if os.path.exists("lumina-icon.png"):
               img = Image.open("lumina-icon.png").convert("RGBA")
           else:
@@ -50,53 +54,54 @@ jobs:
               d = ImageDraw.Draw(img)
               d.ellipse((24, 24, 232, 232), fill=(0, 168, 132, 255))
           img.resize((256, 256), Image.LANCZOS).save("win-app/assets/icon.png")
-          img.save("win-app/assets/icon.ico", format="ICO", sizes=[(16,16),(32,32),(48,48),(64,64),(128,128),(256,256)])
-          print("Generated win-app/assets/icon.png and icon.ico")
-          '@ | python -
+          img.save("win-app/assets/icon.ico", format="ICO", sizes=[(16, 16), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
 
-          @"
-          {
-            "name": "lumina-desktop",
-            "productName": "Lumina",
-            "version": "$env:VERSION_NAME",
-            "description": "Lumina — Sri Lanka A/L Hub & Encrypted Messenger",
-            "main": "main.js",
-            "scripts": {
-              "dist": "electron-builder --win nsis portable"
-            },
-            "devDependencies": {
-              "electron": "^33.2.0",
-              "electron-builder": "^25.1.8"
-            },
-            "build": {
-              "appId": "lk.lumina.desktop",
+          # 2. Write 100% valid package.json (no BOM, no shell escaping issues)
+          pkg = {
+              "name": "lumina-desktop",
               "productName": "Lumina",
-              "directories": {
-                "output": "dist"
+              "version": version,
+              "description": "Lumina - Sri Lanka A/L Hub & Encrypted Messenger",
+              "main": "main.js",
+              "scripts": {
+                  "dist": "electron-builder --win nsis portable"
               },
-              "win": {
-                "icon": "assets/icon.ico",
-                "target": [
-                  { "target": "nsis", "arch": ["x64"] },
-                  { "target": "portable", "arch": ["x64"] }
-                ]
+              "devDependencies": {
+                  "electron": "^33.2.0",
+                  "electron-builder": "^25.1.8"
               },
-              "nsis": {
-                "oneClick": false,
-                "allowToChangeInstallationDirectory": true,
-                "createDesktopShortcut": true,
-                "createStartMenuShortcut": true,
-                "shortcutName": "Lumina"
-              },
-              "portable": {
-                "artifactName": "Lumina-Portable-\${version}.exe"
+              "build": {
+                  "appId": "lk.lumina.desktop",
+                  "productName": "Lumina",
+                  "directories": {
+                      "output": "dist"
+                  },
+                  "win": {
+                      "icon": "assets/icon.ico",
+                      "signAndEditExecutable": False,
+                      "target": [
+                          {"target": "nsis", "arch": ["x64"]},
+                          {"target": "portable", "arch": ["x64"]}
+                      ]
+                  },
+                  "nsis": {
+                      "oneClick": False,
+                      "allowToChangeInstallationDirectory": True,
+                      "createDesktopShortcut": True,
+                      "createStartMenuShortcut": True,
+                      "shortcutName": "Lumina",
+                      "artifactName": "Lumina-Setup-${version}.exe"
+                  },
+                  "portable": {
+                      "artifactName": "Lumina-Portable-${version}.exe"
+                  }
               }
-            }
           }
-          "@ | Set-Content -Path "win-app/package.json" -Encoding UTF8
+          with open("win-app/package.json", "w", encoding="utf-8", newline="\n") as f:
+              json.dump(pkg, f, indent=2)
 
-          @'
-          const { contextBridge, ipcRenderer } = require('electron');
+          # 3. Write preload.js
+          preload_js = """const { contextBridge, ipcRenderer } = require('electron');
 
           contextBridge.exposeInMainWorld('__LUMINA_NATIVE_PLATFORM__', 'windows');
           contextBridge.exposeInMainWorld('LUMINA_NATIVE_APP', true);
@@ -114,15 +119,17 @@ jobs:
               ipcRenderer.send('lumina-open-external', String(url || ''));
             }
           });
-          '@ | Set-Content -Path "win-app/preload.js" -Encoding UTF8
+          """
+          with open("win-app/preload.js", "w", encoding="utf-8", newline="\n") as f:
+              f.write(preload_js)
 
-          @'
-          const { app, BrowserWindow, ipcMain, Notification, Tray, Menu, nativeImage, shell } = require('electron');
+          # 4. Write main.js
+          main_js = """const { app, BrowserWindow, ipcMain, Notification, Tray, Menu, nativeImage, shell } = require('electron');
           const path = require('path');
           const https = require('https');
           const http = require('http');
 
-          const APP_URL = '__APP_URL_PLACEHOLDER__';
+          const APP_URL = __APP_URL_JSON__;
           app.setAppUserModelId('lk.lumina.desktop');
 
           let mainWindow = null;
@@ -206,7 +213,7 @@ jobs:
             });
 
             tray = new Tray(iconPath);
-            tray.setToolTip('Lumina — Running in background for notifications');
+            tray.setToolTip('Lumina - Running in background for notifications');
             tray.setContextMenu(Menu.buildFromTemplate([
               { label: 'Open Lumina', click: () => { mainWindow.show(); mainWindow.focus(); } },
               { type: 'separator' },
@@ -219,7 +226,7 @@ jobs:
           }
 
           ipcMain.on('lumina-open-external', (_event, url) => {
-            if (typeof url === 'string' && /^https?:\/\//i.test(url)) {
+            if (typeof url === 'string' && /^https?:\\/\\//i.test(url)) {
               shell.openExternal(url).catch(() => {});
             }
           });
@@ -262,17 +269,23 @@ jobs:
           app.whenReady().then(createWindow);
           app.on('before-quit', () => { isQuitting = true; });
           app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); else mainWindow.show(); });
-          '@ | Set-Content -Path "win-app/main.js" -Encoding UTF8
+          """.replace("__APP_URL_JSON__", json.dumps(app_url))
 
-          (Get-Content "win-app/main.js" -Raw).Replace('__APP_URL_PLACEHOLDER__', $env:APP_URL) | Set-Content "win-app/main.js" -Encoding UTF8
+          with open("win-app/main.js", "w", encoding="utf-8", newline="\n") as f:
+              f.write(main_js)
+
+          print("Generated win-app project cleanly! Version:", version)
+          PYEOF
 
       - name: Install Dependencies & Build Windows Installer + Portable EXE
         working-directory: win-app
-        shell: pwsh
+        shell: bash
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: |
           npm install
           npm run dist
-          Get-ChildItem dist
+          ls -la dist
 
       - name: Upload Lumina Windows App Artifact
         uses: actions/upload-artifact@v4
