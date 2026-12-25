@@ -8,13 +8,13 @@ on:
         required: false
         default: 'https://exreixyfreefire-creator.github.io/mindsparkchat/'
       version_name:
-        description: 'App Version Name (e.g., 1.0.4)'
+        description: 'App Version Name (e.g., 1.0.6)'
         required: false
-        default: '1.0.4'
+        default: '1.0.6'
       version_code:
         description: 'App Version Code (integer, increment for updates)'
         required: false
-        default: '5'
+        default: '7'
 
 jobs:
   build-apk:
@@ -38,8 +38,8 @@ jobs:
       - name: Generate Native Android Project (Lumina)
         env:
           APP_URL: ${{ github.event.inputs.app_url || 'https://exreixyfreefire-creator.github.io/mindsparkchat/' }}
-          VERSION_NAME: ${{ github.event.inputs.version_name || '1.0.3' }}
-          VERSION_CODE: ${{ github.event.inputs.version_code || '4' }}
+          VERSION_NAME: ${{ github.event.inputs.version_name || '1.0.6' }}
+          VERSION_CODE: ${{ github.event.inputs.version_code || '7' }}
           ADI_SNIPPET: ${{ secrets.ADI_REGISTRATION_SNIPPET }}
         run: |
           mkdir -p android-app/app/src/main/java/lk/lumina/app
@@ -306,7 +306,10 @@ jobs:
           import androidx.biometric.BiometricPrompt
           import androidx.core.app.NotificationCompat
           import androidx.core.app.NotificationManagerCompat
+          import androidx.core.app.Person
           import androidx.core.content.ContextCompat
+          import androidx.core.graphics.drawable.IconCompat
+          import java.net.HttpURLConnection
           import org.json.JSONObject
 
           class MainActivity : AppCompatActivity() {
@@ -337,6 +340,18 @@ jobs:
                           runOnUiThread {
                               postNativeNotification(title, body, chatId, chatType, circleDp)
                           }
+                      }
+                  }
+
+                  @JavascriptInterface
+                  fun openExternalUrl(url: String) {
+                      runOnUiThread {
+                          try {
+                              val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+                                  addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                              }
+                              startActivity(intent)
+                          } catch (_: Exception) {}
                       }
                   }
 
@@ -415,14 +430,18 @@ jobs:
                       val rawBmp = if (avatarUrl.startsWith("data:image")) {
                           val comma = avatarUrl.indexOf(',')
                           if (comma > 0) {
-                              val bytes = Base64.decode(avatarUrl.substring(comma + 1), Base64.DEFAULT)
+                              val cleanB64 = avatarUrl.substring(comma + 1).replace("\s".toRegex(), "")
+                              val bytes = Base64.decode(cleanB64, Base64.DEFAULT)
                               BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
                           } else null
                       } else if (avatarUrl.startsWith("http://") || avatarUrl.startsWith("https://")) {
-                          val conn = URL(avatarUrl).openConnection()
-                          conn.connectTimeout = 4000
-                          conn.readTimeout = 4000
-                          conn.getInputStream().use { BitmapFactory.decodeStream(it) }
+                          val conn = (URL(avatarUrl).openConnection() as HttpURLConnection).apply {
+                              instanceFollowRedirects = true
+                              connectTimeout = 5000
+                              readTimeout = 5000
+                              setRequestProperty("User-Agent", cleanChromeUa)
+                          }
+                          conn.inputStream.use { BitmapFactory.decodeStream(it) }
                       } else null
                       rawBmp?.let { makeCircleBitmap(it) }
                   } catch (_: Exception) { null }
@@ -430,7 +449,11 @@ jobs:
 
               private fun makeCircleBitmap(src: Bitmap): Bitmap {
                   val size = 192
-                  val scaled = Bitmap.createScaledBitmap(src, size, size, true)
+                  val minDim = minOf(src.width, src.height).coerceAtLeast(1)
+                  val xOff = (src.width - minDim) / 2
+                  val yOff = (src.height - minDim) / 2
+                  val square = Bitmap.createBitmap(src, xOff, yOff, minDim, minDim)
+                  val scaled = Bitmap.createScaledBitmap(square, size, size, true)
                   val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
                   val canvas = Canvas(out)
                   val paint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -481,11 +504,20 @@ jobs:
                       PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                   )
                   val tingUri = Uri.parse("android.resource://$packageName/${R.raw.lumina_ting}")
+                  val senderPersonBuilder = Person.Builder()
+                      .setName(if (title.isNotBlank()) title else "Lumina")
+                  if (circleDp != null) {
+                      senderPersonBuilder.setIcon(IconCompat.createWithBitmap(circleDp))
+                  }
+                  val senderPerson = senderPersonBuilder.build()
+                  val msgStyle = NotificationCompat.MessagingStyle(senderPerson)
+                      .addMessage(body, System.currentTimeMillis(), senderPerson)
                   val builder = NotificationCompat.Builder(this, channelId)
                       .setSmallIcon(R.mipmap.ic_launcher)
                       .setContentTitle(title)
                       .setContentText(body)
-                      .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+                      .setStyle(msgStyle)
+                      .setCategory(NotificationCompat.CATEGORY_MESSAGE)
                       .setSound(tingUri)
                       .setPriority(NotificationCompat.PRIORITY_HIGH)
                       .setAutoCancel(true)
@@ -603,6 +635,10 @@ jobs:
                   webView.addJavascriptInterface(LuminaBridge(), "LuminaAndroid")
 
                   webView.webViewClient = object : WebViewClient() {
+                      override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
+                          super.onPageStarted(view, url, favicon)
+                          view?.evaluateJavascript("window.__LUMINA_NATIVE_PLATFORM__='android';window.LUMINA_NATIVE_APP=true;", null)
+                      }
                       override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: WebResourceError?) {
                           if (request?.isForMainFrame == true) {
                               showOfflineScreen(view)
