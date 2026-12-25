@@ -8,13 +8,13 @@ on:
         required: false
         default: 'https://exreixyfreefire-creator.github.io/mindsparkchat/'
       version_name:
-        description: 'App Version (e.g., 1.0.5)'
+        description: 'App Version (e.g., 1.0.7)'
         required: false
-        default: '1.0.5'
+        default: '1.0.7'
       build_number:
         description: 'Build Number (integer)'
         required: false
-        default: '6'
+        default: '8'
       runner:
         description: 'GitHub macOS Runner (use Intel if arm64 queue is full)'
         required: false
@@ -40,8 +40,8 @@ jobs:
       - name: Generate Native iOS Project (Lumina)
         env:
           APP_URL: ${{ github.event.inputs.app_url || 'https://exreixyfreefire-creator.github.io/mindsparkchat/' }}
-          VERSION_NAME: ${{ github.event.inputs.version_name || '1.0.1' }}
-          BUILD_NUMBER: ${{ github.event.inputs.build_number || '2' }}
+          VERSION_NAME: ${{ github.event.inputs.version_name || '1.0.7' }}
+          BUILD_NUMBER: ${{ github.event.inputs.build_number || '8' }}
         run: |
           mkdir -p ios-app/Sources
           mkdir -p ios-app/Assets.xcassets/AppIcon.appiconset
@@ -163,6 +163,13 @@ jobs:
                   config.websiteDataStore = .default()
                   config.userContentController.add(self, name: "luminaNotify")
                   config.userContentController.add(self, name: "luminaBiometric")
+                  config.userContentController.add(self, name: "luminaOpenExternal")
+                  let nativeFlagScript = WKUserScript(
+                      source: "window.__LUMINA_NATIVE_PLATFORM__='ios';window.LUMINA_NATIVE_APP=true;",
+                      injectionTime: .atDocumentStart,
+                      forMainFrameOnly: false
+                  )
+                  config.userContentController.addUserScript(nativeFlagScript)
 
                   webView = WKWebView(frame: view.bounds, configuration: config)
                   webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
@@ -198,6 +205,15 @@ jobs:
               }
 
               func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+                  if message.name == "luminaOpenExternal",
+                     let dict = message.body as? [String: Any],
+                     let urlStr = dict["url"] as? String,
+                     let url = URL(string: urlStr) {
+                      DispatchQueue.main.async {
+                          UIApplication.shared.open(url, options: [:], completionHandler: nil)
+                      }
+                      return
+                  }
                   if message.name == "luminaBiometric",
                      let dict = message.body as? [String: Any] {
                       let callbackId = (dict["callbackId"] as? String) ?? ""
@@ -230,6 +246,25 @@ jobs:
                   let chatType = (dict["chatType"] as? String) ?? "dm"
                   let avatarUrl = (dict["avatarUrl"] as? String) ?? ""
 
+                  let makeCircularJpeg: (Data) -> Data? = { rawData in
+                      guard let img = UIImage(data: rawData) else { return nil }
+                      let side = min(img.size.width, img.size.height)
+                      let outSize = CGSize(width: 256, height: 256)
+                      let renderer = UIGraphicsImageRenderer(size: outSize)
+                      let circleImg = renderer.image { ctx in
+                          UIColor(red: 11/255, green: 20/255, blue: 26/255, alpha: 1).setFill()
+                          ctx.fill(CGRect(origin: .zero, size: outSize))
+                          let path = UIBezierPath(ovalIn: CGRect(origin: .zero, size: outSize))
+                          path.addClip()
+                          let scale = max(outSize.width / max(side, 1), outSize.height / max(side, 1))
+                          let drawW = img.size.width * scale
+                          let drawH = img.size.height * scale
+                          let drawRect = CGRect(x: (outSize.width - drawW) / 2, y: (outSize.height - drawH) / 2, width: drawW, height: drawH)
+                          img.draw(in: drawRect)
+                      }
+                      return circleImg.jpegData(compressionQuality: 0.9)
+                  }
+
                   let postWithData: (Data?) -> Void = { imgData in
                       let content = UNMutableNotificationContent()
                       content.title = senderName
@@ -237,10 +272,14 @@ jobs:
                       content.sound = .default
                       content.userInfo = ["chatId": chatId, "chatType": chatType]
 
-                      if let data = imgData {
+                      if let data = imgData, let jpgData = makeCircularJpeg(data) ?? imgData {
                           let tmpFile = FileManager.default.temporaryDirectory.appendingPathComponent("dp_\(UUID().uuidString).jpg")
-                          if (try? data.write(to: tmpFile)) != nil,
-                             let att = try? UNNotificationAttachment(identifier: "dp", url: tmpFile, options: nil) {
+                          if (try? jpgData.write(to: tmpFile)) != nil,
+                             let att = try? UNNotificationAttachment(
+                                identifier: "dp",
+                                url: tmpFile,
+                                options: [UNNotificationAttachmentOptionsTypeHintKey: "public.jpeg"]
+                             ) {
                               content.attachments = [att]
                           }
                       }
@@ -250,7 +289,7 @@ jobs:
 
                   if avatarUrl.hasPrefix("data:image"), let commaIdx = avatarUrl.firstIndex(of: ",") {
                       let b64 = String(avatarUrl[avatarUrl.index(after: commaIdx)...])
-                      postWithData(Data(base64Encoded: b64))
+                      postWithData(Data(base64Encoded: b64, options: .ignoreUnknownCharacters))
                   } else if let url = URL(string: avatarUrl), avatarUrl.hasPrefix("http") {
                       URLSession.shared.dataTask(with: url) { data, _, _ in
                           postWithData(data)
@@ -402,8 +441,8 @@ jobs:
                 base:
                   PRODUCT_BUNDLE_IDENTIFIER: lk.lumina.app
                   PRODUCT_NAME: Lumina
-                  MARKETING_VERSION: "1.0.5"
-                  CURRENT_PROJECT_VERSION: "6"
+                  MARKETING_VERSION: "${VERSION_NAME}"
+                  CURRENT_PROJECT_VERSION: "${BUILD_NUMBER}"
                   ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
                   SWIFT_VERSION: "5.0"
                   TARGETED_DEVICE_FAMILY: "1,2"
