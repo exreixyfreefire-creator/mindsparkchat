@@ -1,4 +1,4 @@
-name: Build Lumina Windows App
+name: Build Lumina Windows App (Store APPX + EXE)
 
 on:
   workflow_dispatch:
@@ -8,9 +8,9 @@ on:
         required: false
         default: 'https://exreixyfreefire-creator.github.io/mindsparkchat/'
       version_name:
-        description: 'Windows App Version (e.g., 1.0.2)'
+        description: 'Windows App Version (e.g., 1.0.3)'
         required: false
-        default: '1.0.2'
+        default: '1.0.3'
 
 jobs:
   build-windows:
@@ -30,11 +30,11 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Generate Lumina Windows Electron Project
+      - name: Generate Lumina Windows Electron + Microsoft Store Project
         shell: bash
         env:
           APP_URL: ${{ github.event.inputs.app_url || 'https://exreixyfreefire-creator.github.io/mindsparkchat/' }}
-          VERSION_NAME: ${{ github.event.inputs.version_name || '1.0.2' }}
+          VERSION_NAME: ${{ github.event.inputs.version_name || '1.0.3' }}
         run: |
           python -m pip install --quiet pillow
           python - << 'PYEOF'
@@ -42,54 +42,78 @@ jobs:
           from PIL import Image, ImageDraw
 
           app_url = os.environ.get("APP_URL", "https://exreixyfreefire-creator.github.io/mindsparkchat/").strip()
-          version = os.environ.get("VERSION_NAME", "1.0.2").strip()
+          version = os.environ.get("VERSION_NAME", "1.0.3").strip()
 
           os.makedirs("win-app/assets", exist_ok=True)
+          os.makedirs("win-app/build/appx", exist_ok=True)
 
-          # 1. Generate 256x256 PNG + multi-size Windows ICO
+          # 1. Generate Desktop icons + Microsoft Store AppX tile assets
           if os.path.exists("lumina-icon.png"):
               img = Image.open("lumina-icon.png").convert("RGBA")
           else:
-              img = Image.new("RGBA", (256, 256), (11, 20, 26, 255))
+              img = Image.new("RGBA", (512, 512), (11, 20, 26, 255))
               d = ImageDraw.Draw(img)
-              d.ellipse((24, 24, 232, 232), fill=(0, 168, 132, 255))
+              d.ellipse((48, 48, 464, 464), fill=(0, 168, 132, 255))
+
           img.resize((256, 256), Image.LANCZOS).save("win-app/assets/icon.png")
           img.save("win-app/assets/icon.ico", format="ICO", sizes=[(16, 16), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
 
-          # 2. Write 100% valid package.json (no BOM, no shell escaping issues)
+          # Required Microsoft Store AppX visual assets
+          img.resize((50, 50), Image.LANCZOS).save("win-app/build/appx/StoreLogo.png")
+          img.resize((44, 44), Image.LANCZOS).save("win-app/build/appx/Square44x44Logo.png")
+          img.resize((150, 150), Image.LANCZOS).save("win-app/build/appx/Square150x150Logo.png")
+
+          # Wide 310x150 tile: centered icon on dark background (never stretched)
+          wide = Image.new("RGBA", (310, 150), (11, 20, 26, 255))
+          icon_110 = img.resize((110, 110), Image.LANCZOS)
+          wide.paste(icon_110, ((310 - 110) // 2, (150 - 110) // 2), icon_110)
+          wide.save("win-app/build/appx/Wide310x150Logo.png")
+
+          # 2. Write 100% valid package.json with exact Microsoft Partner Center identity
           pkg = {
               "name": "lumina-desktop",
-              "productName": "Lumina",
+              "productName": "LUMINA Edu LK",
               "version": version,
-              "description": "Lumina - Sri Lanka A/L Hub & Encrypted Messenger",
+              "description": "LUMINA Edu LK - Sri Lanka A/L Hub & Encrypted Messenger",
               "main": "main.js",
               "scripts": {
-                  "dist": "electron-builder --win nsis portable"
+                  "dist": "electron-builder --win appx nsis portable"
               },
               "devDependencies": {
                   "electron": "^33.2.0",
                   "electron-builder": "^25.1.8"
               },
               "build": {
-                  "appId": "lk.lumina.desktop",
-                  "productName": "Lumina",
+                  "appId": "ProjectsByJanuzz.LUMINAEduLK",
+                  "productName": "LUMINA Edu LK",
                   "directories": {
+                      "buildResources": "build",
                       "output": "dist"
                   },
                   "win": {
                       "icon": "assets/icon.ico",
                       "signAndEditExecutable": False,
                       "target": [
+                          {"target": "appx", "arch": ["x64"]},
                           {"target": "nsis", "arch": ["x64"]},
                           {"target": "portable", "arch": ["x64"]}
                       ]
+                  },
+                  "appx": {
+                      "applicationId": "LUMINAEduLK",
+                      "identityName": "ProjectsByJanuzz.LUMINAEduLK",
+                      "publisher": "CN=63787F57-44A6-401E-97E9-591956818DEA",
+                      "publisherDisplayName": "Projects By Januzz",
+                      "displayName": "LUMINA Edu LK",
+                      "backgroundColor": "#0b141a",
+                      "artifactName": "LUMINA-Edu-LK-Store-${version}.appx"
                   },
                   "nsis": {
                       "oneClick": False,
                       "allowToChangeInstallationDirectory": True,
                       "createDesktopShortcut": True,
                       "createStartMenuShortcut": True,
-                      "shortcutName": "Lumina",
+                      "shortcutName": "LUMINA Edu LK",
                       "artifactName": "Lumina-Setup-${version}.exe"
                   },
                   "portable": {
@@ -108,7 +132,7 @@ jobs:
           contextBridge.exposeInMainWorld('LuminaWindows', {
             showNotification: (title, body, chatId, chatType, avatarUrl) => {
               ipcRenderer.send('lumina-notify', {
-                title: String(title || 'Lumina'),
+                title: String(title || 'LUMINA Edu LK'),
                 body: String(body || ''),
                 chatId: String(chatId || ''),
                 chatType: String(chatType || 'dm'),
@@ -130,7 +154,7 @@ jobs:
           const http = require('http');
 
           const APP_URL = __APP_URL_JSON__;
-          app.setAppUserModelId('lk.lumina.desktop');
+          app.setAppUserModelId('ProjectsByJanuzz.LUMINAEduLK');
 
           let mainWindow = null;
           let tray = null;
@@ -183,7 +207,7 @@ jobs:
               height: 800,
               minWidth: 420,
               minHeight: 620,
-              title: 'Lumina',
+              title: 'LUMINA Edu LK',
               icon: iconPath,
               backgroundColor: '#0b141a',
               autoHideMenuBar: true,
@@ -213,11 +237,11 @@ jobs:
             });
 
             tray = new Tray(iconPath);
-            tray.setToolTip('Lumina - Running in background for notifications');
+            tray.setToolTip('LUMINA Edu LK - Running in background for notifications');
             tray.setContextMenu(Menu.buildFromTemplate([
-              { label: 'Open Lumina', click: () => { mainWindow.show(); mainWindow.focus(); } },
+              { label: 'Open LUMINA Edu LK', click: () => { mainWindow.show(); mainWindow.focus(); } },
               { type: 'separator' },
-              { label: 'Quit Lumina', click: () => { isQuitting = true; app.quit(); } }
+              { label: 'Quit LUMINA Edu LK', click: () => { isQuitting = true; app.quit(); } }
             ]));
             tray.on('click', () => {
               if (mainWindow.isVisible()) mainWindow.focus();
@@ -243,7 +267,7 @@ jobs:
                 }
               }
               const n = new Notification({
-                title: payload.title || 'Lumina',
+                title: payload.title || 'LUMINA Edu LK',
                 body: payload.body || '',
                 icon: iconImg,
                 silent: false
@@ -274,10 +298,10 @@ jobs:
           with open("win-app/main.js", "w", encoding="utf-8", newline="\n") as f:
               f.write(main_js)
 
-          print("Generated win-app project cleanly! Version:", version)
+          print("Generated win-app + Microsoft Store AppX project cleanly! Version:", version)
           PYEOF
 
-      - name: Install Dependencies & Build Windows Installer + Portable EXE
+      - name: Install Dependencies & Build Microsoft Store APPX + Windows EXE
         working-directory: win-app
         shell: bash
         env:
@@ -287,10 +311,11 @@ jobs:
           npm run dist
           ls -la dist
 
-      - name: Upload Lumina Windows App Artifact
+      - name: Upload Lumina Windows Store APPX & EXE Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: Lumina-Windows-App
+          name: Lumina-Windows-Store-App
           path: |
+            win-app/dist/*.appx
             win-app/dist/*.exe
           retention-days: 30
