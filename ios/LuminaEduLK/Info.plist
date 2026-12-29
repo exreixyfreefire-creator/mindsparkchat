@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleDevelopmentRegion</key>
+  <string>en</string>
+  <key>CFBundleDisplayName</key>
+  <string>Lumina Edu LK</string>
+  <key>CFBundleExecutable</key>
+  <string>$(EXECUTABLE_NAME)</string>
+  <key>CFBundleIdentifier</key>
+  <string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+  <key>CFBundleInfoDictionaryVersion</key>
+  <string>6.0</string>
+  <key>CFBundleName</key>
+  <string>LuminaEduLK</string>
+  <key>CFBundlePackageType</key>
+  <string>APPL</string>
+  <key>CFBundleShortVersionString</key>
+  <string>11.8</string>
+  <key>CFBundleVersion</key>
+  <string>118</string>
+  <key>LSRequiresIPhoneOS</key>
+  <true/>
+  <key>NSFaceIDUsageDescription</key>
+  <string>Lumina Edu LK uses Face ID / Touch ID for fast 1-tap login.</string>
+  <key>NSCameraUsageDescription</key>
+  <string>Lumina Edu LK uses your camera to share study photos and profile pictures.</string>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>Lumina Edu LK uses your microphone for voice notes and Lumina AI voice input.</string>
+  <key>NSPhotoLibraryUsageDescription</key>
+  <string>Lumina Edu LK accesses your photos to upload profile pictures and chat media.</string>
+  <key>NSPhotoLibraryAddUsageDescription</key>
+  <string>Lumina Edu LK saves downloaded study images and media to your photo library.</string>
+  <key>UIApplicationSceneManifest</key>
+  <dict>
+    <key>UIApplicationSupportsMultipleScenes</key>
+    <false/>
+    <key>UISceneConfigurations</key>
+    <dict>
+      <key>UIWindowSceneSessionRoleApplication</key>
+      <array>
+        <dict>
+          <key>UISceneConfigurationName</key>
+          <string>Default Configuration</string>
+          <key>UISceneDelegateClassName</key>
+          <string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
+        </dict>
+      </array>
+    </dict>
+  </dict>
+  <key>UILaunchScreen</key>
+  <dict>
+    <key>UIColorName</key>
+    <string></string>
+  </dict>
+  <key>UIStatusBarStyle</key>
+  <string>UIStatusBarStyleLightContent</string>
+  <key>UISupportedInterfaceOrientations</key>
+  <array>
+    <string>UIInterfaceOrientationPortrait</string>
+    <string>UIInterfaceOrientationLandscapeLeft</string>
+    <string>UIInterfaceOrientationLandscapeRight</string>
+  </array>
+</dict>
+</plist>
