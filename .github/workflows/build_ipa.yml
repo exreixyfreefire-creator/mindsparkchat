@@ -1,35 +1,13 @@
-name: Build Lumina iOS IPA
+name: Build Lumina Edu LK iOS IPA
 
 on:
   workflow_dispatch:
-    inputs:
-      app_url:
-        description: 'Live Lumina Website URL'
-        required: false
-        default: 'https://exreixyfreefire-creator.github.io/mindsparkchat/'
-      version_name:
-        description: 'App Version (e.g., 1.0.8)'
-        required: false
-        default: '1.0.8'
-      build_number:
-        description: 'Build Number (integer)'
-        required: false
-        default: '9'
-      runner:
-        description: 'GitHub macOS Runner (use Intel if arm64 queue is full)'
-        required: false
-        default: 'macos-15-intel'
-        type: choice
-        options:
-          - macos-15-intel
-          - macos-26-intel
-          - macos-15
-          - macos-latest
+  push:
+    branches: [ main ]
 
 jobs:
   build-ipa:
-    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
-
+    runs-on: macos-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -37,435 +15,333 @@ jobs:
       - name: Install XcodeGen
         run: brew install xcodegen
 
-      - name: Generate Native iOS Project (Lumina)
-        env:
-          APP_URL: ${{ github.event.inputs.app_url || 'https://exreixyfreefire-creator.github.io/mindsparkchat/' }}
-          VERSION_NAME: ${{ github.event.inputs.version_name || '1.0.8' }}
-          BUILD_NUMBER: ${{ github.event.inputs.build_number || '9' }}
+      - name: Generate Native iOS Project (Face ID + Notifications)
         run: |
-          mkdir -p ios-app/Sources
-          mkdir -p ios-app/Assets.xcassets/AppIcon.appiconset
+          rm -rf ios_build
+          mkdir -p ios_build/LuminaEduLK
 
-          if [ -f "lumina-icon.png" ]; then
-            sips -z 1024 1024 -s format png lumina-icon.png --out ios-app/Assets.xcassets/AppIcon.appiconset/AppIcon.png
-          else
-            python3 - << 'PYEOF'
-          import zlib, struct
-          w, h = 1024, 1024
-          raw = b"".join(b"\x00" + b"\x07\x0b\x17" * w for _ in range(h))
-          def chunk(t, d):
-              return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
-          png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
-          open("ios-app/Assets.xcassets/AppIcon.appiconset/AppIcon.png", "wb").write(png)
-          PYEOF
-          fi
-
-          cat << 'EOF' > ios-app/Assets.xcassets/Contents.json
-          {
-            "info": { "version": 1, "author": "xcode" }
-          }
-          EOF
-
-          cat << 'EOF' > ios-app/Assets.xcassets/AppIcon.appiconset/Contents.json
-          {
-            "images": [
-              {
-                "filename": "AppIcon.png",
-                "idiom": "universal",
-                "platform": "ios",
-                "size": "1024x1024"
-              }
-            ],
-            "info": { "version": 1, "author": "xcode" }
-          }
-          EOF
-
-          cat << 'EOF' > ios-app/Sources/AppDelegate.swift
-          import UIKit
-          import UserNotifications
-
-          @main
-          class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterDelegate {
-              var window: UIWindow?
-              var rootVC: ViewController?
-
-              func application(
-                  _ application: UIApplication,
-                  didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
-              ) -> Bool {
-                  let center = UNUserNotificationCenter.current()
-                  center.delegate = self
-                  center.requestAuthorization(options: [.alert, .sound, .badge]) { _, _ in }
-
-                  let window = UIWindow(frame: UIScreen.main.bounds)
-                  window.backgroundColor = UIColor(red: 7/255, green: 11/255, blue: 23/255, alpha: 1)
-                  let vc = ViewController()
-                  self.rootVC = vc
-                  window.rootViewController = vc
-                  window.makeKeyAndVisible()
-                  self.window = window
-                  return true
-              }
-
-              func userNotificationCenter(
-                  _ center: UNUserNotificationCenter,
-                  willPresent notification: UNNotification,
-                  withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
-              ) {
-                  completionHandler([.banner, .sound, .badge])
-              }
-
-              func userNotificationCenter(
-                  _ center: UNUserNotificationCenter,
-                  didReceive response: UNNotificationResponse,
-                  withCompletionHandler completionHandler: @escaping () -> Void
-              ) {
-                  let info = response.notification.request.content.userInfo
-                  if let chatId = info["chatId"] as? String {
-                      let chatType = (info["chatType"] as? String) ?? "dm"
-                      rootVC?.openChatFromNative(chatId: chatId, chatType: chatType)
-                  }
-                  completionHandler()
-              }
-          }
-          EOF
-
-          cat << 'EOF' > ios-app/Sources/ViewController.swift
-          import UIKit
-          import WebKit
-          import UserNotifications
-          import LocalAuthentication
-
-          class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
-
-              private var webView: WKWebView!
-              private var popupVC: UIViewController?
-              private var popupWebView: WKWebView?
-
-              private let appUrl = "__APP_URL_PLACEHOLDER__"
-              private let safariUserAgent =
-                  "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1"
-
-              override var preferredStatusBarStyle: UIStatusBarStyle {
-                  return .lightContent
-              }
-
-              override func viewDidLoad() {
-                  super.viewDidLoad()
-                  view.backgroundColor = UIColor(red: 7/255, green: 11/255, blue: 23/255, alpha: 1)
-
-                  let config = WKWebViewConfiguration()
-                  config.allowsInlineMediaPlayback = true
-                  config.allowsAirPlayForMediaPlayback = true
-                  config.allowsPictureInPictureMediaPlayback = true
-                  config.mediaTypesRequiringUserActionForPlayback = []
-                  config.preferences.javaScriptCanOpenWindowsAutomatically = true
-                  config.websiteDataStore = .default()
-                  config.userContentController.add(self, name: "luminaNotify")
-                  config.userContentController.add(self, name: "luminaBiometric")
-                  config.userContentController.add(self, name: "luminaOpenExternal")
-                  let nativeFlagScript = WKUserScript(
-                      source: "window.__LUMINA_NATIVE_PLATFORM__='ios';window.LUMINA_NATIVE_APP=true;",
-                      injectionTime: .atDocumentStart,
-                      forMainFrameOnly: false
-                  )
-                  config.userContentController.addUserScript(nativeFlagScript)
-
-                  webView = WKWebView(frame: view.bounds, configuration: config)
-                  webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-                  webView.backgroundColor = view.backgroundColor
-                  webView.isOpaque = false
-                  webView.scrollView.backgroundColor = view.backgroundColor
-                  webView.scrollView.contentInsetAdjustmentBehavior = .never
-                  webView.scrollView.bounces = false
-                  webView.allowsBackForwardNavigationGestures = true
-                  webView.customUserAgent = safariUserAgent
-                  webView.navigationDelegate = self
-                  webView.uiDelegate = self
-                  view.addSubview(webView)
-
-                  if let url = URL(string: appUrl) {
-                      webView.load(URLRequest(url: url))
-                  }
-              }
-
-              private func sendIosBiometricCallback(callbackId: String, ok: Bool, errMsg: String) {
-                  let quote: (String) -> String = { s in
-                      if let data = try? JSONSerialization.data(withJSONObject: [s], options: []),
-                         let arrStr = String(data: data, encoding: .utf8),
-                         arrStr.count >= 2 {
-                          return String(arrStr.dropFirst().dropLast())
-                      }
-                      return "\"\""
-                  }
-                  let js = "window.__luminaNativeBioResult && window.__luminaNativeBioResult(\(quote(callbackId)), \(ok ? "true" : "false"), \(quote(errMsg)));"
-                  DispatchQueue.main.async {
-                      self.webView?.evaluateJavaScript(js, completionHandler: nil)
-                  }
-              }
-
-              func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
-                  if message.name == "luminaOpenExternal",
-                     let dict = message.body as? [String: Any],
-                     let urlStr = dict["url"] as? String,
-                     let url = URL(string: urlStr) {
-                      DispatchQueue.main.async {
-                          UIApplication.shared.open(url, options: [:], completionHandler: nil)
-                      }
-                      return
-                  }
-                  if message.name == "luminaBiometric",
-                     let dict = message.body as? [String: Any] {
-                      let callbackId = (dict["callbackId"] as? String) ?? ""
-                      let reason = (dict["reason"] as? String) ?? "Unlock Lumina Hidden Chats"
-                      let context = LAContext()
-                      context.localizedFallbackTitle = "Use PIN"
-                      var authError: NSError?
-                      if context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &authError) {
-                          context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: reason) { success, evalError in
-                              self.sendIosBiometricCallback(
-                                  callbackId: callbackId,
-                                  ok: success,
-                                  errMsg: evalError?.localizedDescription ?? ""
-                              )
-                          }
-                      } else {
-                          self.sendIosBiometricCallback(
-                              callbackId: callbackId,
-                              ok: false,
-                              errMsg: authError?.localizedDescription ?? "Face ID / Touch ID not available on this device."
-                          )
-                      }
-                      return
-                  }
-                  guard message.name == "luminaNotify",
-                        let dict = message.body as? [String: Any] else { return }
-                  let senderName = (dict["subtitle"] as? String) ?? (dict["title"] as? String) ?? "Student"
-                  let body = (dict["body"] as? String) ?? ""
-                  let chatId = (dict["chatId"] as? String) ?? ""
-                  let chatType = (dict["chatType"] as? String) ?? "dm"
-                  let avatarUrl = (dict["avatarUrl"] as? String) ?? ""
-
-                  let makeCircularJpeg: (Data) -> Data? = { rawData in
-                      guard let img = UIImage(data: rawData) else { return nil }
-                      let side = min(img.size.width, img.size.height)
-                      let outSize = CGSize(width: 256, height: 256)
-                      let renderer = UIGraphicsImageRenderer(size: outSize)
-                      let circleImg = renderer.image { ctx in
-                          UIColor(red: 11/255, green: 20/255, blue: 26/255, alpha: 1).setFill()
-                          ctx.fill(CGRect(origin: .zero, size: outSize))
-                          let path = UIBezierPath(ovalIn: CGRect(origin: .zero, size: outSize))
-                          path.addClip()
-                          let scale = max(outSize.width / max(side, 1), outSize.height / max(side, 1))
-                          let drawW = img.size.width * scale
-                          let drawH = img.size.height * scale
-                          let drawRect = CGRect(x: (outSize.width - drawW) / 2, y: (outSize.height - drawH) / 2, width: drawW, height: drawH)
-                          img.draw(in: drawRect)
-                      }
-                      return circleImg.jpegData(compressionQuality: 0.9)
-                  }
-
-                  let postWithData: (Data?) -> Void = { imgData in
-                      let content = UNMutableNotificationContent()
-                      content.title = senderName
-                      content.body = body
-                      content.sound = .default
-                      content.userInfo = ["chatId": chatId, "chatType": chatType]
-
-                      if let data = imgData {
-                          let jpgData = makeCircularJpeg(data) ?? data
-                          let tmpFile = FileManager.default.temporaryDirectory.appendingPathComponent("dp_\(UUID().uuidString).jpg")
-                          if (try? jpgData.write(to: tmpFile)) != nil,
-                             let att = try? UNNotificationAttachment(
-                                identifier: "dp",
-                                url: tmpFile,
-                                options: [UNNotificationAttachmentOptionsTypeHintKey: "public.jpeg"]
-                             ) {
-                              content.attachments = [att]
-                          }
-                      }
-                      let req = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)
-                      UNUserNotificationCenter.current().add(req, withCompletionHandler: nil)
-                  }
-
-                  if avatarUrl.hasPrefix("data:image"), let commaIdx = avatarUrl.firstIndex(of: ",") {
-                      let b64 = String(avatarUrl[avatarUrl.index(after: commaIdx)...])
-                      postWithData(Data(base64Encoded: b64, options: .ignoreUnknownCharacters))
-                  } else if let url = URL(string: avatarUrl), avatarUrl.hasPrefix("http") {
-                      URLSession.shared.dataTask(with: url) { data, _, _ in
-                          postWithData(data)
-                      }.resume()
-                  } else {
-                      postWithData(nil)
-                  }
-              }
-
-              func openChatFromNative(chatId: String, chatType: String) {
-                  let safeId = chatId.replacingOccurrences(of: "'", with: "\\'")
-                  let safeType = chatType.replacingOccurrences(of: "'", with: "\\'")
-                  let js = "if(window.luminaOpenChatFromNative){window.luminaOpenChatFromNative('\(safeId)','\(safeType)');}"
-                  DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                      self.webView?.evaluateJavaScript(js, completionHandler: nil)
-                  }
-              }
-
-              func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-                  if webView != self.webView { return }
-                  let html = """
-                  <!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
-                  <style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#070B17;color:#f8fafc;font-family:-apple-system,sans-serif;text-align:center;padding:24px;}
-                  .card{background:rgba(15,23,42,.85);border:1px solid rgba(148,163,184,.2);border-radius:24px;padding:28px;max-width:340px;width:100%;}
-                  h2{margin:0 0 8px;font-size:22px;}p{margin:0 0 20px;color:#94a3b8;font-size:14px;line-height:1.5;}
-                  button{background:#10b981;color:#020617;border:0;border-radius:14px;padding:12px 28px;font-size:15px;font-weight:700;width:100%;}</style></head>
-                  <body><div class="card"><h2>Lumina</h2><p>Network connection timed out. Check your internet and try again.</p>
-                  <button onclick="location.href='\(appUrl)'">Retry</button></div></body></html>
-                  """
-                  webView.loadHTMLString(html, baseURL: nil)
-              }
-
-              func webView(
-                  _ webView: WKWebView,
-                  decidePolicyFor navigationAction: WKNavigationAction,
-                  decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
-              ) {
-                  guard let url = navigationAction.request.url else {
-                      decisionHandler(.allow)
-                      return
-                  }
-                  let scheme = (url.scheme ?? "").lowercased()
-                  if scheme != "http" && scheme != "https" {
-                      UIApplication.shared.open(url, options: [:], completionHandler: nil)
-                      decisionHandler(.cancel)
-                      return
-                  }
-                  if webView == popupWebView {
-                      decisionHandler(.allow)
-                      return
-                  }
-                  let host = (url.host ?? "").lowercased()
-                  if host.contains("exreixyfreefire-creator.github.io") ||
-                     host.contains("firebaseapp.com") ||
-                     host.contains("google.") ||
-                     host.contains("gstatic.com") ||
-                     host.contains("googleusercontent.com") ||
-                     host.contains("onesignal.com") {
-                      decisionHandler(.allow)
-                  } else {
-                      UIApplication.shared.open(url, options: [:], completionHandler: nil)
-                      decisionHandler(.cancel)
-                  }
-              }
-
-              func webView(
-                  _ webView: WKWebView,
-                  createWebViewWith configuration: WKWebViewConfiguration,
-                  for navigationAction: WKNavigationAction,
-                  windowFeatures: WKWindowFeatures
-              ) -> WKWebView? {
-                  closeAuthPopup()
-
-                  let child = WKWebView(frame: view.bounds, configuration: configuration)
-                  child.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-                  child.customUserAgent = safariUserAgent
-                  child.navigationDelegate = self
-                  child.uiDelegate = self
-
-                  let vc = UIViewController()
-                  vc.view.backgroundColor = .systemBackground
-                  vc.view.addSubview(child)
-                  vc.modalPresentationStyle = .pageSheet
-
-                  let closeBtn = UIButton(type: .system)
-                  closeBtn.setTitle("Close", for: .normal)
-                  closeBtn.titleLabel?.font = .boldSystemFont(ofSize: 15)
-                  closeBtn.backgroundColor = UIColor.black.withAlphaComponent(0.75)
-                  closeBtn.setTitleColor(.white, for: .normal)
-                  closeBtn.layer.cornerRadius = 14
-                  closeBtn.frame = CGRect(x: view.bounds.width - 82, y: 12, width: 70, height: 32)
-                  closeBtn.autoresizingMask = [.flexibleLeftMargin, .flexibleBottomMargin]
-                  closeBtn.addTarget(self, action: #selector(closeAuthPopup), for: .touchUpInside)
-                  vc.view.addSubview(closeBtn)
-
-                  popupWebView = child
-                  popupVC = vc
-                  present(vc, animated: true)
-                  return child
-              }
-
-              func webViewDidClose(_ webView: WKWebView) {
-                  if webView == popupWebView {
-                      closeAuthPopup()
-                  }
-              }
-
-              @objc private func closeAuthPopup() {
-                  popupVC?.dismiss(animated: true)
-                  popupWebView = nil
-                  popupVC = nil
-              }
-
-              @available(iOS 15.0, *)
-              func webView(
-                  _ webView: WKWebView,
-                  requestMediaCapturePermissionFor origin: WKSecurityOrigin,
-                  initiatedByFrame frame: WKFrameInfo,
-                  type: WKMediaCaptureType,
-                  decisionHandler: @escaping (WKPermissionDecision) -> Void
-              ) {
-                  if origin.host.lowercased().contains("exreixyfreefire-creator.github.io") {
-                      decisionHandler(.grant)
-                  } else {
-                      decisionHandler(.prompt)
-                  }
-              }
-          }
-          EOF
-
-          python3 -c "import os; p='ios-app/Sources/ViewController.swift'; s=open(p).read().replace('__APP_URL_PLACEHOLDER__', os.environ['APP_URL']); open(p,'w').write(s)"
-
-          cat << EOF > ios-app/project.yml
-          name: Lumina
+          cat << 'EOF' > ios_build/project.yml
+          name: LuminaEduLK
           options:
             bundleIdPrefix: lk.lumina
             deploymentTarget:
               iOS: "15.0"
           targets:
-            Lumina:
+            LuminaEduLK:
               type: application
               platform: iOS
+              deploymentTarget: "15.0"
               sources:
-                - path: Sources
-                - path: Assets.xcassets
+                - path: LuminaEduLK
               settings:
                 base:
                   PRODUCT_BUNDLE_IDENTIFIER: lk.lumina.app
-                  PRODUCT_NAME: Lumina
-                  MARKETING_VERSION: "${VERSION_NAME}"
-                  CURRENT_PROJECT_VERSION: "${BUILD_NUMBER}"
-                  ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+                  INFOPLIST_FILE: LuminaEduLK/Info.plist
                   SWIFT_VERSION: "5.0"
+                  MARKETING_VERSION: "11.9"
+                  CURRENT_PROJECT_VERSION: "119"
                   TARGETED_DEVICE_FAMILY: "1,2"
-                  GENERATE_INFOPLIST_FILE: YES
-                  INFOPLIST_KEY_CFBundleDisplayName: Lumina
-                  INFOPLIST_KEY_UIRequiresFullScreen: YES
-                  INFOPLIST_KEY_UILaunchScreen_Generation: YES
-                  INFOPLIST_KEY_UIStatusBarStyle: UIStatusBarStyleLightContent
-                  INFOPLIST_KEY_NSCameraUsageDescription: "Lumina needs camera access for status updates and profile pictures."
-                  INFOPLIST_KEY_NSMicrophoneUsageDescription: "Lumina needs microphone access for voice messages."
-                  INFOPLIST_KEY_NSPhotoLibraryUsageDescription: "Lumina needs photo library access to share photos and videos."
-                  INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: "Lumina needs permission to save photos and videos."
-                  INFOPLIST_KEY_NSFaceIDUsageDescription: "Lumina uses Face ID to unlock your hidden chats."
           EOF
 
-          cd ios-app
-          xcodegen generate
+          cat << 'EOF' > ios_build/LuminaEduLK/Info.plist
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleDevelopmentRegion</key><string>en</string>
+            <key>CFBundleDisplayName</key><string>Lumina Edu LK</string>
+            <key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
+            <key>CFBundleIdentifier</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+            <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+            <key>CFBundleName</key><string>LuminaEduLK</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+            <key>CFBundleShortVersionString</key><string>11.9</string>
+            <key>CFBundleVersion</key><string>119</string>
+            <key>LSRequiresIPhoneOS</key><true/>
+            <key>NSFaceIDUsageDescription</key><string>Lumina Edu LK uses Face ID / Touch ID for fast 1-tap login.</string>
+            <key>NSCameraUsageDescription</key><string>Lumina Edu LK uses your camera for profile photos and chat media.</string>
+            <key>NSMicrophoneUsageDescription</key><string>Lumina Edu LK uses your microphone for voice notes and Lumina AI.</string>
+            <key>NSPhotoLibraryUsageDescription</key><string>Lumina Edu LK accesses photos to upload DPs and study images.</string>
+            <key>NSPhotoLibraryAddUsageDescription</key><string>Lumina Edu LK saves downloaded study media to your photos.</string>
+            <key>UIBackgroundModes</key>
+            <array><string>fetch</string></array>
+            <key>BGTaskSchedulerPermittedIdentifiers</key>
+            <array><string>lk.lumina.app.refresh</string></array>
+            <key>UIApplicationSceneManifest</key>
+            <dict>
+              <key>UIApplicationSupportsMultipleScenes</key><false/>
+              <key>UISceneConfigurations</key>
+              <dict>
+                <key>UIWindowSceneSessionRoleApplication</key>
+                <array>
+                  <dict>
+                    <key>UISceneConfigurationName</key><string>Default Configuration</string>
+                    <key>UISceneDelegateClassName</key><string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
+                  </dict>
+                </array>
+              </dict>
+            </dict>
+            <key>UILaunchScreen</key><dict/>
+            <key>UIStatusBarStyle</key><string>UIStatusBarStyleLightContent</string>
+            <key>UISupportedInterfaceOrientations</key>
+            <array>
+              <string>UIInterfaceOrientationPortrait</string>
+              <string>UIInterfaceOrientationLandscapeLeft</string>
+              <string>UIInterfaceOrientationLandscapeRight</string>
+            </array>
+          </dict>
+          </plist>
+          EOF
 
-      - name: Build Unsigned Lumina.ipa
-        working-directory: ios-app
+          cat << 'EOF' > ios_build/LuminaEduLK/AppDelegate.swift
+          import UIKit
+          import BackgroundTasks
+          import UserNotifications
+
+          @main
+          class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterDelegate {
+              static let refreshTaskId = "lk.lumina.app.refresh"
+
+              func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+                  let center = UNUserNotificationCenter.current()
+                  center.delegate = self
+                  center.requestAuthorization(options: [.alert, .sound, .badge]) { _, _ in }
+
+                  BGTaskScheduler.shared.register(forTaskWithIdentifier: Self.refreshTaskId, using: nil) { task in
+                      if let refreshTask = task as? BGAppRefreshTask {
+                          self.handleAppRefresh(task: refreshTask)
+                      } else {
+                          task.setTaskCompleted(success: false)
+                      }
+                  }
+                  Self.scheduleNextRefresh()
+                  return true
+              }
+
+              func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification, withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+                  completionHandler([.banner, .sound, .badge])
+              }
+
+              static func scheduleNextRefresh() {
+                  let req = BGAppRefreshTaskRequest(identifier: refreshTaskId)
+                  req.earliestBeginDate = Date(timeIntervalSinceNow: 15 * 60)
+                  try? BGTaskScheduler.shared.submit(req)
+              }
+
+              private func handleAppRefresh(task: BGAppRefreshTask) {
+                  Self.scheduleNextRefresh()
+                  let defaults = UserDefaults.standard
+                  guard let uid = defaults.string(forKey: "lumina_uid"), !uid.isEmpty else {
+                      task.setTaskCompleted(success: true); return
+                  }
+                  let apiBase = defaults.string(forKey: "lumina_api_base") ?? "https://lumina-edu-lk-core.onrender.com"
+                  let lastTs = defaults.integer(forKey: "lumina_last_notif_ts")
+                  guard let url = URL(string: "\(apiBase)/api/notifications/poll?uid=\(uid)&since=\(lastTs)") else {
+                      task.setTaskCompleted(success: false); return
+                  }
+                  let dt = URLSession.shared.dataTask(with: url) { data, _, err in
+                      guard err == nil, let data = data,
+                            let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                            let items = json["items"] as? [[String: Any]] else {
+                          task.setTaskCompleted(success: false); return
+                      }
+                      var maxTs = lastTs
+                      for item in items {
+                          let content = UNMutableNotificationContent()
+                          content.title = (item["title"] as? String) ?? "Lumina Edu LK"
+                          content.body = (item["body"] as? String) ?? "New message"
+                          content.sound = .default
+                          let id = (item["id"] as? String) ?? UUID().uuidString
+                          let ts = (item["ts"] as? Int) ?? 0
+                          if ts > maxTs { maxTs = ts }
+                          UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: nil), withCompletionHandler: nil)
+                      }
+                      if let st = json["server_ts"] as? Int, st > maxTs { maxTs = st }
+                      if maxTs > lastTs { defaults.set(maxTs, forKey: "lumina_last_notif_ts") }
+                      task.setTaskCompleted(success: true)
+                  }
+                  task.expirationHandler = { dt.cancel() }
+                  dt.resume()
+              }
+
+              func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+                  return UISceneConfiguration(name: "Default Configuration", sessionRole: connectingSceneSession.role)
+              }
+          }
+          EOF
+
+          cat << 'EOF' > ios_build/LuminaEduLK/SceneDelegate.swift
+          import UIKit
+
+          class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+              var window: UIWindow?
+              func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
+                  guard let ws = (scene as? UIWindowScene) else { return }
+                  let win = UIWindow(windowScene: ws)
+                  win.backgroundColor = UIColor(red: 0.04, green: 0.02, blue: 0.07, alpha: 1.0)
+                  win.rootViewController = ViewController()
+                  win.makeKeyAndVisible()
+                  self.window = win
+              }
+              func sceneDidEnterBackground(_ scene: UIScene) { AppDelegate.scheduleNextRefresh() }
+          }
+          EOF
+
+          cat << 'EOF' > ios_build/LuminaEduLK/ViewController.swift
+          import UIKit
+          import WebKit
+          import LocalAuthentication
+
+          final class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
+              private var webView: WKWebView!
+              private let appURL = URL(string: "https://exreixyfreefire-creator.github.io/luminaedu/")!
+
+              override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
+
+              private let bridgeJS: String = """
+              (function() {
+                if (!window.LuminaNativeBiometric) {
+                  const pending = {};
+                  let seq = 1;
+                  window.__luminaNativeBioResolve = function(id, payload) {
+                    const cb = pending[id];
+                    if (cb) { delete pending[id]; cb(payload); }
+                  };
+                  window.LuminaNativeBiometric = {
+                    platform: "ios",
+                    isAvailable: function() { return true; },
+                    authenticate: function(reason) {
+                      return new Promise(function(resolve) {
+                        const id = "bio_" + (seq++);
+                        pending[id] = resolve;
+                        try {
+                          window.webkit.messageHandlers.luminaBiometric.postMessage({
+                            id: id,
+                            reason: String(reason || "Unlock Lumina Edu LK")
+                          });
+                        } catch (e) {
+                          delete pending[id];
+                          resolve({ success: false, error: e.message || "Native Face ID bridge error" });
+                        }
+                      });
+                    }
+                  };
+                }
+                if (!window.LuminaNativeNotifications) {
+                  window.LuminaNativeNotifications = {
+                    syncSession: function(uid, apiBase) {
+                      try {
+                        window.webkit.messageHandlers.luminaNotifications.postMessage({
+                          action: "syncSession",
+                          uid: String(uid || ""),
+                          apiBase: String(apiBase || "https://lumina-edu-lk-core.onrender.com")
+                        });
+                      } catch (_) {}
+                    }
+                  };
+                }
+              })();
+              """
+
+              override func viewDidLoad() {
+                  super.viewDidLoad()
+                  view.backgroundColor = UIColor(red: 0.04, green: 0.02, blue: 0.07, alpha: 1.0)
+
+                  let cc = WKUserContentController()
+                  cc.add(self, name: "luminaBiometric")
+                  cc.add(self, name: "luminaNotifications")
+                  cc.addUserScript(WKUserScript(source: bridgeJS, injectionTime: .atDocumentStart, forMainFrameOnly: false))
+
+                  let cfg = WKWebViewConfiguration()
+                  cfg.userContentController = cc
+                  cfg.allowsInlineMediaPlayback = true
+                  cfg.mediaTypesRequiringUserActionForPlayback = []
+                  cfg.defaultWebpagePreferences.allowsContentJavaScript = true
+
+                  webView = WKWebView(frame: view.bounds, configuration: cfg)
+                  webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+                  webView.navigationDelegate = self
+                  webView.uiDelegate = self
+                  webView.isOpaque = false
+                  webView.backgroundColor = view.backgroundColor
+                  webView.scrollView.backgroundColor = view.backgroundColor
+                  webView.scrollView.contentInsetAdjustmentBehavior = .never
+                  webView.allowsBackForwardNavigationGestures = true
+                  view.addSubview(webView)
+                  webView.load(URLRequest(url: appURL, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 30))
+              }
+
+              func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+                  webView.evaluateJavaScript(bridgeJS, completionHandler: nil)
+              }
+
+              func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+                  if message.name == "luminaNotifications", let body = message.body as? [String: Any] {
+                      if let uid = body["uid"] as? String, !uid.isEmpty {
+                          let d = UserDefaults.standard
+                          d.set(uid, forKey: "lumina_uid")
+                          if let api = body["apiBase"] as? String, !api.isEmpty { d.set(api, forKey: "lumina_api_base") }
+                          if d.integer(forKey: "lumina_last_notif_ts") == 0 {
+                              d.set(Int(Date().timeIntervalSince1970 * 1000), forKey: "lumina_last_notif_ts")
+                          }
+                          AppDelegate.scheduleNextRefresh()
+                      }
+                      return
+                  }
+
+                  guard message.name == "luminaBiometric",
+                        let body = message.body as? [String: Any],
+                        let reqId = body["id"] as? String else { return }
+                  let reason = (body["reason"] as? String) ?? "Unlock Lumina Edu LK"
+
+                  let ctx = LAContext()
+                  ctx.localizedCancelTitle = "Cancel"
+                  var err: NSError?
+                  let policy: LAPolicy = ctx.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &err)
+                      ? .deviceOwnerAuthenticationWithBiometrics : .deviceOwnerAuthentication
+
+                  if ctx.canEvaluatePolicy(policy, error: &err) {
+                      ctx.evaluatePolicy(policy, localizedReason: reason) { [weak self] ok, evalErr in
+                          DispatchQueue.main.async {
+                              if ok {
+                                  let kind = (ctx.biometryType == .faceID) ? "ios-faceid" : "ios-touchid"
+                                  self?.resolveJS(id: reqId, payload: ["success": true, "platform": kind])
+                              } else {
+                                  self?.resolveJS(id: reqId, payload: ["success": false, "error": evalErr?.localizedDescription ?? "Cancelled"])
+                              }
+                          }
+                      }
+                  } else {
+                      resolveJS(id: reqId, payload: ["success": false, "error": err?.localizedDescription ?? "Face ID / Passcode unavailable"])
+                  }
+              }
+
+              private func resolveJS(id: String, payload: [String: Any]) {
+                  guard let data = try? JSONSerialization.data(withJSONObject: payload, options: []),
+                        let jsonStr = String(data: data, encoding: .utf8) else { return }
+                  let safeId = id.replacingOccurrences(of: "'", with: "")
+                  webView.evaluateJavaScript("window.__luminaNativeBioResolve && window.__luminaNativeBioResolve('\(safeId)', \(jsonStr));", completionHandler: nil)
+              }
+
+              func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+                  if let url = navigationAction.request.url,
+                     let scheme = url.scheme?.lowercased(),
+                     ["tel", "mailto", "whatsapp", "tg"].contains(scheme) || url.host?.contains("wa.me") == true {
+                      UIApplication.shared.open(url, options: [:], completionHandler: nil)
+                      decisionHandler(.cancel)
+                      return
+                  }
+                  decisionHandler(.allow)
+              }
+          }
+          EOF
+
+      - name: Build Unsigned IPA
+        working-directory: ios_build
         run: |
-          xcodebuild \
-            -project Lumina.xcodeproj \
-            -scheme Lumina \
+          xcodegen generate
+          xcodebuild -project LuminaEduLK.xcodeproj \
+            -scheme LuminaEduLK \
             -configuration Release \
             -sdk iphoneos \
             -derivedDataPath build \
@@ -473,15 +349,12 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             build
-
           mkdir -p Payload
-          cp -R build/Build/Products/Release-iphoneos/Lumina.app Payload/
-          zip -r Lumina.ipa Payload
-          ls -lh Lumina.ipa
+          cp -r build/Build/Products/Release-iphoneos/LuminaEduLK.app Payload/
+          zip -qry LuminaEduLK-v11.9.ipa Payload
 
-      - name: Upload Lumina iOS IPA Artifact
+      - name: Upload IPA Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Lumina-iOS-IPA
-          path: ios-app/Lumina.ipa
-          retention-days: 30
+          name: LuminaEduLK-iOS-IPA-v11.9
+          path: ios_build/LuminaEduLK-v11.9.ipa
