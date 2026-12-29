@@ -1,15 +1,21 @@
 {
-  "name": "Lumina \u2014 Study With Us",
+  "name": "Lumina Edu LK",
   "short_name": "Lumina",
-  "description": "Lumina Sri Lanka G.C.E. A/L Recordings, Tutes & Encrypted Messenger",
+  "description": "Sri Lanka A/L Learning Portal, Recording Player, PDF Library & Messaging Platform",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#070b17",
-  "theme_color": "#070b17",
+  "background_color": "#070b14",
+  "theme_color": "#070b14",
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "./lumina-icon.png",
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

@@ -1,36 +1,1999 @@
 <!DOCTYPE html>
-<html lang="si">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Redirecting to Lumina...</title>
-  <meta http-equiv="refresh" content="0; url=https://exreixyfreefire-creator.github.io/luminaedu/" />
-  <script>
-    window.location.replace("https://exreixyfreefire-creator.github.io/luminaedu/");
-  </script>
-  <style>
-    body {
-      margin: 0;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: #0a0a0a;
-      color: #ffffff;
-      font-family: system-ui, -apple-system, sans-serif;
-      text-align: center;
-    }
-    a {
-      color: #facc15;
-      text-decoration: none;
-      margin-top: 12px;
-      font-weight: 600;
-    }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="theme-color" content="#070b14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Lumina Edu LK" />
+  <link rel="icon" type="image/png" href="./assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+  <title>Lumina Edu LK</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="./css/style.css?v=11.1" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js" defer></script>
 </head>
 <body>
-  <p>Mind Spark is now <strong>Lumina</strong>. Redirecting...</p>
-  <a href="https://exreixyfreefire-creator.github.io/luminaedu/">Click here if not redirected</a>
+  <!-- Smooth Cursor Glow (Desktop) -->
+  <div id="cursor-glow" aria-hidden="true"></div>
+
+  <!-- Splash Loading Screen -->
+  <div id="lumina-splash" class="lumina-splash">
+    <img src="./assets/lumina-logo.png" alt="Lumina Edu LK" class="splash-logo" />
+    <h2>Lumina Edu LK</h2>
+    <div class="splash-spinner"></div>
+  </div>
+
+  <!-- Ambient Background Mesh -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Auth Overlay (v11.3 6-Digit Email OTP + Face ID / Fingerprint / PIN Quick Auth) -->
+  <div id="auth-overlay" class="modal-backdrop hidden">
+    <div class="glass-card auth-card auth-card-v10">
+      <!-- STEP 1: Login / New Account Form -->
+      <div id="auth-form-step">
+        <div class="brand-hero compact">
+          <img src="./assets/lumina-logo.png" alt="Lumina" class="lumina-logo-img lg" />
+          <h1>Lumina Edu LK</h1>
+          <p class="subtitle">Access your A/L lessons, papers, and Lumina Chat.</p>
+        </div>
+
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" data-auth-mode="login">Log In</button>
+          <button type="button" class="auth-tab" data-auth-mode="signup">New Account</button>
+        </div>
+
+        <form id="auth-form" autocomplete="on" novalidate>
+          <!-- LOGIN FIELDS (Returning Users) -->
+          <div id="login-fields">
+            <div class="input-group">
+              <label for="login-email">Email Address</label>
+              <input type="email" id="login-email" placeholder="Enter your email address" autocomplete="email" />
+            </div>
+            <div class="input-group">
+              <label for="login-password">Password</label>
+              <input type="password" id="login-password" placeholder="Enter your password" autocomplete="current-password" />
+            </div>
+            <div style="display:flex;justify-content:flex-end;align-items:center;margin:-4px 0 14px;font-size:0.8rem;">
+              <button type="button" class="auth-text-link" id="auth-forgot-pwd-btn">Forgot password?</button>
+            </div>
+          </div>
+
+          <!-- SIGNUP FIELDS (New Users — ALL Required) -->
+          <div id="signup-fields" class="hidden">
+            <div class="input-group">
+              <label for="auth-name">Full Name <span class="req-star">*</span></label>
+              <input type="text" id="auth-name" placeholder="Enter your full name" autocomplete="name" />
+            </div>
+            <div class="input-group">
+              <label for="auth-username">Username <span class="req-star">*</span></label>
+              <input type="text" id="auth-username" placeholder="Enter your chat username" autocomplete="username" />
+            </div>
+            <div class="form-grid-2">
+              <div class="input-group">
+                <label for="auth-phone">Phone Number <span class="req-star">*</span></label>
+                <input type="tel" id="auth-phone" placeholder="07XXXXXXXX" maxlength="10" inputmode="numeric" />
+              </div>
+              <div class="input-group">
+                <label for="auth-batch-year">Study Year <span class="req-star">*</span></label>
+                <select id="auth-batch-year">
+                  <option value="">Select year</option>
+                  <option value="2026">2026 A/L</option>
+                  <option value="2027">2027 A/L</option>
+                  <option value="2028">2028 A/L</option>
+                  <option value="2029">2029 A/L</option>
+                </select>
+              </div>
+            </div>
+            <div class="input-group">
+              <label for="auth-email">Email Address <span class="req-star">*</span></label>
+              <input type="email" id="auth-email" placeholder="Enter your email address" autocomplete="email" />
+            </div>
+            <div class="input-group">
+              <label for="auth-password">Create Password <span class="req-star">*</span></label>
+              <input type="password" id="auth-password" placeholder="At least 6 characters" autocomplete="new-password" />
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:12px;margin:2px 0 12px;">
+              <label class="hide-phone-check" style="display:flex;align-items:center;gap:6px;font-size:0.78rem;color:var(--text-secondary);cursor:pointer;user-select:none;">
+                <input type="checkbox" id="auth-hide-phone" style="width:15px;height:15px;accent-color:var(--accent);cursor:pointer;margin:0;" />
+                <span>Hide phone number</span>
+              </label>
+              <label class="hide-phone-check" style="display:flex;align-items:center;gap:6px;font-size:0.78rem;color:var(--text-secondary);cursor:pointer;user-select:none;">
+                <input type="checkbox" id="auth-hide-email" style="width:15px;height:15px;accent-color:var(--accent);cursor:pointer;margin:0;" />
+                <span>Hide email address</span>
+              </label>
+            </div>
+
+            <!-- Mandatory Biometrics / PIN on Sign Up -->
+            <div style="margin:8px 0 12px;padding:12px;border-radius:14px;background:rgba(245,185,66,0.06);border:1px solid rgba(245,185,66,0.28);">
+              <div style="font-size:0.8rem;font-weight:700;color:var(--accent);margin-bottom:8px;">
+                <i class="fa-solid fa-shield-halved"></i> Quick Login Security (Required — Choose One) <span class="req-star">*</span>
+              </div>
+              <button type="button" id="signup-bio-register-btn" class="btn-glass full-width" style="padding:10px;font-size:0.84rem;font-weight:700;border:1px solid rgba(245,185,66,0.35);margin-bottom:8px;">
+                <i class="fa-solid fa-fingerprint" style="color:var(--accent);"></i> Register Your Face ID / Fingerprint
+              </button>
+              <div id="signup-bio-status" style="font-size:0.78rem;color:#4ade80;font-weight:700;text-align:center;margin-bottom:6px;display:none;"></div>
+              <div style="text-align:center;font-size:0.72rem;color:var(--text-secondary);margin:4px 0 6px;">— OR SET A 4–6 DIGIT PIN —</div>
+              <input type="password" id="signup-pin-input" maxlength="6" inputmode="numeric" placeholder="Enter 4–6 digit PIN (required if no Face ID/Fingerprint)" style="width:100%;text-align:center;letter-spacing:0.22em;font-weight:700;" />
+            </div>
+          </div>
+
+          <div id="auth-error" class="error-banner hidden" style="margin-bottom:12px;"></div>
+          <div id="auth-info" class="info-banner hidden" style="margin-bottom:12px;"></div>
+
+          <button type="submit" id="auth-submit-btn" class="btn-primary full-width auth-primary-btn">
+            <i class="fa-solid fa-right-to-bracket" id="auth-submit-icon"></i>
+            <span id="auth-submit-label">Log In</span>
+          </button>
+
+          <!-- QUICK BIOMETRIC / PIN LOGIN (Shown on Log In tab under OR) -->
+          <div id="quick-login-section" style="margin-top:14px;">
+            <div style="display:flex;align-items:center;gap:10px;margin:12px 0;color:var(--text-secondary);font-size:0.76rem;font-weight:700;letter-spacing:0.08em;">
+              <span style="flex:1;height:1px;background:rgba(255,255,255,0.12);"></span>
+              <span>OR</span>
+              <span style="flex:1;height:1px;background:rgba(255,255,255,0.12);"></span>
+            </div>
+            <button type="button" id="btn-quick-login-trigger" class="btn-glass full-width" style="padding:12px 14px;border:1px solid rgba(245,185,66,0.35);font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;">
+              <i class="fa-solid fa-fingerprint" style="color:var(--accent);font-size:1.1rem;"></i>
+              <span>Scan Face ID / Fingerprint or PIN</span>
+            </button>
+
+            <!-- Inline PIN Login Box (Zero Email Typing Needed) -->
+            <div id="quick-pin-panel" class="hidden" style="margin-top:12px;padding:14px;border-radius:14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);">
+              <div id="quick-pin-account-label" style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:8px;text-align:center;">
+                Enter your saved PIN (no email needed)
+              </div>
+              <input type="password" id="quick-pin-login-input" maxlength="6" inputmode="numeric" placeholder="Enter PIN" style="width:100%;text-align:center;font-size:1.35rem;letter-spacing:0.4em;padding:10px;border-radius:10px;margin-bottom:10px;" />
+              <div style="display:flex;gap:8px;">
+                <button type="button" id="btn-quick-pin-submit" class="btn-primary" style="flex:1;">
+                  <i class="fa-solid fa-unlock"></i> Log In with PIN
+                </button>
+                <button type="button" id="btn-quick-pin-cancel" class="btn-glass">Cancel</button>
+              </div>
+            </div>
+
+            <!-- Don't Ask Me Login Details Again Checkbox -->
+            <label id="stay-logged-in-row" style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);cursor:pointer;font-size:0.83rem;font-weight:600;color:var(--text-primary);user-select:none;">
+              <input type="checkbox" id="auth-stay-logged-in" style="width:18px;height:18px;accent-color:var(--accent);cursor:pointer;margin:0;flex-shrink:0;" />
+              <span>Don't Ask Me Login Details Again</span>
+            </label>
+          </div>
+        </form>
+      </div>
+
+      <!-- STEP 2: 6-Digit Email OTP Verification Screen -->
+      <div id="auth-verify-step" class="hidden auth-verify-wrap">
+        <div class="verify-anim-orbit">
+          <div class="verify-pulse-ring"></div>
+          <div class="verify-pulse-ring ring-2"></div>
+          <div class="verify-icon-core">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+        </div>
+        <h2 class="verify-title">Enter 6-Digit Code</h2>
+        <p class="verify-sub">We sent a 6-digit verification code to your inbox:</p>
+        <div class="verify-email-chip" id="verify-email-display"></div>
+        <div id="verify-inline-status" style="min-height:20px;margin:8px 0 4px;font-size:0.82rem;font-weight:700;color:#f5b942;text-align:center;"></div>
+        <div class="input-group" style="margin:14px 0 8px;">
+          <input type="text" id="verify-otp-input" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" style="text-align:center;font-size:1.65rem;font-weight:800;letter-spacing:0.42em;padding:12px;" />
+        </div>
+        <div id="verify-error" class="error-banner hidden" style="margin:10px 0;"></div>
+        <button type="button" id="verify-check-btn" class="btn-primary full-width auth-primary-btn" style="margin-top:10px;">
+          <i class="fa-solid fa-check-double"></i> Verify 6-Digit Code
+        </button>
+        <div style="display:flex;gap:10px;margin-top:10px;">
+          <button type="button" id="verify-resend-btn" class="btn-glass" style="flex:1;">
+            <i class="fa-solid fa-rotate-right"></i> Resend Code
+          </button>
+          <button type="button" id="verify-back-btn" class="btn-glass" style="flex:1;">
+            <i class="fa-solid fa-arrow-left"></i> Change Email
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 3: Mandatory Face ID / Fingerprint / PIN Registration (On Sign Up) -->
+      <div id="auth-quick-setup-step" class="hidden auth-verify-wrap">
+        <div class="verify-anim-orbit">
+          <div class="verify-pulse-ring"></div>
+          <div class="verify-icon-core">
+            <i class="fa-solid fa-fingerprint"></i>
+          </div>
+        </div>
+        <h2 class="verify-title">Register Quick Login</h2>
+        <p class="verify-sub" style="margin-bottom:14px;">Register your Face ID, Fingerprint, or PIN so you can log in next time instantly — without typing your email or verification codes.</p>
+
+        <button type="button" id="btn-register-biometric" class="btn-primary full-width auth-primary-btn" style="margin-bottom:12px;">
+          <i class="fa-solid fa-fingerprint"></i> Register Your Face ID / Fingerprint
+        </button>
+
+        <div style="display:flex;align-items:center;gap:10px;margin:10px 0;color:var(--text-secondary);font-size:0.75rem;font-weight:700;letter-spacing:0.08em;">
+          <span style="flex:1;height:1px;background:rgba(255,255,255,0.12);"></span>
+          <span>OR SET A PIN NUMBER</span>
+          <span style="flex:1;height:1px;background:rgba(255,255,255,0.12);"></span>
+        </div>
+
+        <div class="form-grid-2" style="margin-bottom:10px;">
+          <div class="input-group" style="margin:0;">
+            <input type="password" id="setup-pin-input" maxlength="6" inputmode="numeric" placeholder="4–6 digit PIN" style="text-align:center;letter-spacing:0.25em;font-weight:700;" />
+          </div>
+          <div class="input-group" style="margin:0;">
+            <input type="password" id="setup-pin-confirm" maxlength="6" inputmode="numeric" placeholder="Confirm PIN" style="text-align:center;letter-spacing:0.25em;font-weight:700;" />
+          </div>
+        </div>
+        <button type="button" id="btn-register-pin" class="btn-glass full-width" style="padding:11px;font-weight:700;border:1px solid rgba(245,185,66,0.35);">
+          <i class="fa-solid fa-key"></i> Save PIN &amp; Continue
+        </button>
+        <div id="quick-setup-error" class="error-banner hidden" style="margin-top:10px;"></div>
+      </div>
+
+      <!-- STEP 4: Forgot Password — 6-Digit Code Reset Screen -->
+      <div id="auth-reset-step" class="hidden auth-verify-wrap">
+        <div class="verify-anim-orbit">
+          <div class="verify-pulse-ring"></div>
+          <div class="verify-icon-core">
+            <i class="fa-solid fa-key"></i>
+          </div>
+        </div>
+        <h2 class="verify-title">Reset Password</h2>
+        <p class="verify-sub">We sent a 6-digit reset code to:</p>
+        <div class="verify-email-chip" id="reset-email-display"></div>
+        <div class="input-group" style="margin:12px 0 8px;">
+          <label for="reset-otp-input">6-Digit Code</label>
+          <input type="text" id="reset-otp-input" maxlength="6" inputmode="numeric" placeholder="000000" style="text-align:center;font-size:1.45rem;font-weight:800;letter-spacing:0.35em;" />
+        </div>
+        <div class="input-group" style="margin-bottom:8px;">
+          <label for="reset-new-password">New Password</label>
+          <input type="password" id="reset-new-password" placeholder="At least 6 characters" autocomplete="new-password" />
+        </div>
+        <div class="input-group" style="margin-bottom:8px;">
+          <label for="reset-confirm-password">Confirm New Password</label>
+          <input type="password" id="reset-confirm-password" placeholder="Re-enter new password" autocomplete="new-password" />
+        </div>
+        <div id="reset-error" class="error-banner hidden" style="margin:8px 0;"></div>
+        <button type="button" id="btn-reset-confirm" class="btn-primary full-width auth-primary-btn" style="margin-top:8px;">
+          <i class="fa-solid fa-check"></i> Update Password
+        </button>
+        <div style="display:flex;gap:10px;margin-top:10px;">
+          <button type="button" id="btn-reset-resend" class="btn-glass" style="flex:1;">
+            <i class="fa-solid fa-rotate-right"></i> Resend Code
+          </button>
+          <button type="button" id="btn-reset-back" class="btn-glass" style="flex:1;">
+            <i class="fa-solid fa-arrow-left"></i> Back
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- No Biometrics Saved Popup (Redirects to Biometrics/PIN Setup) -->
+  <div id="no-bio-redirect-popup" class="modal-backdrop hidden" style="z-index:10001;">
+    <div class="glass-card auth-card" style="max-width:360px;text-align:center;border:1px solid rgba(245,185,66,0.45);">
+      <div style="width:54px;height:54px;margin:0 auto 12px;border-radius:50%;background:rgba(245,185,66,0.14);border:1px solid rgba(245,185,66,0.4);display:grid;place-items:center;color:#f5b942;font-size:1.5rem;">
+        <i class="fa-solid fa-fingerprint"></i>
+      </div>
+      <h3 style="margin:0 0 8px;font-size:1.05rem;">Biometrics / PIN Not Found</h3>
+      <p style="font-size:0.88rem;line-height:1.55;color:var(--text-secondary);margin:0 0 16px;">
+        ඔයා කලින් Biometrics හෝ PIN අප්ලෝඩ් කරලා නෑ. ඒක අප්ලෝඩ් කරගන්න පහළ බට්න් එක ක්ලික් කරන්න.
+      </p>
+      <button type="button" class="btn-primary full-width" id="btn-go-add-biometrics" style="margin-bottom:8px;">
+        <i class="fa-solid fa-plus"></i> Add Biometrics or PIN
+      </button>
+      <button type="button" class="btn-glass full-width" id="btn-close-no-bio-popup">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Dedicated Biometrics & PIN Manager View (Works from BOTH Settings & Unauthenticated Login Redirect) -->
+  <!-- Multi-Account Quick Login Picker (Shown when 2+ accounts saved on device) -->
+  <div id="quick-account-picker-modal" class="modal-backdrop hidden" style="z-index:10003;">
+    <div class="modal-box glass-modal" style="max-width:400px;width:92%;padding:22px 18px;border:1px solid rgba(245,185,66,0.38);">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <h3 style="margin:0;font-size:1.08rem;color:var(--text-primary);"><i class="fa-solid fa-users" style="color:var(--accent);margin-right:6px;"></i>Choose Account</h3>
+        <button type="button" id="close-quick-account-picker" class="btn-glass sm" style="padding:6px 10px;"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <p style="font-size:0.82rem;color:var(--text-secondary);margin:0 0 12px;">Tap your account to unlock instantly with Face ID, Fingerprint, or PIN — no email typing needed.</p>
+      <div id="quick-account-picker-list" style="display:flex;flex-direction:column;gap:9px;max-height:290px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <div id="biometrics-setup-overlay" class="modal-backdrop hidden" style="z-index:10002;align-items:flex-start;overflow-y:auto;padding:24px 14px;">
+    <div class="glass-card auth-card" style="max-width:440px;width:100%;margin:auto;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <button type="button" id="bio-setup-back-btn" class="btn-glass" style="padding:7px 14px;font-size:0.84rem;font-weight:700;">
+          <i class="fa-solid fa-arrow-left"></i> Back
+        </button>
+        <span style="font-size:0.78rem;color:var(--accent);font-weight:700;"><i class="fa-solid fa-shield-halved"></i> Quick Login</span>
+      </div>
+
+      <h2 style="margin:0 0 6px;font-size:1.25rem;">Add Biometrics or PIN</h2>
+      <p style="font-size:0.84rem;color:var(--text-secondary);margin:0 0 16px;line-height:1.5;">
+        Register at least one (Face ID, Fingerprint, or PIN) to log in with 1 tap next time.
+      </p>
+
+      <!-- Shown ONLY when coming from Login screen (not logged in yet) -->
+      <div id="bio-unauth-creds-box" class="hidden" style="margin-bottom:14px;padding:12px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);">
+        <div style="font-size:0.78rem;color:var(--accent);font-weight:700;margin-bottom:8px;">Verify Your Account First</div>
+        <div class="input-group" style="margin-bottom:8px;">
+          <label for="bio-setup-email">Account Email</label>
+          <input type="email" id="bio-setup-email" placeholder="Enter your email address" />
+        </div>
+        <div class="input-group" style="margin-bottom:0;">
+          <label for="bio-setup-password">Account Password</label>
+          <input type="password" id="bio-setup-password" placeholder="Enter your password" />
+        </div>
+      </div>
+
+      <button type="button" id="bio-mgr-scan-btn" class="btn-primary full-width auth-primary-btn" style="margin-bottom:12px;">
+        <i class="fa-solid fa-fingerprint"></i> Register Face ID / Fingerprint
+      </button>
+
+      <div style="display:flex;align-items:center;gap:10px;margin:10px 0;color:var(--text-secondary);font-size:0.74rem;font-weight:700;">
+        <span style="flex:1;height:1px;background:rgba(255,255,255,0.12);"></span>
+        <span>OR SET / UPDATE PIN</span>
+        <span style="flex:1;height:1px;background:rgba(255,255,255,0.12);"></span>
+      </div>
+
+      <div class="form-grid-2" style="margin-bottom:10px;">
+        <div class="input-group" style="margin:0;">
+          <input type="password" id="bio-mgr-pin1" maxlength="6" inputmode="numeric" placeholder="4–6 digit PIN" style="text-align:center;letter-spacing:0.25em;font-weight:700;" />
+        </div>
+        <div class="input-group" style="margin:0;">
+          <input type="password" id="bio-mgr-pin2" maxlength="6" inputmode="numeric" placeholder="Confirm PIN" style="text-align:center;letter-spacing:0.25em;font-weight:700;" />
+        </div>
+      </div>
+      <button type="button" id="bio-mgr-save-pin-btn" class="btn-glass full-width" style="padding:11px;font-weight:700;border:1px solid rgba(245,185,66,0.38);">
+        <i class="fa-solid fa-key"></i> Save PIN
+      </button>
+
+      <div id="bio-mgr-status" style="margin-top:12px;font-size:0.84rem;font-weight:700;text-align:center;min-height:20px;"></div>
+    </div>
+  </div>
+
+  <!-- Saved Credentials (.com) Popup: Your Pin & Password Saved In Our Database -->
+  <div id="saved-creds-popup" class="modal-backdrop hidden" style="z-index:10003;">
+    <div class="glass-card auth-card" style="max-width:370px;text-align:center;border:1px solid rgba(34,197,94,0.45);box-shadow:0 18px 44px rgba(0,0,0,0.45);">
+      <div style="width:52px;height:52px;margin:0 auto 10px;border-radius:50%;background:rgba(34,197,94,0.16);border:1px solid rgba(34,197,94,0.45);display:grid;place-items:center;color:#4ade80;font-size:1.4rem;">
+        <i class="fa-solid fa-vault"></i>
+      </div>
+      <h3 style="margin:0 0 6px;font-size:1.02rem;color:#4ade80;">Your Pin &amp; Password Saved In Our Database</h3>
+      <p id="saved-creds-email-label" style="font-size:0.78rem;color:var(--text-secondary);margin:0 0 14px;word-break:break-all;"></p>
+
+      <div style="text-align:left;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:12px;margin-bottom:14px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+          <div>
+            <div style="font-size:0.72rem;color:var(--text-secondary);">Saved Password</div>
+            <div id="saved-creds-pwd-val" style="font-weight:700;font-size:0.95rem;color:#fff;letter-spacing:0.04em;">—</div>
+          </div>
+          <button type="button" id="btn-copy-saved-pwd" class="btn-glass" style="padding:6px 11px;font-size:0.76rem;"><i class="fa-regular fa-copy"></i> Copy</button>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <div>
+            <div style="font-size:0.72rem;color:var(--text-secondary);">Saved PIN</div>
+            <div id="saved-creds-pin-val" style="font-weight:700;font-size:0.95rem;color:#f5b942;letter-spacing:0.2em;">—</div>
+          </div>
+          <button type="button" id="btn-copy-saved-pin" class="btn-glass" style="padding:6px 11px;font-size:0.76rem;"><i class="fa-regular fa-copy"></i> Copy</button>
+        </div>
+      </div>
+
+      <button type="button" id="btn-copy-saved-both" class="btn-glass full-width" style="margin-bottom:8px;font-weight:700;border:1px solid rgba(245,185,66,0.35);">
+        <i class="fa-regular fa-copy"></i> Copy Password &amp; PIN
+      </button>
+      <button type="button" id="btn-okay-lumina" class="btn-primary full-width">
+        Okay Lumina
+      </button>
+    </div>
+  </div>
+
+  <!-- Red Alert Popup (e.g. Please Type Your Email Address) -->
+  <div id="red-alert-popup" class="modal-backdrop hidden" style="z-index:10000;">
+    <div class="glass-card auth-card" style="max-width:340px;text-align:center;border:1px solid rgba(239,68,68,0.55);box-shadow:0 16px 40px rgba(239,68,68,0.22);">
+      <div style="width:52px;height:52px;margin:0 auto 10px;border-radius:50%;background:rgba(239,68,68,0.16);border:1px solid rgba(239,68,68,0.45);display:grid;place-items:center;color:#ef4444;font-size:1.45rem;">
+        <i class="fa-solid fa-circle-exclamation"></i>
+      </div>
+      <p id="red-alert-popup-text" style="color:#f87171;font-size:0.98rem;font-weight:700;line-height:1.45;margin:6px 0 18px;">Please Type Your Email Address</p>
+      <button type="button" class="btn-primary full-width" id="close-red-alert-popup" style="background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;">OK</button>
+    </div>
+  </div>
+
+  <!-- Invalid Phone Number Popup (English Only) -->
+  <div id="invalid-phone-popup" class="modal-backdrop hidden" style="z-index:9999;">
+    <div class="glass-card auth-card" style="max-width:340px;text-align:center;">
+      <div class="popup-warn-icon"><i class="fa-solid fa-phone-slash"></i></div>
+      <h3 style="margin:10px 0 8px;">Invalid Phone Number</h3>
+      <p class="muted" style="font-size:0.9rem;line-height:1.45;margin-bottom:16px;">
+        Please enter your phone number in this format:<br />
+        <strong style="color:var(--accent);font-size:1.1rem;letter-spacing:0.06em;">07XXXXXXXX</strong>
+      </p>
+      <button type="button" class="btn-primary full-width" id="close-invalid-phone-popup">OK</button>
+    </div>
+  </div>
+
+  <!-- Logging In Please Wait Popup -->
+  <div id="logging-in-popup" class="modal-backdrop hidden" style="z-index:9999;">
+    <div class="glass-card auth-card logging-in-card">
+      <div class="logging-spinner-ring"></div>
+      <h3 id="logging-in-title" style="margin:16px 0 6px;font-size:1.08rem;">Logging in, please wait...</h3>
+      <p class="muted" style="font-size:0.84rem;">Preparing your Lumina Edu LK workspace</p>
+    </div>
+  </div>
+
+    <!-- New User Profile Onboarding Modal (Shown once for brand-new Google signups) -->
+  <div id="onboarding-modal" class="modal-backdrop hidden">
+    <div class="glass-card auth-card">
+      <div class="brand-hero compact">
+        <img src="./assets/lumina-logo.png" alt="Lumina" class="lumina-logo-img lg" />
+        <h2>Complete Your Profile</h2>
+        <p class="subtitle">Set your unique @username, phone number, and A/L batch year to finish signing up.</p>
+      </div>
+      <form id="onboarding-form">
+        <div class="input-group">
+          <label for="ob-name">Full Name</label>
+          <input type="text" id="ob-name" required placeholder="Your Name" />
+        </div>
+        <div class="input-group">
+          <label for="ob-username">Unique Username (@handle)</label>
+          <input type="text" id="ob-username" required placeholder="Enter a username" />
+        </div>
+        <div class="form-grid-2">
+          <div class="input-group">
+            <label for="ob-phone">Phone Number</label>
+            <input type="tel" id="ob-phone" required placeholder="Enter phone number" />
+            <label class="hide-phone-check" style="display:flex;align-items:center;gap:7px;margin-top:6px;font-size:0.8rem;color:var(--text-secondary);cursor:pointer;user-select:none;">
+              <input type="checkbox" id="ob-hide-phone" style="width:15px;height:15px;accent-color:var(--accent);cursor:pointer;margin:0;" />
+              <span>Hide my phone number</span>
+            </label>
+            <label class="hide-phone-check" style="display:flex;align-items:center;gap:7px;margin-top:5px;font-size:0.8rem;color:var(--text-secondary);cursor:pointer;user-select:none;">
+              <input type="checkbox" id="ob-hide-email" style="width:15px;height:15px;accent-color:var(--accent);cursor:pointer;margin:0;" />
+              <span>Hide my email address</span>
+            </label>
+          </div>
+          <div class="input-group">
+            <label for="ob-batch-year">A/L Study Year</label>
+            <select id="ob-batch-year">
+              <option value="2026">2026 A/L</option>
+              <option value="2027" selected>2027 A/L</option>
+              <option value="2028">2028 A/L</option>
+              <option value="2029">2029 A/L</option>
+            </select>
+          </div>
+        </div>
+        <div id="ob-error" class="error-banner hidden"></div>
+        <button type="submit" class="btn-primary full-width">Save & Enter Lumina</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Panel Liquid Glass Biometric Lock Overlay (WebAuthn) -->
+  <div id="admin-lock-modal" class="modal-backdrop hidden bio-lock-backdrop">
+    <div class="glass-card bio-lock-card">
+      <button type="button" class="icon-btn modal-close-abs" id="close-admin-lock" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+
+      <div class="bio-lock-brand">
+        <div class="bio-ring-wrap" id="bio-ring-wrap" data-state="idle">
+          <div class="bio-ring-pulse"></div>
+          <div class="bio-ring-outer"></div>
+          <div class="bio-icon-core" id="bio-icon-core">
+            <i class="fa-solid fa-fingerprint" id="bio-status-icon"></i>
+          </div>
+        </div>
+        <div class="bio-security-pill" id="bio-security-pill">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>Zero-Trust Admin Vault</span>
+        </div>
+        <h2 id="bio-lock-title">Biometric Verification</h2>
+        <p class="subtitle" id="bio-lock-subtitle">Verify your identity to unlock Lumina Admin Control.</p>
+      </div>
+
+      <div class="bio-account-chip" id="bio-account-chip">
+        <img id="bio-account-avatar" src="./assets/lumina-logo.png" alt="Admin" />
+        <div class="bio-account-meta">
+          <strong id="bio-account-name">Administrator</strong>
+          <span id="bio-account-email">Authorized Admin</span>
+        </div>
+        <span class="bio-verified-dot" title="Allowlisted Admin"><i class="fa-solid fa-circle-check"></i></span>
+      </div>
+
+      <div id="admin-lock-error" class="error-banner hidden" style="margin-bottom:12px;"></div>
+      <div id="admin-lock-info" class="bio-info-banner hidden" style="margin-bottom:12px;"></div>
+
+      <!-- Panel A: Already Registered — Prompt / Retry Biometrics -->
+      <div id="bio-panel-verify" class="bio-panel hidden">
+        <button type="button" id="bio-verify-btn" class="btn-primary full-width bio-primary-cta">
+          <i class="fa-solid fa-fingerprint"></i>
+          <span id="bio-verify-btn-label">Unlock with Face ID / Touch ID</span>
+        </button>
+        <button type="button" id="bio-switch-register-btn" class="btn-ghost full-width bio-secondary-link">
+          <i class="fa-solid fa-mobile-screen-button"></i> Register this device instead
+        </button>
+        <div class="bio-meta-note" id="bio-registered-count-note"></div>
+      </div>
+
+      <!-- Panel B: Device Not Registered Yet — 1-Tap Setup -->
+      <div id="bio-panel-register" class="bio-panel hidden">
+        <div class="input-group" style="margin-bottom:10px;">
+          <label for="bio-device-label-input">Device Name</label>
+          <input type="text" id="bio-device-label-input" maxlength="48" placeholder="e.g. iPhone • Face ID or Windows Laptop" />
+        </div>
+        <button type="button" id="bio-register-btn" class="btn-primary full-width bio-primary-cta">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span id="bio-register-btn-label">Register Face ID / Touch ID on This Device</span>
+        </button>
+        <button type="button" id="bio-back-to-verify-btn" class="btn-ghost full-width bio-secondary-link hidden">
+          <i class="fa-solid fa-arrow-left"></i> Back to Biometric Unlock
+        </button>
+        <div class="bio-meta-note" id="bio-other-devices-note"></div>
+      </div>
+
+      <!-- Panel C: Graceful Fallback PIN (ONLY shown if device/browser does not support WebAuthn) -->
+      <div id="bio-panel-pin" class="bio-panel hidden">
+        <div class="bio-unsupported-note">
+          <i class="fa-solid fa-circle-info"></i>
+          <span id="bio-unsupported-reason">Biometrics are unavailable on this browser. Enter your Admin Fallback PIN to continue.</span>
+        </div>
+        <form id="admin-lock-form" autocomplete="off">
+          <div class="input-group" style="margin-bottom:10px;">
+            <label for="admin-lock-pin">Admin Fallback PIN</label>
+            <input type="password" id="admin-lock-pin" inputmode="numeric" required autocomplete="off" placeholder="Enter Admin PIN" />
+          </div>
+          <button type="submit" class="btn-primary full-width bio-primary-cta">
+            <i class="fa-solid fa-unlock"></i> Unlock with Fallback PIN
+          </button>
+        </form>
+        <button type="button" id="admin-forgot-btn" class="btn-ghost full-width bio-secondary-link">
+          Forgot PIN? Send Reset Email
+        </button>
+      </div>
+
+      <div class="bio-lock-footer">
+        <i class="fa-solid fa-clock"></i>
+        <span>Session stays unlocked for 15 minutes</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notifications Center Modal (v6.0) -->
+  <div id="notifications-modal" class="modal-backdrop hidden">
+    <div class="glass-card info-box-card" style="max-width:460px;">
+      <div class="modal-header">
+        <div class="info-badge"><i class="fa-solid fa-bell"></i> Notifications</div>
+        <button class="icon-btn" id="close-notif-modal" aria-label="Close notifications"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <h2 style="margin:6px 0 10px;">Lumina Notifications</h2>
+      <div id="notif-modal-list" style="max-height:52vh;overflow-y:auto;margin-bottom:12px;"></div>
+      <div class="btn-row" style="gap:8px;">
+        <button type="button" class="btn-glass" id="notif-enable-push-btn" style="flex:1;"><i class="fa-solid fa-bell-concierge"></i> Enable Push</button>
+        <button type="button" class="btn-primary" id="notif-mark-read-btn" style="flex:1;"><i class="fa-solid fa-check-double"></i> Mark Read</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trilingual Info Box Modal -->
+  <div id="trilingual-info-modal" class="modal-backdrop hidden">
+    <div class="glass-card info-box-card">
+      <div class="modal-header">
+        <div class="info-badge"><i class="fa-solid fa-bullhorn"></i> Official Notice</div>
+        <button class="icon-btn" id="close-info-modal" aria-label="Close notice"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <h2 id="info-box-title">Welcome to Lumina Edu LK</h2>
+      <div class="trilingual-tabs">
+        <button class="tri-tab active" data-lang="all">All Languages</button>
+        <button class="tri-tab" data-lang="en">English</button>
+        <button class="tri-tab" data-lang="si">සිංහල</button>
+        <button class="tri-tab" data-lang="ta">தமிழ்</button>
+      </div>
+      <div class="trilingual-content">
+        <div class="tri-block" data-lang-block="en">
+          <span class="lang-pill">English</span>
+          <p id="info-text-en">Welcome to Lumina Edu LK! Enjoy our fast built-in PDF viewer, recording player, and Lumina Note Sharing channel.</p>
+        </div>
+        <div class="tri-block" data-lang-block="si">
+          <span class="lang-pill">සිංහල</span>
+          <p id="info-text-si">නවතම Lumina Edu LK වෙත සාදරයෙන් පිළිගනිමු! වේගවත් PDF Viewer පහසුකම, නවීන Recording Player එක සහ Lumina Note Sharing චැනලය දැන් ඔබට භාවිතා කළ හැක.</p>
+        </div>
+        <div class="tri-block" data-lang-block="ta">
+          <span class="lang-pill">தமிழ்</span>
+          <p id="info-text-ta">புதிய Lumina Edu LK தளத்திற்கு வரவேற்கிறோம்! வேகமான PDF பார்வையாளர், மேம்படுத்தப்பட்ட வீடியோ பிளேயர் மற்றும் Lumina Note Sharing சேனலை இப்போது பயன்படுத்தலாம்.</p>
+        </div>
+      </div>
+      <button class="btn-primary full-width" id="ack-info-modal">Close</button>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div id="app-shell">
+    <header class="top-bar glass-surface">
+      <div class="top-bar-left">
+        <button class="ios-back-btn hidden" id="ios-back-btn" aria-label="Back">
+          <i class="fa-solid fa-chevron-left"></i><span>Back</span>
+        </button>
+        <div class="brand-click-wrap" id="brand-home-trigger">
+          <img src="./assets/lumina-logo.png" alt="Lumina" class="lumina-logo-img sm" />
+          <div class="brand-text">
+            <span class="brand-title">Lumina Edu LK</span>
+            <span class="brand-status" id="connection-status"><span class="dot online"></span> Live Sync</span>
+          </div>
+        </div>
+      </div>
+      <div class="top-bar-right">
+        <button class="icon-btn" id="global-refresh-btn" title="Refresh All Data"><i class="fa-solid fa-arrows-rotate"></i></button>
+        <button class="icon-btn" id="open-info-btn" title="Announcements"><i class="fa-solid fa-circle-info"></i></button>
+        <button class="icon-btn" id="notif-bell-btn" title="Notifications">
+          <i class="fa-solid fa-bell"></i>
+          <span class="badge-dot hidden" id="notif-badge"></span>
+        </button>
+        <button class="icon-btn hidden" id="admin-quick-btn" title="Admin Panel" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></button>
+        <button class="avatar-btn" id="top-profile-btn" title="Profile">
+          <img id="top-user-dp" src="./assets/lumina-logo.png" alt="Profile" />
+        </button>
+      </div>
+    </header>
+
+    <main id="main-viewport">
+      <!-- 1. HOME / CLASSES VIEW -->
+      <section id="view-home" class="app-view active">
+        <div class="home-hero">
+          <div class="home-theme-picker" id="home-theme-picker">
+            <button type="button" class="home-theme-circle-btn" id="home-theme-circle-btn" title="Choose Theme Color" aria-label="Choose Theme Color">
+              <span class="home-theme-circle-fill" id="home-theme-circle-fill"></span>
+            </button>
+            <div class="home-theme-popover hidden" id="home-theme-popover" role="menu"></div>
+          </div>
+          <img src="./assets/lumina-logo.png" alt="Lumina Edu LK" class="lumina-logo-img hero" />
+          <h1>Lumina Edu LK</h1>
+          <p>Select your A/L batch to access Theory, Revision, and Paper Classes.</p>
+        </div>
+
+        <div id="global-search-wrap" class="global-search-wrap pulldown-search-wrap">
+          <div class="global-search-box liquid-glass-search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="search" id="global-search-input" placeholder="Search lessons, recordings or papers (සිංහල / English)..." autocomplete="off" />
+            <button type="button" id="global-search-clear" class="global-search-clear hidden" aria-label="Clear search"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <div id="global-search-results" class="global-search-results hidden"></div>
+        </div>
+
+        <div id="class-breadcrumb" class="breadcrumb-bar hidden"></div>
+        <div id="classes-stage" class="classes-stage"></div>
+
+        <div id="home-footer-widgets" class="home-footer-widgets hidden">
+          <div class="glass-card widget-section">
+            <div class="section-label"><i class="fa-solid fa-download"></i><span>Download Lumina App</span></div>
+            <div class="download-grid" id="download-buttons-container"></div>
+          </div>
+          <div class="glass-card widget-section">
+            <div class="section-label"><i class="fa-solid fa-headset"></i><span>Contact Us</span></div>
+            <div class="social-grid" id="social-buttons-container"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. MESSAGES VIEW -->
+      <section id="view-messages" class="app-view">
+        <div class="chat-layout" id="chat-layout">
+          <aside class="chat-sidebar glass-surface" id="chat-sidebar">
+            <div class="chat-sidebar-header">
+              <h2>Messages</h2>
+              <div class="chat-header-actions">
+                <button class="icon-btn" id="new-group-btn" title="New Group"><i class="fa-solid fa-users"></i></button>
+                <button class="icon-btn" id="new-dm-btn" title="New Chat"><i class="fa-solid fa-plus"></i></button>
+              </div>
+            </div>
+            <div id="chat-pulldown-search" class="pulldown-search-wrap">
+              <div class="chat-search-box liquid-glass-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="chat-search-input" placeholder="Search chats, channels, or @username..." autocomplete="off" />
+              </div>
+            </div>
+            <div class="chat-filter-pills">
+              <button class="pill active" data-chat-filter="all">All</button>
+              <button class="pill" data-chat-filter="chats">Chats</button>
+              <button class="pill" data-chat-filter="channels">Channels</button>
+              <button class="pill" data-chat-filter="groups">Groups</button>
+              <button class="pill" data-chat-filter="unread">Unread</button>
+              <button class="pill" data-chat-filter="archived">Archived</button>
+            </div>
+            <div class="chat-list" id="chat-list-container"></div>
+          </aside>
+
+          <div class="chat-room-pane" id="chat-room-pane">
+            <div class="chat-empty-state" id="chat-empty-state">
+              <div class="empty-icon"><i class="fa-solid fa-comments"></i></div>
+              <h3>Lumina Messenger</h3>
+              <p>Select a channel or tap <strong>+</strong> to message any Lumina Edu LK member.</p>
+            </div>
+
+            <div class="chat-active-shell hidden" id="chat-active-shell">
+              <div class="chat-room-header glass-surface">
+                <button class="icon-btn" id="chat-back-btn" title="Back"><i class="fa-solid fa-chevron-left"></i></button>
+                <img id="active-room-dp" class="room-avatar" src="" alt="" />
+                <div class="room-meta" id="active-room-meta-trigger">
+                  <div class="room-title-row">
+                    <h3 id="active-room-name">Channel</h3>
+                    <span class="verified-badge hidden" id="active-room-verified"><i class="fa-solid fa-circle-check"></i></span>
+                  </div>
+                  <span class="room-sub" id="active-room-sub">Online</span>
+                </div>
+                <div class="room-actions">
+                  <button class="icon-btn" id="chat-wallpaper-btn" title="Chat Wallpaper"><i class="fa-solid fa-image"></i></button>
+                  <input type="file" id="chat-wallpaper-file" class="hidden" accept="image/*" />
+                  <button class="icon-btn" id="chat-mute-btn" title="Mute / Unmute"><i class="fa-solid fa-bell"></i></button>
+                </div>
+              </div>
+
+              <div class="pinned-bar hidden" id="chat-pinned-bar">
+                <i class="fa-solid fa-thumbtack"></i>
+                <span id="chat-pinned-text"></span>
+              </div>
+
+              <div class="chat-messages-scroll" id="chat-messages-scroll">
+                <div id="chat-messages-list" class="chat-messages-list"></div>
+              </div>
+
+              <button class="scroll-bottom-btn hidden" id="scroll-bottom-btn" title="Jump to latest">
+                <span class="scroll-unread-count hidden" id="scroll-unread-count">0</span>
+                <i class="fa-solid fa-chevron-down"></i>
+              </button>
+
+              <div class="upload-progress-bar hidden" id="chat-upload-progress">
+                <div class="upload-ring-spinner"></div>
+                <span id="chat-upload-label">Uploading media...</span>
+              </div>
+
+              <div class="reply-preview hidden" id="reply-preview-bar">
+                <div class="reply-preview-body">
+                  <strong id="reply-preview-sender"></strong>
+                  <span id="reply-preview-text"></span>
+                </div>
+                <button class="icon-btn" id="cancel-reply-btn"><i class="fa-solid fa-xmark"></i></button>
+              </div>
+
+              <div class="mention-popover glass-card hidden" id="mention-popover">
+                <div class="mention-popover-header">Mention a member</div>
+                <div class="mention-list" id="mention-list"></div>
+              </div>
+
+              <div class="sticker-popover glass-card hidden" id="sticker-popover">
+                <div class="sticker-popover-top">
+                  <div class="sticker-tabs">
+                    <button type="button" class="sticker-tab active" data-sticker-tab="favorites"><i class="fa-solid fa-star"></i> Favorites</button>
+                    <button type="button" class="sticker-tab" data-sticker-tab="emoji"><i class="fa-regular fa-face-smile"></i> Emoji</button>
+                  </div>
+                  <button type="button" class="btn-primary sm" id="create-media-sticker-btn" style="padding:5px 10px;font-size:0.74rem;"><i class="fa-solid fa-plus"></i> Photo / Video</button>
+                  <input type="file" id="sticker-media-input" class="hidden" accept="image/*,video/*" />
+                </div>
+                <div class="sticker-grid" id="sticker-grid"></div>
+              </div>
+
+              <div class="blocked-banner hidden" id="chat-blocked-banner">
+                <span><i class="fa-solid fa-ban"></i> You blocked this user.</span>
+                <button class="btn-glass sm" id="chat-unblock-inline-btn">Unblock</button>
+              </div>
+
+              <div class="chat-composer glass-surface" id="chat-composer">
+                <button class="icon-btn" id="chat-sticker-btn" title="Stickers"><i class="fa-regular fa-face-smile"></i></button>
+                <button class="icon-btn" id="chat-attach-btn" title="Attach Photos, Album, Video, Music or Files"><i class="fa-solid fa-paperclip"></i></button>
+                <input type="file" id="chat-file-input" class="hidden" multiple accept="*/*" />
+                <div class="composer-input-wrap">
+                  <input type="text" id="chat-message-input" placeholder="Message... Type @ to mention" autocomplete="off" />
+                </div>
+                <button class="icon-btn" id="chat-voice-btn" title="Voice Note"><i class="fa-solid fa-microphone"></i></button>
+                <button class="btn-send" id="chat-send-btn" title="Send"><i class="fa-solid fa-paper-plane"></i></button>
+              </div>
+
+              <div class="readonly-banner hidden" id="chat-readonly-banner">
+                <i class="fa-solid fa-lock"></i> Only Admins can post in this official channel.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. STATUS / STORIES VIEW (WhatsApp Updates Style) -->
+      <section id="view-status" class="app-view">
+        <div class="view-container wa-updates-container">
+          <div class="wa-updates-header">
+            <h1 class="wa-updates-title">Updates</h1>
+            <button class="icon-btn" id="add-status-btn" title="New Status"><i class="fa-solid fa-plus"></i></button>
+          </div>
+          <div class="wa-section-label">Status</div>
+          <div id="wa-my-status-row" class="wa-status-list-block"></div>
+          <div class="wa-section-sublabel" id="wa-recent-label">Recent updates</div>
+          <div class="wa-status-list" id="status-list-container"></div>
+        </div>
+      </section>
+
+      <!-- 4. SETTINGS VIEW -->
+      <section id="view-settings" class="app-view">
+        <div class="view-container">
+          <h2>Settings & Profile</h2>
+          <div class="glass-card profile-settings-card">
+            <div class="cover-photo-wrap">
+              <img id="settings-cover-preview" src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=900&q=80" alt="Cover" />
+              <label for="settings-cover-file" class="cover-edit-btn"><i class="fa-solid fa-image"></i> Change Cover</label>
+              <input type="file" id="settings-cover-file" class="hidden" accept="image/*" />
+            </div>
+            <div class="profile-edit-row" style="margin-top:14px;">
+              <div class="dp-upload-wrap">
+                <img id="settings-dp-preview" src="./assets/lumina-logo.png" alt="DP" />
+                <label for="settings-dp-file" class="dp-edit-badge"><i class="fa-solid fa-camera"></i></label>
+                <input type="file" id="settings-dp-file" class="hidden" accept="image/*" />
+              </div>
+              <div class="profile-fields">
+                <div class="input-group"><label>Display Name</label><input type="text" id="settings-display-name" /></div>
+                <div class="input-group"><label>Username (@handle)</label><input type="text" id="settings-username" /></div>
+                <div class="form-grid-2">
+                  <div class="input-group">
+                    <label>Phone Number</label>
+                    <input type="tel" id="settings-phone" placeholder="Enter phone number" />
+                    <label class="hide-phone-check" style="display:flex;align-items:center;gap:7px;margin-top:6px;font-size:0.8rem;color:var(--text-secondary);cursor:pointer;user-select:none;">
+                      <input type="checkbox" id="settings-hide-phone" style="width:15px;height:15px;accent-color:var(--accent);cursor:pointer;margin:0;" />
+                      <span>Hide my phone number</span>
+                    </label>
+                    <label class="hide-phone-check" style="display:flex;align-items:center;gap:7px;margin-top:5px;font-size:0.8rem;color:var(--text-secondary);cursor:pointer;user-select:none;">
+                      <input type="checkbox" id="settings-hide-email" style="width:15px;height:15px;accent-color:var(--accent);cursor:pointer;margin:0;" />
+                      <span>Hide my email address</span>
+                    </label>
+                  </div>
+                  <div class="input-group">
+                    <label>A/L Study Year</label>
+                    <select id="settings-batch-year">
+                      <option value="2026">2026 A/L</option>
+                      <option value="2027">2027 A/L</option>
+                      <option value="2028">2028 A/L</option>
+                      <option value="2029">2029 A/L</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="input-group"><label>Bio</label><input type="text" id="settings-bio" placeholder="A/L 2027 Student" /></div>
+                <button class="btn-primary" id="save-profile-btn">Save Profile</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <div class="section-header-row" style="margin-bottom:10px;">
+              <h3>Account Switcher (Up to 3 Accounts)</h3>
+              <button class="btn-glass" id="add-switch-account-btn"><i class="fa-solid fa-user-plus"></i> Add Account</button>
+            </div>
+            <div id="account-switcher-list" class="account-switcher-list"></div>
+          </div>
+
+          <div class="glass-card settings-list-card">
+            <div class="setting-row">
+              <div><strong>Last Seen & Online Privacy</strong><p>Control who can see your online status</p></div>
+              <select id="privacy-last-seen" class="speed-select">
+                <option value="everyone">Everyone</option>
+                <option value="contacts">My Contacts</option>
+                <option value="nobody">Nobody</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <div><strong>Read Receipts</strong><p>Show blue ticks when you read messages</p></div>
+              <input type="checkbox" id="privacy-read-receipts" checked />
+            </div>
+            <div class="setting-row">
+              <div><strong>Push Notifications</strong><p>Instant alerts with sender DP & @mention bypass</p></div>
+              <button class="btn-glass" id="enable-push-btn">Enable</button>
+            </div>
+            <div class="setting-row">
+              <div><strong>Biometrics &amp; PIN Quick Login</strong><p>Add or update Face ID, Fingerprint, or PIN for 1-tap login</p></div>
+              <button class="btn-primary sm" id="open-biometrics-settings-btn" style="padding:8px 13px;white-space:nowrap;"><i class="fa-solid fa-fingerprint"></i> Add Biometrics or PIN</button>
+            </div>
+            <div class="setting-row">
+              <div><strong>Theme Mode</strong><p>Switch between Midnight Dark and Crystal Light</p></div>
+              <button class="btn-glass" id="toggle-theme-btn"><i class="fa-solid fa-moon"></i> Dark</button>
+            </div>
+            <div class="setting-row">
+              <div><strong>Sign Out</strong><p>Sign out from this device</p></div>
+              <button class="btn-danger" id="signout-btn">Sign Out</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. ADMIN PANEL VIEW -->
+      <section id="view-admin" class="app-view">
+        <div class="view-container admin-container">
+          <div class="section-header-row admin-header-bar">
+            <h2><i class="fa-solid fa-shield-halved"></i> Lumina Admin Control</h2>
+            <div class="admin-header-actions">
+              <span class="admin-session-pill" id="admin-session-timer" title="Time remaining before auto-lock">
+                <i class="fa-regular fa-clock"></i> <span id="admin-session-countdown">15:00</span>
+              </span>
+              <button type="button" class="btn-glass sm" id="admin-open-devices-btn" title="Manage Biometric Devices">
+                <i class="fa-solid fa-fingerprint"></i> Devices
+              </button>
+              <button type="button" class="btn-danger sm" id="exit-admin-btn">
+                <i class="fa-solid fa-lock"></i> Lock Admin
+              </button>
+            </div>
+          </div>
+
+          <div class="admin-tabs">
+            <button class="admin-tab active" data-admin-tab="recordings"><i class="fa-solid fa-video"></i> 01. Theory &amp; Revision Upload</button>
+            <button class="admin-tab" data-admin-tab="ingest"><i class="fa-solid fa-file-pdf"></i> 02. Papers Upload</button>
+            <button class="admin-tab" data-admin-tab="manage"><i class="fa-solid fa-pen-to-square"></i> 03. Manage Classes</button>
+            <button class="admin-tab" data-admin-tab="syllabus"><i class="fa-solid fa-book"></i> 04. Syllabus &amp; Visibility</button>
+            <button class="admin-tab" data-admin-tab="logins"><i class="fa-solid fa-user-check"></i> 05. Logins</button>
+            <button class="admin-tab" data-admin-tab="push"><i class="fa-solid fa-bell"></i> 06. Push Notifications</button>
+            <button class="admin-tab" data-admin-tab="themes"><i class="fa-solid fa-palette"></i> 07. UI Designs</button>
+            <button class="admin-tab" data-admin-tab="ai-editor"><i class="fa-solid fa-wand-magic-sparkles"></i> 08. AI Site Editor</button>
+            <button class="admin-tab" data-admin-tab="integrations"><i class="fa-solid fa-plug"></i> 09. Sheets, Links &amp; Lock</button>
+          </div>
+
+          <div class="admin-panel-tab" id="admin-tab-ingest">
+            <div class="glass-card">
+              <h3>Papers Smart Telegram Auto-Upload</h3>
+              <p class="muted">Paste a Telegram Paper message link. Auto-extracts MCQ/Essay Papers, Markings, and YouTube Discussion links with clean labels & SM/EM/TM buttons.</p>
+              <div class="form-grid-2">
+                <div class="input-group">
+                  <label>Batch Year</label>
+                  <select id="ingest-year"><option value="2026">2026</option><option value="2027" selected>2027</option><option value="2028">2028</option><option value="2029">2029</option></select>
+                </div>
+                <div class="input-group">
+                  <label>Teacher</label>
+                  <select id="ingest-teacher"></select>
+                </div>
+                <div class="input-group">
+                  <label>Paper Type</label>
+                  <select id="ingest-papertype"><option value="main">Main Paper</option><option value="full">Full Paper</option><option value="half">Half Paper</option></select>
+                </div>
+                <div class="input-group">
+                  <label>Optional Discussion YouTube URL (Override/Add)</label>
+                  <input type="url" id="ingest-extra-yt" placeholder="https://youtu.be/..." />
+                </div>
+              </div>
+              <div class="input-group">
+                <label>Telegram Message Link</label>
+                <input type="url" id="ingest-link" placeholder="https://t.me/..." />
+              </div>
+              <div class="checkbox-row">
+                <label><input type="checkbox" id="ingest-send-push" checked /> Trigger Push Notification immediately on upload</label>
+              </div>
+              <button class="btn-primary" id="run-ingest-btn"><i class="fa-solid fa-cloud-arrow-up"></i> Process & Publish Paper</button>
+              <div id="ingest-status-log" class="status-console hidden"></div>
+            </div>
+          </div>
+
+          <div class="admin-panel-tab active" id="admin-tab-recordings">
+            <div class="glass-card">
+              <h3>Upload Theory / Revision Recording & Tute</h3>
+              <p class="muted">Classic Lumina workflow: add YouTube recordings, lesson tutes (opens in our built-in PDF viewer), whole-unit tutes, or cross-publish 2026 Revision recordings directly into 2026 Theory.</p>
+              <div class="form-grid-2">
+                <div class="input-group">
+                  <label>Batch Year</label>
+                  <select id="rec-year"><option value="2026">2026</option><option value="2027" selected>2027</option><option value="2028">2028</option><option value="2029">2029</option></select>
+                </div>
+                <div class="input-group">
+                  <label>Class Category</label>
+                  <select id="rec-category"><option value="theory">Theory</option><option value="revision">Revision</option><option value="rapid_revision">Rapid Revision</option></select>
+                </div>
+                <div class="input-group">
+                  <label>Teacher</label>
+                  <select id="rec-teacher"></select>
+                </div>
+                <div class="input-group">
+                  <label>Syllabus Lesson</label>
+                  <select id="rec-lesson"></select>
+                </div>
+              </div>
+              <div id="smart-quote-panel" style="margin:12px 0 16px;padding:15px;border-radius:16px;background:linear-gradient(135deg,rgba(168,85,247,0.14),rgba(56,189,248,0.14));border:1px solid rgba(168,85,247,0.45);">
+                <h4 style="margin-bottom:6px;font-size:0.95rem;"><i class="fa-solid fa-route" style="color:#c084fc;"></i> Smart Quote-Block Auto-Router (Multi-Lesson Message — All Years &amp; Teachers)</h4>
+                <p class="muted" style="font-size:0.8rem;margin-bottom:10px;">Works for <strong>ALL Years &amp; ALL Teachers</strong>. No need to select a Syllabus Lesson above — paste any Telegram message link with quoted blocks AND/OR hyperlinked recording titles (<code>DAY XX - Lesson Name</code> → <code>VIDEO : WATCH NOW</code> → <code>PDF : ACCESS</code>). Each recording &amp; its exact own PDF tute will be auto-routed into the right syllabus lesson in order.</p>
+                <div class="input-group" style="margin-bottom:10px;">
+                  <label for="smart-quote-link-input">Telegram Message Link (Quote Blocks)</label>
+                  <input type="url" id="smart-quote-link-input" placeholder="https://t.me/..." />
+                </div>
+                <button type="button" class="btn-primary full-width" id="run-smart-quote-btn"><i class="fa-solid fa-wand-magic-sparkles"></i> Smart Auto-Route Recordings &amp; Tutes</button>
+                <div id="smart-quote-upload-status" class="hidden" style="display:none;align-items:center;justify-content:center;gap:10px;margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(168,85,247,0.16);border:1px solid rgba(168,85,247,0.45);font-weight:700;font-size:0.9rem;color:#f3e8ff;">
+                  <i class="fa-solid fa-circle-notch fa-spin" style="font-size:1.25rem;color:#c084fc;"></i>
+                  <span id="smart-quote-upload-status-text">Uploading please wait...</span>
+                </div>
+                <pre id="smart-quote-log" class="ingest-log hidden" style="margin-top:10px;"></pre>
+              </div>
+
+              <div id="auto-2026-lesson-panel" style="margin:12px 0 16px;padding:15px;border-radius:16px;background:linear-gradient(135deg,rgba(34,197,94,0.12),rgba(56,189,248,0.12));border:1px solid rgba(52,211,153,0.42);">
+                <h4 style="margin-bottom:6px;font-size:0.95rem;"><i class="fa-solid fa-wand-magic-sparkles" style="color:#34d399;"></i> Single-Lesson Auto-Import Pack (Telegram Message → Recordings + Whole Tutes)</h4>
+                <p class="muted" style="font-size:0.8rem;margin-bottom:10px;">Works for <strong>ALL Years &amp; ALL Teachers</strong>: Select the exact lesson above, paste the Telegram lesson pack link (e.g. Science Link 2026 pack). Automatically extracts every YouTube recording title &amp; link in exact top-to-bottom order (1st link top → last link bottom) and uploads the attached TUTE PDF channel/files to R2.</p>
+                <div class="input-group" style="margin-bottom:10px;">
+                  <label for="auto-2026-link-input">2026 Telegram Lesson Pack Message Link</label>
+                  <input type="url" id="auto-2026-link-input" placeholder="https://t.me/Sci_Link/1694" />
+                </div>
+                <button type="button" class="btn-primary full-width" id="run-auto-2026-pack-btn"><i class="fa-solid fa-bolt"></i> Auto-Import Lesson Recordings &amp; Whole Tutes</button>
+                <div id="auto-2026-upload-status" class="hidden" style="display:none;align-items:center;justify-content:center;gap:10px;margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.45);font-weight:700;font-size:0.9rem;color:#e0f2fe;">
+                  <i class="fa-solid fa-circle-notch fa-spin" style="font-size:1.25rem;color:#38bdf8;"></i>
+                  <span id="auto-2026-upload-status-text">Uploading please wait...</span>
+                </div>
+                <pre id="auto-2026-pack-log" class="ingest-log hidden" style="margin-top:10px;"></pre>
+              </div>
+
+              <div class="input-group">
+                <label>Recording / Tute Title</label>
+                <input type="text" id="rec-title" placeholder="e.g. Day 01 — Introduction to Optics" />
+              </div>
+              <div class="form-grid-2">
+                <div class="input-group">
+                  <label>YouTube / Recording URL</label>
+                  <input type="url" id="rec-video-url" placeholder="https://youtu.be/..." />
+                </div>
+                <div class="input-group">
+                  <label>PDF Tute URL (or upload below)</label>
+                  <input type="url" id="rec-pdf-url" placeholder="https://lumina-cdn.../tute.pdf" />
+                </div>
+              </div>
+              <div class="input-group">
+                <label>Or Upload PDF Tute directly to Lumina R2 Storage</label>
+                <input type="file" id="rec-pdf-file" accept="application/pdf" />
+              </div>
+              <div class="checkbox-row">
+                
+                <label><input type="checkbox" id="rec-cross-theory" /> Also publish this Revision recording into <strong>Same-Year Theory</strong> (e.g. 2026 Revision → 2026 Theory)</label>
+                <label><input type="checkbox" id="rec-send-push" checked /> Send Push Notification to students</label>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+                <button class="btn-primary" id="save-recording-btn"><i class="fa-solid fa-plus"></i> Publish Recording / Tute</button>
+                <button type="button" class="btn-glass" id="add-whole-tute-btn"><i class="fa-solid fa-paperclip"></i> Add Attachment as Whole Tute</button>
+              </div>
+              <div id="whole-tute-panel" class="hidden" style="margin-top:14px;padding:14px;border-radius:14px;background:rgba(10,132,255,0.08);border:1px solid rgba(10,132,255,0.28);">
+                <h4 style="margin-bottom:6px;font-size:0.92rem;"><i class="fa-solid fa-book-open"></i> Add Attachment as Whole Tute (Applies to ALL Recordings in This Lesson)</h4>
+                <p class="muted" style="font-size:0.8rem;margin-bottom:10px;">Paste a Telegram group/channel link, Telegram message/album link, or direct PDF URL. Every PDF tute in that group will be added to the database and linked to all recordings in the selected lesson.</p>
+                <div class="input-group" style="margin-bottom:10px;">
+                  <label for="whole-tute-link-input">Telegram Group / Message Link or PDF URL</label>
+                  <input type="url" id="whole-tute-link-input" placeholder="https://t.me/GroupName or https://t.me/+InviteHash or https://t.me/Channel/123" />
+                </div>
+                <button type="button" class="btn-primary" id="apply-whole-tute-btn"><i class="fa-solid fa-cloud-arrow-down"></i> Fetch & Attach Whole Tutes to Lesson</button>
+                <pre id="whole-tute-log" class="ingest-log hidden" style="margin-top:10px;"></pre>
+              </div>
+
+              <div id="phy-books-admin-panel" class="hidden" style="margin-top:16px;padding:15px;border-radius:16px;background:rgba(56,189,248,0.09);border:1px solid rgba(56,189,248,0.34);">
+                <h4 style="margin-bottom:6px;font-size:0.94rem;"><i class="fa-solid fa-book-bookmark" style="color:var(--accent);"></i> Anuradha Perera — Shadow Book &amp; MCQ Review Book Upload</h4>
+                <p class="muted" style="font-size:0.8rem;margin-bottom:10px;">Select Shadow Book or Mcq Review Book, paste the Telegram PDF/group link (or direct PDF URL), and publish to the selected Physics lesson. Saved in R2 &amp; opens directly inside Lumina.</p>
+                <div class="form-grid-2" style="margin-bottom:10px;">
+                  <div class="input-group">
+                    <label for="phy-book-type">Book Type</label>
+                    <select id="phy-book-type">
+                      <option value="shadow">Shadow Book (සෙවනැලි ප්‍රශ්න පොත)</option>
+                      <option value="mcqreview">Mcq Review Book (බහුවරණ විවරණ පොත)</option>
+                    </select>
+                  </div>
+                  <div class="input-group">
+                    <label for="phy-book-link-input">Telegram Link or Direct PDF URL</label>
+                    <input type="url" id="phy-book-link-input" placeholder="https://t.me/... or https://.../book.pdf" />
+                  </div>
+                </div>
+                <button type="button" class="btn-primary" id="upload-phy-book-btn"><i class="fa-solid fa-cloud-arrow-up"></i> Fetch &amp; Attach Book PDF to Lesson</button>
+                <pre id="phy-book-log" class="ingest-log hidden" style="margin-top:10px;"></pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-panel-tab" id="admin-tab-discussions">
+            <div class="glass-card">
+              <h3><i class="fa-brands fa-youtube" style="color:#ff3b30;"></i> Paper Discussion YouTube Links</h3>
+              <p class="muted">Select a batch year, teacher, and uploaded paper to attach optional YouTube discussion videos. Students will see a "Watch Discussion via YouTube" button on the paper card.</p>
+              <div class="form-grid-2">
+                <div class="input-group">
+                  <label>Batch Year</label>
+                  <select id="disc-year"><option value="2026">2026</option><option value="2027" selected>2027</option><option value="2028">2028</option><option value="2029">2029</option></select>
+                </div>
+                <div class="input-group">
+                  <label>Teacher</label>
+                  <select id="disc-teacher"></select>
+                </div>
+              </div>
+              <div class="input-group" style="margin-top:10px;">
+                <label>Select Paper</label>
+                <select id="disc-paper-select"><option value="">-- Select a paper --</option></select>
+              </div>
+              <div class="input-group" style="margin-top:10px;">
+                <label>Watch Discussion via YouTube — Full / Main Discussion Link (Optional)</label>
+                <input type="url" id="disc-full-yt" placeholder="https://youtu.be/... or https://www.youtube.com/watch?v=..." />
+              </div>
+              <div class="form-grid-2" style="margin-top:10px;">
+                <div class="input-group">
+                  <label>MCQ Discussion YouTube Link (Optional)</label>
+                  <input type="url" id="disc-mcq-yt" placeholder="https://youtu.be/..." />
+                </div>
+                <div class="input-group">
+                  <label>Essay Discussion YouTube Link (Optional)</label>
+                  <input type="url" id="disc-essay-yt" placeholder="https://youtu.be/..." />
+                </div>
+              </div>
+              <button class="btn-primary full-width" id="save-discussion-btn" style="margin-top:14px;">
+                <i class="fa-brands fa-youtube"></i> Save Discussion Links to Paper
+              </button>
+            </div>
+          </div>
+
+          <div class="admin-panel-tab" id="admin-tab-manage">
+            <div class="glass-card">
+              <h3><i class="fa-solid fa-pen-to-square"></i> Manage, Edit & Delete Papers / Recordings / Tutes</h3>
+              <p class="muted">Remove duplicate uploads or edit titles, dates, and YouTube/PDF links directly in Firebase.</p>
+              <div class="form-grid-2">
+                <div class="input-group">
+                  <label>Batch Year</label>
+                  <select id="mgr-year"><option value="2026">2026</option><option value="2027" selected>2027</option><option value="2028">2028</option><option value="2029">2029</option></select>
+                </div>
+                <div class="input-group">
+                  <label>Category</label>
+                  <select id="mgr-category"><option value="papers">Papers</option><option value="theory">Theory</option><option value="revision">Revision</option><option value="rapid_revision">Rapid Revision</option></select>
+                </div>
+                <div class="input-group">
+                  <label>Teacher</label>
+                  <select id="mgr-teacher"></select>
+                </div>
+                <div class="input-group" id="mgr-lesson-wrap">
+                  <label>Syllabus Lesson</label>
+                  <select id="mgr-lesson"></select>
+                </div>
+                <div class="input-group hidden" id="mgr-paper-type-wrap">
+                  <label>Paper Type Filter</label>
+                  <select id="mgr-paper-type">
+                    <option value="all">All Papers</option>
+                    <option value="full">Full Papers</option>
+                    <option value="main">Main Papers</option>
+                  </select>
+                </div>
+              </div>
+              <div style="margin-top:14px;">
+                <h4 style="font-size:0.9rem;margin-bottom:8px;">Uploaded Items</h4>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+                  <button type="button" class="btn-glass sm" id="mgr-move-lesson-up-btn" title="Move Lesson Up"><i class="fa-solid fa-arrow-up"></i> Lesson Up</button>
+              <button type="button" class="btn-glass sm" id="mgr-move-lesson-down-btn" title="Move Lesson Down"><i class="fa-solid fa-arrow-down"></i> Lesson Down</button>
+              <button type="button" class="btn-glass sm" id="mgr-rename-lesson-btn"><i class="fa-solid fa-pen"></i> Rename Lesson</button>
+                  <button type="button" class="btn-danger sm" id="mgr-delete-all-recs-btn"><i class="fa-solid fa-trash"></i> Delete All Recordings</button>
+                  <button type="button" class="btn-danger sm" id="mgr-delete-all-tutes-btn"><i class="fa-solid fa-file-circle-xmark"></i> Delete All Tutes</button>
+                  <button type="button" class="btn-danger sm" id="mgr-delete-lesson-btn"><i class="fa-solid fa-folder-minus"></i> Delete Entire Lesson</button>
+                </div>
+                <div id="mgr-items-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+              </div>
+              <div id="mgr-tutes-section" class="hidden" style="margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.12);">
+                <h4 style="font-size:0.9rem;margin-bottom:8px;"><i class="fa-solid fa-book"></i> Linked Whole Lesson Tutes</h4>
+                <div id="mgr-tutes-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-panel-tab" id="admin-tab-syllabus">
+            <div class="glass-card">
+              <h3>Class Button Visibility (Hide / Show)</h3>
+              <div id="admin-visibility-matrix" class="visibility-matrix"></div>
+            </div>
+            <div class="glass-card">
+              <h3>Dynamic Syllabus Lesson Editor</h3>
+              <div class="form-grid-2">
+                <div class="input-group">
+                  <label>Subject</label>
+                  <select id="admin-syl-subject">
+                    <option value="biology">Biology</option>
+                    <option value="combined_maths">Combined Mathematics</option>
+                    <option value="chemistry">Chemistry</option>
+                    <option value="physics">Physics</option>
+                  </select>
+                </div>
+                <div class="input-group">
+                  <label>Insert New Lesson Title</label>
+                  <div class="inline-action">
+                    <input type="text" id="admin-new-lesson-title" placeholder="e.g. 04. Optics" />
+                    <input type="number" id="admin-new-lesson-pos" placeholder="Pos" min="1" style="width:72px;" />
+                    <button class="btn-primary" id="admin-add-lesson-btn">Insert</button>
+                  </div>
+                </div>
+              </div>
+              <div id="admin-lesson-list" class="admin-lesson-list"></div>
+            </div>
+          </div>
+
+          <div class="admin-panel-tab" id="admin-tab-logins">
+            <div class="glass-card">
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+                <h3 style="margin:0;"><i class="fa-solid fa-user-check" style="color:var(--accent);"></i> Live Logins &amp; Online Tracker</h3>
+                <button type="button" class="btn-glass sm" id="admin-refresh-logins-btn"><i class="fa-solid fa-rotate"></i> Refresh</button>
+              </div>
+              <div class="admin-kpi-grid">
+                <div class="admin-kpi-card">
+                  <div class="admin-kpi-label"><i class="fa-solid fa-circle" style="color:#22c55e;font-size:0.65rem;"></i> Online Now</div>
+                  <div class="admin-kpi-val" id="admin-kpi-online">0</div>
+                </div>
+                <div class="admin-kpi-card">
+                  <div class="admin-kpi-label"><i class="fa-solid fa-user-plus" style="color:var(--accent);"></i> New Logins</div>
+                  <div class="admin-kpi-val" id="admin-kpi-new">0</div>
+                </div>
+                <div class="admin-kpi-card">
+                  <div class="admin-kpi-label"><i class="fa-solid fa-clock-rotate-left" style="color:#c084fc;"></i> Returnings</div>
+                  <div class="admin-kpi-val" id="admin-kpi-returnings">0</div>
+                </div>
+                <div class="admin-kpi-card">
+                  <div class="admin-kpi-label"><i class="fa-solid fa-right-from-bracket" style="color:#fb7185;"></i> Signed Out</div>
+                  <div class="admin-kpi-val" id="admin-kpi-signedout">0</div>
+                </div>
+              </div>
+              <div class="admin-logins-subtabs" style="margin-top:14px;">
+                <button type="button" class="nc-tab-btn active" id="admin-subtab-new-logins">
+                  <i class="fa-solid fa-user-plus"></i> New Logins <span class="nc-tab-count" id="admin-new-logins-count">0</span>
+                </button>
+                <button type="button" class="nc-tab-btn" id="admin-subtab-repeat-logins">
+                  <i class="fa-solid fa-clock-rotate-left"></i> Returnings <span class="nc-tab-count" id="admin-repeat-logins-count">0</span>
+                </button>
+              </div>
+              <div id="admin-logins-list" class="admin-logins-list" style="margin-top:12px;"></div>
+            </div>
+          </div>
+
+          <div class="admin-panel-tab" id="admin-tab-users">
+            <div class="glass-card">
+              <div class="section-header-row" style="margin-bottom:12px;">
+                <h3>Registered & Active Lumina Users (<span id="admin-users-count">0</span>)</h3>
+                <button class="btn-glass" id="refresh-users-btn"><i class="fa-solid fa-rotate"></i> Refresh</button>
+              </div>
+              <div id="admin-users-list" class="admin-lesson-list"></div>
+            </div>
+          </div>
+
+          <div class="admin-panel-tab" id="admin-tab-push">
+            <div class="glass-card">
+              <h3>Send Instant Push Notification</h3>
+              <div class="input-group"><label>Notification Title</label><input type="text" id="push-title" placeholder="e.g. 2027 Main Paper 06 Released!" /></div>
+              <div class="input-group"><label>Message Body</label><textarea id="push-body" rows="3" placeholder="Type your message to all Lumina Edu LK users..."></textarea></div>
+              <div class="form-grid-2">
+                <div class="input-group">
+                  <label>Target Audience</label>
+                  <select id="push-topic"><option value="all_users">All Users</option><option value="batch_2026">2026 Batch</option><option value="batch_2027">2027 Batch</option><option value="batch_2028">2028 Batch</option><option value="batch_2029">2029 Batch</option></select>
+                </div>
+                <div class="input-group"><label>Optional Icon / Image URL</label><input type="url" id="push-image" placeholder="https://..." /></div>
+              </div>
+              <button class="btn-primary" id="send-push-broadcast-btn"><i class="fa-solid fa-paper-plane"></i> Send Broadcast Now</button>
+            </div>
+          </div>
+
+          <div class="admin-panel-tab" id="admin-tab-themes">
+            <div class="glass-card">
+              <h3><i class="fa-solid fa-palette" style="color:var(--accent);"></i> Global User UI Designs (5 Themes)</h3>
+              <p class="muted">Select one of the 5 curated UI designs below and click Apply. Every Lumina user's app will switch to the chosen design in real time.</p>
+              <div style="margin-bottom:16px;">
+                <label style="display:block;font-size:0.84rem;font-weight:700;margin-bottom:8px;">5 UI Accent Colors (One-Click Live Switch)</label>
+                <div id="admin-color-grid" class="admin-color-grid"></div>
+              </div>
+              <label style="display:block;font-size:0.84rem;font-weight:700;margin-bottom:8px;">10 UI Designs (One-Click Live Switch)</label>
+              <div id="admin-theme-grid" class="theme-picker-grid"></div>
+              <button type="button" class="btn-primary full-width" id="apply-ui-theme-btn"><i class="fa-solid fa-wand-magic-sparkles"></i> Apply Selected UI Design Globally</button>
+            </div>
+          </div>
+
+          <div class="admin-panel-tab" id="admin-tab-ai-editor">
+            <div class="glass-card">
+              <h3><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--accent);"></i> AI Live Site Editor &amp; 1-Click Rollback</h3>
+              <p class="muted">ඔයාට ඕන වෙනස සිංහලෙන් හෝ English වලින් කියන්න. AI එක අදාල කෝඩ් කොටස විතරක් edit කරලා preview එක පෙන්නනවා — සෙට් වෙන්නේ නැත්නම් 1-Click එකෙන් කලින් version එකට මාරු වෙන්න පුළුවන්.</p>
+
+              <div class="form-grid-2" style="margin-top:12px;">
+                <div class="input-group">
+                  <label>Target File (වෙනස් කරන ෆයිල් එක)</label>
+                  <select id="ai-edit-file-select">
+                    <option value="index.html">index.html (Main Page, Buttons &amp; Layout)</option>
+                    <option value="css/style.css">css/style.css (Colors, Themes &amp; UI Styles)</option>
+                    <option value="js/app.js">js/app.js (Navigation, Classes &amp; App Logic)</option>
+                    <option value="js/chat-engine.js">js/chat-engine.js (Messages &amp; Chat Engine)</option>
+                    <option value="js/syllabus-data.js">js/syllabus-data.js (Teachers &amp; A/L Syllabus)</option>
+                    <option value="js/lumina-ai.js">js/lumina-ai.js (Lumina AI Interface)</option>
+                    <option value="js/admin-panel.js">js/admin-panel.js (Admin Panel)</option>
+                  </select>
+                </div>
+                <div class="input-group">
+                  <label>Custom File Path (Optional)</label>
+                  <input type="text" id="ai-edit-custom-path" placeholder="e.g. css/style.css (blank = dropdown)" />
+                </div>
+              </div>
+
+              <div class="input-group" style="margin-top:8px;">
+                <label>AI Command (ඔයාට කරන්න ඕන වෙනස කියන්න)</label>
+                <textarea id="ai-edit-command" rows="3" placeholder="උදා: Home page එකේ top bar එකට අලුත් 'Exam Timer' button එකක් glass design එකෙන් add කරන්න..."></textarea>
+              </div>
+
+              <div class="btn-row" style="margin-top:10px;flex-wrap:wrap;gap:8px;">
+                <div class="input-group" style="margin-bottom:10px;">
+                <label for="ai-edit-photo-file"><i class="fa-solid fa-image"></i> Optional: Upload Photo / Logo (auto-uploads to R2 for AI command)</label>
+                <input type="file" id="ai-edit-photo-file" accept="image/*" />
+                <div id="ai-edit-photo-url-preview" class="muted" style="font-size:0.76rem;margin-top:4px;"></div>
+              </div>
+              <button type="button" class="btn-primary" id="ai-edit-propose-btn"><i class="fa-solid fa-sparkles"></i> Generate Surgical Patch</button>
+                <button type="button" class="btn-glass" id="ai-edit-toggle-manual-btn"><i class="fa-solid fa-paste"></i> Paste Gemini Pro Patch</button>
+              </div>
+
+              <div id="ai-edit-manual-box" class="hidden" style="margin-top:12px;padding:12px;border-radius:14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);">
+                <label style="display:block;font-size:12px;opacity:0.8;margin-bottom:6px;">Paste Gemini Pro JSON Patch (<code>{"file_path","find_block","replace_block","summary"}</code>)</label>
+                <textarea id="ai-edit-manual-json" rows="4" placeholder='{"file_path":"index.html","summary":"...","find_block":"...","replace_block":"..."}'></textarea>
+                <button type="button" class="btn-primary" id="ai-edit-apply-manual-btn" style="margin-top:8px;"><i class="fa-solid fa-check"></i> Validate &amp; Preview Pasted Patch</button>
+              </div>
+
+              <div id="ai-edit-status" class="muted" style="margin-top:10px;font-size:13px;"></div>
+
+              <div id="ai-edit-preview-box" class="hidden" style="margin-top:14px;padding:14px;border-radius:16px;background:rgba(15,23,42,0.65);border:1px solid rgba(99,102,241,0.45);">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <strong style="color:#a5b4fc;"><i class="fa-solid fa-code-compare"></i> Surgical Patch Preview</strong>
+                  <span id="ai-edit-preview-file" style="font-size:12px;opacity:0.8;"></span>
+                </div>
+                <p id="ai-edit-preview-summary" style="margin:8px 0;font-size:13px;"></p>
+                <div style="display:grid;grid-template-columns:1fr;gap:8px;margin-top:8px;">
+                  <div>
+                    <div style="font-size:11px;color:#fca5a5;margin-bottom:4px;">− REMOVED / OLD CODE</div>
+                    <pre id="ai-edit-preview-old" style="margin:0;padding:10px;border-radius:10px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);color:#fecaca;font-size:11px;max-height:140px;overflow:auto;white-space:pre-wrap;"></pre>
+                  </div>
+                  <div>
+                    <div style="font-size:11px;color:#86efac;margin-bottom:4px;">+ ADDED / NEW CODE</div>
+                    <pre id="ai-edit-preview-new" style="margin:0;padding:10px;border-radius:10px;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.3);color:#bbf7d0;font-size:11px;max-height:160px;overflow:auto;white-space:pre-wrap;"></pre>
+                  </div>
+                </div>
+                <div class="btn-row" style="margin-top:12px;gap:8px;">
+                  <button type="button" class="btn-primary" id="ai-edit-deploy-btn"><i class="fa-solid fa-rocket"></i> Approve &amp; Deploy Live</button>
+                  <button type="button" class="btn-glass" id="ai-edit-cancel-btn">Cancel</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass-card" style="margin-top:14px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                <div>
+                  <h3 style="margin-bottom:4px;"><i class="fa-solid fa-clock-rotate-left" style="color:#f59e0b;"></i> 1-Click Rollback &amp; Version History</h3>
+                  <p class="muted" style="margin:0;">අලුත් වෙනස සෙට් වෙන්නේ නැත්නම් එක click එකකින් ඊට කලින් තිබ්බ version එකට ආපහු මාරු වෙන්න.</p>
+                </div>
+                <div class="btn-row" style="gap:8px;">
+                  <button type="button" class="btn-primary" id="ai-edit-undo-last-btn" style="background:linear-gradient(135deg,#f59e0b,#d97706);border:none;"><i class="fa-solid fa-rotate-left"></i> Undo Last Change</button>
+                  <button type="button" class="btn-glass" id="ai-edit-refresh-history-btn"><i class="fa-solid fa-arrows-rotate"></i></button>
+                </div>
+              </div>
+              <div id="ai-edit-history-list" class="admin-lesson-list" style="margin-top:12px;"></div>
+            </div>
+          </div>
+
+          <div class="admin-panel-tab" id="admin-tab-integrations">
+            <div class="glass-card" id="admin-biometric-devices-card">
+              <div class="section-header-row" style="flex-wrap:wrap;gap:10px;">
+                <div>
+                  <h3 style="margin:0 0 3px;"><i class="fa-solid fa-fingerprint" style="color:var(--accent);"></i> Registered Biometric Devices</h3>
+                  <p class="muted" style="margin:0;font-size:0.82rem;">Multi-device Face ID / Touch ID / Windows Hello passkeys for <strong id="bio-mgr-admin-email">your admin account</strong>.</p>
+                </div>
+                <button type="button" class="btn-glass sm" id="bio-refresh-devices-btn"><i class="fa-solid fa-rotate"></i> Refresh</button>
+              </div>
+
+              <div class="bio-mgr-add-row">
+                <input type="text" id="bio-mgr-new-label" maxlength="48" placeholder="Device label (e.g. iPhone 16 Pro, Windows Laptop)" />
+                <button type="button" class="btn-primary sm" id="bio-mgr-register-btn">
+                  <i class="fa-solid fa-plus"></i> Register This Device
+                </button>
+              </div>
+              <div id="bio-mgr-status" class="muted" style="font-size:0.8rem;margin:6px 0 10px;"></div>
+              <div id="bio-devices-list" class="bio-devices-list"></div>
+            </div>
+
+            <div class="glass-card">
+              <h3><i class="fa-solid fa-key" style="color:var(--accent);"></i> Fallback PIN &amp; Admin Allowlist</h3>
+              <p class="muted">Authorized Admin emails: <strong>rajithathejan21@gmail.com</strong>, <strong>exreixyfreefire@gmail.com</strong>. Fallback PIN is only requested if a browser/device does not support WebAuthn biometrics.</p>
+              <div class="form-grid-2" style="margin-top:10px;">
+                <div class="input-group"><label>Admin Label / Username</label><input type="text" id="cfg-admin-user" placeholder="januzz" /></div>
+                <div class="input-group"><label>New Fallback PIN</label><input type="password" id="cfg-admin-pass" inputmode="numeric" placeholder="Enter new fallback PIN" /></div>
+              </div>
+              <button class="btn-primary" id="save-admin-creds-btn">Update Fallback PIN</button>
+            </div>
+
+            <div class="glass-card">
+              <h3>Google Sheets API & Backend Endpoints</h3>
+              <div class="input-group"><label>Google Sheets Apps Script Web App URL</label><input type="url" id="cfg-sheets-url" /></div>
+              <div class="input-group"><label>Google Sheet ID</label><input type="text" id="cfg-sheets-id" /></div>
+              <div class="input-group"><label>Lumina Backend API Base URL</label><input type="url" id="cfg-backend-url" /></div>
+              <div class="btn-row">
+                <button class="btn-primary" id="save-integrations-btn">Save API Config</button>
+                <button class="btn-glass" id="test-sheets-btn">Test Google Sheets Sync</button>
+              </div>
+            </div>
+
+            <div class="glass-card">
+              <h3>Contact Us & App Download Links</h3>
+              <div class="form-grid-2">
+                <div class="input-group"><label>TikTok URL</label><input type="url" id="link-tiktok" /></div>
+                <div class="input-group"><label>WhatsApp URL</label><input type="url" id="link-whatsapp" /></div>
+                <div class="input-group"><label>Telegram URL</label><input type="url" id="link-telegram" /></div>
+                <div class="input-group"><label>Instagram URL</label><input type="url" id="link-instagram" /></div>
+                <div class="input-group"><label>Facebook URL</label><input type="url" id="link-facebook" /></div>
+                <div class="input-group"><label>Android APK URL</label><input type="url" id="link-android" /></div>
+                <div class="input-group"><label>iOS IPA URL</label><input type="url" id="link-ios" /></div>
+                <div class="input-group"><label>Windows Store URL</label><input type="url" id="link-windows" /></div>
+              </div>
+              <button class="btn-primary" id="save-links-btn">Save Links</button>
+            </div>
+
+            <div class="glass-card">
+              <h3>Trilingual Info Box Editor (Sinhala / Tamil / English)</h3>
+              <div class="input-group"><label>Notice Title (English)</label><input type="text" id="edit-info-title" /></div>
+              <div class="input-group"><label>English Message</label><textarea id="edit-info-en" rows="2"></textarea></div>
+              <div class="input-group"><label>Sinhala Message (සිංහල)</label><textarea id="edit-info-si" rows="2"></textarea></div>
+              <div class="input-group"><label>Tamil Message (தமிழ்)</label><textarea id="edit-info-ta" rows="2"></textarea></div>
+              <div class="checkbox-row"><label><input type="checkbox" id="edit-info-enabled" checked /> Show Info Box on next app launch</label></div>
+              <button class="btn-primary" id="save-info-box-btn">Publish Info Box</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- LIQUID GLASS BOTTOM NAVIGATION BAR -->
+    <nav class="liquid-glass-nav" id="liquid-glass-nav" aria-label="Main Navigation">
+      <button class="nav-item active" data-nav="home"><i class="fa-solid fa-house"></i><span>Classes</span></button>
+      <button class="nav-item" data-nav="messages">
+        <i class="fa-solid fa-comment-dots"></i><span>Messages</span>
+        <span class="nav-badge hidden" id="nav-unread-badge">0</span>
+      </button>
+      <button class="nav-item" data-nav="status"><i class="fa-solid fa-circle-notch"></i><span>Status</span></button>
+      <button class="nav-item" data-nav="settings"><i class="fa-solid fa-gear"></i><span>Settings</span></button>
+    </nav>
+  </div>
+
+  <!-- BUILT-IN PDF VIEWER MODAL -->
+  <div id="pdf-viewer-modal" class="fullscreen-modal hidden">
+    <div class="pdf-toolbar glass-surface">
+      <div class="pdf-toolbar-left">
+        <button class="icon-btn" id="pdf-close-btn"><i class="fa-solid fa-xmark"></i></button>
+        <span id="pdf-doc-title" class="pdf-title">Document.pdf</span>
+      </div>
+      <div class="pdf-toolbar-center">
+        <button class="icon-btn" id="pdf-prev-page"><i class="fa-solid fa-chevron-left"></i></button>
+        <span class="pdf-page-indicator"><span id="pdf-page-num">1</span> / <span id="pdf-page-count">1</span></span>
+        <button class="icon-btn" id="pdf-next-page"><i class="fa-solid fa-chevron-right"></i></button>
+      </div>
+      <div class="pdf-toolbar-right">
+        <button class="icon-btn" id="pdf-zoom-out"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+        <span id="pdf-zoom-label">100%</span>
+        <button class="icon-btn" id="pdf-zoom-in"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+        <button class="icon-btn" id="pdf-night-toggle"><i class="fa-solid fa-circle-half-stroke"></i></button>
+        <button class="btn-primary sm" id="pdf-download-btn"><i class="fa-solid fa-download"></i> Download</button>
+      </div>
+    </div>
+    <div class="pdf-canvas-viewport" id="pdf-canvas-viewport">
+      <div id="pdf-loading" class="loader-pill"><i class="fa-solid fa-spinner fa-spin"></i> Loading PDF...</div>
+      <canvas id="pdf-render-canvas"></canvas>
+    </div>
+  </div>
+
+  <!-- BUILT-IN RECORDING VIDEO PLAYER MODAL + VPN INFO BOX -->
+  <div id="video-player-modal" class="fullscreen-modal hidden">
+    <div class="video-toolbar glass-surface">
+      <div class="video-toolbar-left">
+        <button class="icon-btn" id="video-close-btn"><i class="fa-solid fa-xmark"></i></button>
+        <div>
+          <div id="video-title" class="video-title">Recording</div>
+          <div id="video-subtitle" class="video-subtitle"></div>
+        </div>
+      </div>
+      <div class="video-toolbar-right">
+        <select id="video-speed-select" class="speed-select">
+          <option value="0.75">0.75x</option><option value="1" selected>1.0x</option><option value="1.25">1.25x</option>
+          <option value="1.5">1.5x</option><option value="1.75">1.75x</option><option value="2">2.0x</option>
+        </select>
+        <button class="icon-btn" id="video-pip-btn" title="PiP"><i class="fa-solid fa-up-right-from-square"></i></button>
+      </div>
+    </div>
+    <div class="vpn-info-banner hidden" id="vpn-info-banner">
+      <div class="vpn-info-text">
+        <i class="fa-solid fa-shield-virus"></i>
+        <span><strong>Using a VPN?</strong> Embedded playback may be blocked while connected to a VPN.</span>
+      </div>
+      <div class="vpn-info-actions">
+        <a id="watch-via-yt-btn" href="#" target="_blank" rel="noopener" class="btn-yt-watch">
+          <i class="fa-brands fa-youtube"></i> Watch Recording via YouTube
+        </a>
+        <button class="icon-btn sm" id="close-vpn-banner" title="Close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+    </div>
+    <div class="video-stage" id="video-stage"></div>
+    <div class="video-controls-bar glass-surface" id="video-custom-controls">
+      <button class="icon-btn" id="video-back-10"><i class="fa-solid fa-rotate-left"></i> 10s</button>
+      <button class="icon-btn" id="video-play-toggle"><i class="fa-solid fa-play"></i></button>
+      <button class="icon-btn" id="video-fwd-10">10s <i class="fa-solid fa-rotate-right"></i></button>
+      <input type="range" id="video-seek-bar" min="0" max="100" value="0" />
+      <span id="video-time-display">00:00 / 00:00</span>
+    </div>
+  </div>
+
+  <!-- AUTO VPN ERROR POPUP MODAL -->
+  <div id="vpn-popup-modal" class="modal-backdrop hidden" style="z-index:1200;">
+    <div class="glass-card modal-card" style="max-width:420px;text-align:center;">
+      <div style="font-size:2.4rem;color:#ff3b30;margin-bottom:10px;"><i class="fa-brands fa-youtube"></i></div>
+      <h3 style="margin-bottom:8px;">Switch to YouTube App to Continue Watching Discussion</h3>
+      <p class="muted" style="font-size:0.88rem;margin-bottom:16px;">Embedded playback was blocked (usually due to an active VPN or network restriction). Tap below to continue watching directly in the YouTube app.</p>
+      <a id="vpn-popup-yt-btn" href="#" target="_blank" rel="noopener" class="btn-yt-watch" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px 16px;font-size:0.95rem;margin-bottom:10px;text-decoration:none;">
+        <i class="fa-brands fa-youtube"></i> Switch to YouTube App
+      </a>
+      <button class="btn-glass full-width" id="close-vpn-popup">Close</button>
+    </div>
+  </div>
+
+  <!-- + NEW CHAT WHATSAPP-STYLE SHEET -->
+  <div id="new-chat-modal" class="modal-backdrop hidden">
+    <div class="glass-card auth-card">
+      <div class="modal-header">
+        <h3>New Chat</h3>
+        <button class="icon-btn" id="close-new-chat-modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="chat-search-box" style="margin:0 0 12px;">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="new-chat-user-search" placeholder="Name, phone, @username..." />
+      </div>
+      <div class="new-chat-quick-list">
+        <button type="button" class="new-chat-quick-btn" id="nc-new-group-btn"><i class="fa-solid fa-users"></i> New Group</button>
+        <button type="button" class="new-chat-quick-btn" id="nc-self-chat-btn"><i class="fa-solid fa-note-sticky"></i> My Notes (You)</button>
+      </div>
+      <div class="nc-contacts-tabs">
+        <button type="button" class="nc-tab-btn active" id="nc-tab-my-contacts">
+          <i class="fa-solid fa-address-book"></i> My Contacts <span class="nc-tab-count" id="nc-my-count">0</span>
+        </button>
+        <button type="button" class="nc-tab-btn" id="nc-tab-all-users">
+          <i class="fa-solid fa-earth-asia"></i> Contacts on Lumina <span class="nc-tab-count" id="nc-all-count">0</span>
+        </button>
+      </div>
+      <div id="new-chat-users-list" class="new-chat-users-list"></div>
+    </div>
+  </div>
+
+  <!-- iOS WHATSAPP MESSAGE LONG-PRESS TOOLBOX OVERLAY -->
+  <div id="msg-context-overlay" class="ios-context-overlay hidden">
+    <div class="ios-reaction-bar" id="msg-ctx-reactions"></div>
+    <div class="ios-context-preview-bubble" id="msg-ctx-preview"></div>
+    <div class="ios-action-menu">
+      <button type="button" class="ios-action-item hidden" id="msg-ctx-fav-sticker"><span>Add to Favorites</span><i class="fa-solid fa-star"></i></button>
+      <button type="button" class="ios-action-item" id="msg-ctx-reply"><span>Reply</span><i class="fa-solid fa-reply"></i></button>
+      <button type="button" class="ios-action-item" id="msg-ctx-ask-ai"><span>Ask Lumina AI</span><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--accent);"></i></button>
+      <button type="button" class="ios-action-item" id="msg-ctx-forward"><span>Forward</span><i class="fa-solid fa-share"></i></button>
+      <button type="button" class="ios-action-item" id="msg-ctx-copy"><span>Copy</span><i class="fa-regular fa-copy"></i></button>
+      <button type="button" class="ios-action-item" id="msg-ctx-info"><span>Message Info</span><i class="fa-solid fa-circle-info"></i></button>
+      <button type="button" class="ios-action-item danger" id="msg-ctx-delete"><span>Delete</span><i class="fa-regular fa-trash-can"></i></button>
+    </div>
+  </div>
+
+  <!-- iOS WHATSAPP CHAT LIST LONG-PRESS PREVIEW & ACTIONS OVERLAY -->
+  <div id="chat-preview-overlay" class="ios-context-overlay hidden">
+    <div class="chat-preview-card">
+      <div class="chat-preview-header" id="cp-title">Chat Preview</div>
+      <div class="chat-preview-msgs" id="cp-messages"></div>
+    </div>
+    <div class="ios-action-menu">
+      <button type="button" class="ios-action-item" id="cp-pin"><span>Pin Chat</span><i class="fa-solid fa-thumbtack"></i></button>
+      <button type="button" class="ios-action-item" id="cp-unread"><span>Mark as Unread</span><i class="fa-regular fa-comment-dots"></i></button>
+      <button type="button" class="ios-action-item" id="cp-archive"><span>Archive</span><i class="fa-solid fa-box-archive"></i></button>
+      <button type="button" class="ios-action-item" id="cp-mute"><span>Mute</span><i class="fa-solid fa-bell-slash"></i></button>
+      <button type="button" class="ios-action-item" id="cp-disappear"><span>Disappearing Messages</span><i class="fa-regular fa-clock"></i></button>
+      <button type="button" class="ios-action-item" id="cp-clear"><span>Clear Chat</span><i class="fa-solid fa-broom"></i></button>
+      <button type="button" class="ios-action-item danger" id="cp-block"><span>Block User</span><i class="fa-solid fa-ban"></i></button>
+      <button type="button" class="ios-action-item danger" id="cp-delete"><span>Delete Chat</span><i class="fa-regular fa-trash-can"></i></button>
+    </div>
+  </div>
+
+  <!-- MESSAGE INFO MODAL (WhatsApp-style Group Read By / Delivered To + DM Details) -->
+  <div id="msg-info-modal" class="modal-backdrop hidden msg-info-backdrop">
+    <div class="glass-card msg-info-card">
+      <div class="msg-info-topbar">
+        <button type="button" class="icon-btn msg-info-back-btn" id="close-msg-info" aria-label="Close Message Info">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <h3>Message info</h3>
+        <span style="width:38px;"></span>
+      </div>
+
+      <div class="msg-info-preview-stage">
+        <div class="msg-info-date-pill" id="msg-info-date-pill">Today</div>
+        <div class="msg-info-bubble-wrap">
+          <div class="msg-info-bubble">
+            <div class="msg-info-bubble-text" id="msg-info-preview"></div>
+            <div class="msg-info-bubble-meta">
+              <span id="msg-info-bubble-time"></span>
+              <span id="msg-info-bubble-tick"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="msg-info-scroll">
+        <!-- Group / Channel per-member sections -->
+        <div id="msg-info-group-sections" class="hidden">
+          <div class="msg-info-section">
+            <div class="msg-info-section-title">
+              <i class="fa-solid fa-check-double" style="color:#38bdf8;"></i>
+              <span>READ BY</span>
+              <span class="msg-info-count-pill" id="msg-info-read-count">0</span>
+            </div>
+            <div class="msg-info-receipt-card" id="msg-info-read-list"></div>
+          </div>
+
+          <div class="msg-info-section">
+            <div class="msg-info-section-title">
+              <i class="fa-solid fa-check-double" style="color:var(--text-secondary);"></i>
+              <span>DELIVERED TO</span>
+              <span class="msg-info-count-pill" id="msg-info-delivered-count">0</span>
+            </div>
+            <div class="msg-info-receipt-card" id="msg-info-delivered-list"></div>
+          </div>
+
+          <div id="msg-info-legacy-note" class="msg-info-legacy-note hidden"></div>
+        </div>
+
+        <!-- 1-to-1 DM summary rows -->
+        <div id="msg-info-dm-sections">
+          <div class="msg-info-row">
+            <span><i class="fa-solid fa-check-double" style="color:#38bdf8;margin-right:8px;"></i>Read / Seen</span>
+            <strong id="msg-info-seen">—</strong>
+          </div>
+          <div class="msg-info-row">
+            <span><i class="fa-solid fa-check-double" style="color:var(--text-secondary);margin-right:8px;"></i>Delivered</span>
+            <strong id="msg-info-delivered">—</strong>
+          </div>
+          <div class="msg-info-row">
+            <span><i class="fa-solid fa-check" style="color:var(--text-secondary);margin-right:8px;"></i>Sent</span>
+            <strong id="msg-info-sent">—</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DELETE MESSAGE CONFIRMATION MODAL -->
+  <div id="delete-msg-confirm-modal" class="modal-backdrop hidden">
+    <div class="glass-card auth-card" style="max-width:340px;">
+      <div class="modal-header">
+        <h3>Delete Message?</h3>
+        <button class="icon-btn" id="close-delete-confirm"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <p class="muted" style="font-size:0.84rem;margin:0 0 14px;">Choose how you want to delete this message.</p>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button type="button" class="btn-glass" id="btn-delete-for-everyone" style="color:#ff6b6b;border-color:rgba(255,107,107,0.4);justify-content:center;font-weight:700;">
+          <i class="fa-solid fa-trash-can"></i> Delete for Everyone
+        </button>
+        <button type="button" class="btn-glass" id="btn-delete-for-me" style="color:#fbbf24;border-color:rgba(251,191,36,0.35);justify-content:center;font-weight:700;">
+          <i class="fa-regular fa-trash-can"></i> Delete for Me
+        </button>
+        <button type="button" class="btn-glass" id="btn-delete-cancel" style="justify-content:center;">
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FORWARD MESSAGE MODAL -->
+  <div id="forward-modal" class="modal-backdrop hidden">
+    <div class="glass-card auth-card">
+      <div class="modal-header">
+        <h3>Forward To...</h3>
+        <button class="icon-btn" id="close-forward-modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="forward-rooms-list" class="new-chat-users-list"></div>
+    </div>
+  </div>
+
+  <!-- RICH STATUS COMPOSER MODAL -->
+  <div id="status-composer-modal" class="modal-backdrop hidden">
+    <div class="glass-card auth-card">
+      <div class="modal-header">
+        <h3>Create Status Update</h3>
+        <button class="icon-btn" id="close-status-composer"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="input-group">
+        <label>Photo or Video (Optional)</label>
+        <input type="file" id="status-media-file" accept="image/*,video/*" />
+      </div>
+      <div class="input-group">
+        <label>Caption / Text</label>
+        <textarea id="status-caption-input" rows="3" placeholder="Write a caption..."></textarea>
+      </div>
+      <div class="input-group">
+        <label>Who can see this status?</label>
+        <select id="status-privacy-select">
+          <option value="everyone">Everyone</option>
+          <option value="contacts">My Contacts Only</option>
+          <option value="selected">Selected Friends</option>
+        </select>
+      </div>
+      <button class="btn-primary full-width" id="publish-status-btn"><i class="fa-solid fa-paper-plane"></i> Post Status</button>
+    </div>
+  </div>
+
+  <!-- FULLSCREEN WHATSAPP STATUS VIEWER MODAL -->
+  <div id="status-viewer-modal" class="wa-status-viewer hidden">
+    <div class="wa-sv-progress-bar" id="sv-progress-bars"></div>
+    <div class="wa-sv-topbar">
+      <button type="button" class="wa-sv-back" id="close-status-viewer" aria-label="Close"><i class="fa-solid fa-chevron-left"></i></button>
+      <img id="sv-dp" src="./assets/lumina-logo.png" class="wa-sv-avatar" alt="" />
+      <div class="wa-sv-user-meta">
+        <strong id="sv-name">User</strong>
+        <span id="sv-time">Just now</span>
+      </div>
+      <button type="button" class="wa-sv-del-btn hidden" id="sv-delete-btn" title="Delete Status"><i class="fa-solid fa-trash"></i></button>
+    </div>
+    <div class="wa-sv-stage" id="sv-stage">
+      <div class="wa-sv-tap-prev" id="sv-tap-prev"></div>
+      <div class="wa-sv-tap-next" id="sv-tap-next"></div>
+      <div id="sv-media-box" class="wa-sv-media-box"></div>
+      <div id="sv-caption" class="wa-sv-caption hidden"></div>
+    </div>
+    <div class="wa-sv-footer">
+      <div id="sv-views-trigger-wrap" class="wa-sv-views-trigger hidden">
+        <button type="button" class="wa-sv-views-btn" id="sv-views-toggle-btn">
+          <i class="fa-solid fa-eye"></i> <span id="sv-views-count">0</span> Views
+        </button>
+        <div id="sv-views-section" class="wa-sv-views-drawer hidden">
+          <div id="sv-views-list" class="sv-views-list"></div>
+        </div>
+      </div>
+      <div id="sv-reply-bar" class="wa-sv-reply-bar">
+        <input type="text" id="sv-reply-input" placeholder="Reply to status..." autocomplete="off" />
+        <button type="button" class="wa-sv-mic-btn" id="sv-reply-voice-btn" title="Hold or tap to record voice reply"><i class="fa-solid fa-microphone"></i></button>
+        <button type="button" class="wa-sv-send-btn" id="sv-reply-send" title="Send Reply"><i class="fa-solid fa-paper-plane"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULL USER PROFILE MODAL -->
+  <div id="user-profile-modal" class="modal-backdrop hidden">
+    <div class="glass-card profile-popup-card" style="padding:0;overflow:hidden;">
+      <button class="icon-btn modal-close-abs" id="close-user-profile-modal" style="z-index:5;"><i class="fa-solid fa-xmark"></i></button>
+      <img id="popup-user-cover" class="popup-cover clickable-zoom" src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=900&q=80" alt="Cover" />
+      <div style="padding:0 20px 20px;margin-top:-44px;position:relative;">
+        <img id="popup-user-dp" class="popup-avatar clickable-zoom" src="" alt="User DP" />
+        <h3 id="popup-user-name">User Name</h3>
+        <p id="popup-user-handle" class="muted">@username</p>
+        <p id="popup-user-bio" class="popup-bio"></p>
+        <button class="btn-primary full-width" id="popup-dm-user-btn"><i class="fa-solid fa-message"></i> Send Direct Message</button>
+        <button type="button" class="btn-glass full-width" id="popup-add-contact-btn" style="margin-top:8px;"><i class="fa-solid fa-address-book"></i> Add to Contacts</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHANNEL / GROUP INFO & MEMBERS MODAL -->
+  <div id="room-info-modal" class="modal-backdrop hidden">
+    <div class="glass-card modal-card" style="max-width:460px;max-height:86vh;overflow-y:auto;">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-users"></i> Channel / Group Info</h3>
+        <button class="icon-btn" id="close-room-info-modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div style="position:relative;margin-bottom:14px;text-align:center;">
+        <img id="ri-cover" class="clickable-zoom" src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=900&q=80" alt="Group Cover" style="width:100%;height:110px;object-fit:cover;border-radius:14px;display:block;border:1px solid var(--glass-border);" />
+        <img id="ri-dp" class="popup-avatar clickable-zoom" src="./assets/lumina-logo.png" alt="Group DP" style="width:82px;height:82px;margin:-42px auto 8px;display:block;border-radius:50%;object-fit:cover;position:relative;z-index:2;border:3px solid var(--bg-base);" />
+        <h3 id="ri-name" style="margin-bottom:4px;">Lumina Edu LK</h3>
+        <p id="ri-desc" class="muted" style="font-size:0.86rem;"></p>
+      </div>
+      <div id="ri-admin-edit-box" class="hidden" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:12px;margin-bottom:14px;">
+        <h4 style="font-size:0.88rem;margin-bottom:8px;"><i class="fa-solid fa-shield-halved"></i> Admin Controls</h4>
+        <div class="input-group" style="margin-bottom:8px;">
+          <label>Group / Channel Name</label>
+          <input type="text" id="ri-edit-name" placeholder="Name" />
+        </div>
+        <div class="input-group" style="margin-bottom:8px;">
+          <label>Description</label>
+          <textarea id="ri-edit-desc" rows="2" placeholder="Add a description..."></textarea>
+        </div>
+        <div class="form-grid-2" style="margin-bottom:10px;">
+          <div class="input-group" style="margin-bottom:0;">
+            <label>Profile Picture</label>
+            <input type="file" id="ri-edit-dp-file" accept="image/*" />
+          </div>
+          <div class="input-group" style="margin-bottom:0;">
+            <label>Cover Photo</label>
+            <input type="file" id="ri-edit-cover-file" accept="image/*" />
+          </div>
+        </div>
+        <button class="btn-primary full-width" id="ri-save-btn"><i class="fa-solid fa-floppy-disk"></i> Save Changes</button>
+        <div id="ri-add-member-wrap" class="hidden" style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.12);">
+          <label style="font-size:0.8rem;font-weight:700;display:block;margin-bottom:6px;"><i class="fa-solid fa-user-plus"></i> Add Members to Group</label>
+          <input type="text" id="ri-add-member-search" placeholder="Search @username or name..." style="width:100%;margin-bottom:6px;" />
+          <div id="ri-add-member-results" style="display:flex;flex-direction:column;gap:6px;max-height:140px;overflow-y:auto;"></div>
+        </div>
+      </div>
+      <div style="margin-top:6px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong style="font-size:0.9rem;">Members</strong>
+          <span id="ri-members-count" class="muted" style="font-size:0.82rem;">0 members</span>
+        </div>
+        <div id="ri-members-list" style="display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LESSON TUTES VIEW & DOWNLOAD MODAL -->
+  <div id="lesson-tutes-modal" class="modal-backdrop hidden">
+    <div class="glass-card modal-card" style="max-width:500px;max-height:84vh;overflow-y:auto;">
+      <div class="modal-header">
+        <div>
+          <h3 id="lt-modal-title"><i class="fa-solid fa-book"></i> Lesson Tutes</h3>
+          <p id="lt-modal-sub" class="muted" style="font-size:0.8rem;margin-top:2px;">Tap View to open inside Lumina or Download to save directly.</p>
+        </div>
+        <button class="icon-btn" id="close-lesson-tutes-modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="lt-tutes-list" style="display:flex;flex-direction:column;gap:10px;margin-top:12px;"></div>
+    </div>
+  </div>
+
+  <!-- ANURADHA PERERA SHADOWS & MCQ REVIEW BOOKS MODAL -->
+  <div id="phy-books-modal" class="modal-backdrop hidden">
+    <div class="glass-card modal-card" style="max-width:520px;max-height:86vh;overflow-y:auto;">
+      <div class="modal-header">
+        <div>
+          <h3 id="phy-books-modal-title"><i class="fa-solid fa-book-bookmark"></i> Shadows &amp; MCQ Review Books</h3>
+          <p class="muted" style="font-size:0.78rem;margin-top:2px;">සෙවනැලි ප්‍රශ්න හා බහුවරණ විවරණ පොත් Download කරගැනීමට හා බැලීමට</p>
+        </div>
+        <button class="icon-btn" id="close-phy-books-modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="phy-books-tabs">
+        <button type="button" class="phy-book-choice-btn active" id="phy-tab-shadow" data-phy-book-tab="shadow"><i class="fa-solid fa-book"></i> Shadow Book</button>
+        <button type="button" class="phy-book-choice-btn" id="phy-tab-mcqreview" data-phy-book-tab="mcqreview"><i class="fa-solid fa-list-check"></i> Mcq Review Book</button>
+      </div>
+      <div id="phy-books-list" style="display:flex;flex-direction:column;gap:10px;margin-top:14px;"></div>
+    </div>
+  </div>
+
+  <!-- FAVORITE STICKER LONG-PRESS REMOVE OVERLAY -->
+  <div id="fav-sticker-ctx-overlay" class="ios-context-overlay hidden" style="z-index:185;">
+    <div class="ios-action-menu" style="min-width:230px;">
+      <button type="button" class="ios-action-item danger" id="fav-stk-remove-btn"><span>Remove from Favorites</span><i class="fa-solid fa-star-half-stroke"></i></button>
+      <button type="button" class="ios-action-item" id="fav-stk-cancel-btn"><span>Cancel</span><i class="fa-solid fa-xmark"></i></button>
+    </div>
+  </div>
+
+  <!-- WHATSAPP-STYLE FULL-SCREEN PRE-SEND MEDIA / ALBUM / VIDEO TRIM / STICKER EDITOR -->
+  <div id="media-caption-modal" class="wa-media-composer hidden" style="z-index:160;">
+    <div class="wa-mc-topbar">
+      <button type="button" class="wa-mc-circle-btn" id="close-media-caption-modal" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+      <div class="wa-mc-tools">
+        <button type="button" class="wa-mc-circle-btn wa-hd-btn active hidden" id="wa-mc-hd-btn" title="Toggle High (HD) / Standard Quality">HD</button>
+        <button type="button" class="wa-mc-circle-btn hidden" id="wa-mc-crop-btn" title="Crop"><i class="fa-solid fa-crop-simple"></i></button>
+        <button type="button" class="wa-mc-circle-btn hidden" id="wa-mc-sticker-btn" title="Add Sticker"><i class="fa-regular fa-note-sticky"></i></button>
+        <button type="button" class="wa-mc-circle-btn hidden" id="wa-mc-text-btn" title="Add Text"><span style="font-weight:800;font-size:0.86rem;">Aa</span></button>
+        <button type="button" class="wa-mc-circle-btn hidden" id="wa-mc-undo-btn" title="Reset Edits on This Item"><i class="fa-solid fa-rotate-left"></i></button>
+      </div>
+    </div>
+
+    <!-- WhatsApp Yellow Filmstrip Video Trimmer -->
+    <div id="wa-trim-wrap" class="wa-trim-wrap hidden">
+      <div class="wa-trim-track" id="wa-trim-track">
+        <div class="wa-trim-frames" id="wa-trim-frames"></div>
+        <div class="wa-trim-mask-left" id="wa-trim-mask-left"></div>
+        <div class="wa-trim-mask-right" id="wa-trim-mask-right"></div>
+        <div class="wa-trim-window" id="wa-trim-window">
+          <div class="wa-trim-handle left" id="wa-trim-handle-left"><i class="fa-solid fa-chevron-left"></i></div>
+          <div class="wa-trim-handle right" id="wa-trim-handle-right"><i class="fa-solid fa-chevron-right"></i></div>
+        </div>
+      </div>
+      <div class="wa-trim-meta-row">
+        <button type="button" class="wa-trim-pill" id="wa-trim-mute-btn" title="Preview Sound"><i class="fa-solid fa-volume-high"></i></button>
+        <span class="wa-trim-pill" id="wa-trim-info-pill">0:00 • 0.0 MB</span>
+        <span class="wa-trim-pill hidden" id="wa-trim-sticker-badge" style="background:rgba(37,211,102,0.22);color:#25d366;">Video Sticker</span>
+      </div>
+    </div>
+
+    <!-- Main Full-Screen Stage -->
+    <div class="wa-mc-stage" id="wa-mc-stage">
+      <div id="wa-mc-canvas-wrap" class="wa-mc-canvas-wrap">
+        <canvas id="wa-mc-photo-canvas" class="hidden"></canvas>
+        <div id="wa-mc-video-wrap" class="wa-mc-video-wrap hidden">
+          <video id="mc-trim-video" playsinline webkit-playsinline preload="auto"></video>
+          <button type="button" class="wa-mc-play-overlay" id="wa-mc-play-btn"><i class="fa-solid fa-play"></i></button>
+        </div>
+        <div id="wa-mc-doc-card" class="wa-mc-doc-card hidden"></div>
+        <div id="wa-mc-overlay-layer" class="wa-mc-overlay-layer"></div>
+      </div>
+
+      <!-- Inline Text Adder Bar -->
+      <div id="wa-text-editor-bar" class="wa-float-bar hidden">
+        <input type="text" id="wa-text-input" placeholder="Type text on photo..." autocomplete="off" />
+        <input type="color" id="wa-text-color" value="#ffffff" title="Text Color" style="width:34px;height:34px;border:none;border-radius:50%;background:none;cursor:pointer;" />
+        <button type="button" class="btn-primary sm" id="wa-text-add-confirm">Add</button>
+        <button type="button" class="icon-btn" id="wa-text-add-cancel"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <!-- Inline Sticker Picker Bar -->
+      <div id="wa-sticker-picker-bar" class="wa-float-bar hidden" style="flex-wrap:wrap;max-height:110px;overflow-y:auto;"></div>
+    </div>
+
+    <!-- Album Thumbnail Strip -->
+    <div id="wa-album-strip" class="wa-album-strip hidden"></div>
+
+    <!-- Bottom Caption & Send Bar -->
+    <div class="wa-mc-bottom">
+      <div id="mc-caption-wrap" class="wa-mc-caption-pill">
+        <input type="text" id="mc-caption-input" placeholder="Add a caption..." autocomplete="off" />
+      </div>
+      <div class="wa-mc-send-row">
+        <span class="wa-mc-quality-pill" id="wa-mc-quality-label">High Quality (Original)</span>
+        <button type="button" class="wa-mc-send-fab" id="mc-send-btn" aria-label="Send"><i class="fa-solid fa-paper-plane"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULLSCREEN MEDIA / ALBUM LIGHTBOX (CLEAN: ONLY CLOSE & 3-DOT MENU + SWIPE) -->
+  <div id="media-lightbox" class="modal-backdrop hidden" style="z-index:170;background:rgba(0,0,0,0.96);flex-direction:column;">
+    <div class="lightbox-topbar">
+      <button type="button" class="wa-mc-circle-btn" id="close-media-lightbox" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+      <span id="lightbox-counter" class="lightbox-counter hidden">1 / 1</span>
+      <div class="lb-more-wrap">
+        <button type="button" class="wa-mc-circle-btn" id="lb-more-btn" aria-label="More options"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+        <div id="lb-more-menu" class="lb-more-menu hidden">
+          <button type="button" class="lb-menu-item hidden" id="lb-save-btn"><i class="fa-solid fa-download"></i> <span id="lb-save-label">Save Photo</span></button>
+          <button type="button" class="lb-menu-item hidden" id="lb-save-all-btn"><i class="fa-solid fa-images"></i> <span>Save All</span></button>
+          <button type="button" class="lb-menu-item danger hidden" id="lb-del-me-btn"><i class="fa-solid fa-trash-can"></i> <span>Delete for Me</span></button>
+          <button type="button" class="lb-menu-item danger hidden" id="lb-del-all-btn"><i class="fa-solid fa-trash"></i> <span>Delete for Everyone</span></button>
+        </div>
+      </div>
+    </div>
+    <div id="lightbox-swipe-area" class="lightbox-swipe-area">
+      <img id="lightbox-img" src="" alt="Zoomed Media" style="max-width:96vw;max-height:80vh;object-fit:contain;border-radius:12px;" />
+      <video id="lightbox-video" controls playsinline webkit-playsinline class="hidden" style="max-width:96vw;max-height:80vh;border-radius:12px;background:#000;"></video>
+    </div>
+    <div id="lightbox-caption" class="lightbox-caption hidden"></div>
+  </div>
+
+  <!-- LIVE INCOMING CHAT NOTIFICATION BANNER (Circular DP + Name + Message) -->
+  <div id="live-chat-notif-banner" class="live-chat-notif-banner hidden" role="alert"></div>
+
+  <!-- DUPLICATE MEDIA SAVE CONFIRMATION MODAL -->
+  <div id="save-confirm-modal" class="modal-backdrop hidden" style="z-index:210;">
+    <div class="glass-card modal-card" style="max-width:340px;text-align:center;padding:22px 18px;">
+      <div style="font-size:2rem;color:var(--accent);margin-bottom:8px;"><i class="fa-solid fa-circle-question"></i></div>
+      <h3 style="font-size:1rem;margin-bottom:8px;">This Media Already Saved!</h3>
+      <p class="muted" style="font-size:0.86rem;margin-bottom:16px;">Do You Want to Replace It?</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <button type="button" class="btn-glass" id="save-confirm-no">No</button>
+        <button type="button" class="btn-primary" id="save-confirm-yes">Yes</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
+
+  <script src="./js/firebase-config.js?v=11.1"></script>
+  <script src="./js/syllabus-data.js?v=11.1"></script>
+  <script src="./js/pdf-viewer.js?v=5.5"></script>
+  <script src="./js/video-player.js?v=11.1"></script>
+  <script src="./js/image-cropper.js?v=11.1"></script>
+  <script src="./js/fx-engine.js?v=11.1"></script>
+  <script src="./js/chat-engine.js?v=11.1"></script>
+  <script src="./js/admin-panel.js?v=11.1"></script>
+  <script src="./js/app.js?v=11.1"></script>
+  <script src="./js/lumina-ai.js?v=11.1"></script>
+
+  <!-- SAVE / EDIT CONTACT MODAL -->
+  <div id="save-contact-modal" class="modal-backdrop hidden">
+    <div class="glass-card auth-card" style="max-width:380px;">
+      <div class="modal-header">
+        <h3 id="save-contact-title">Save Contact</h3>
+        <button class="icon-btn" id="close-save-contact-modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+        <img id="sc-avatar" src="./assets/lumina-logo.png" alt="" style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid var(--accent);" />
+        <div style="min-width:0;">
+          <div id="sc-orig-name" style="font-weight:700;font-size:0.95rem;"></div>
+          <div id="sc-orig-handle" class="muted" style="font-size:0.78rem;"></div>
+        </div>
+      </div>
+      <div class="input-group">
+        <label for="sc-alias-input">Custom Name</label>
+        <input type="text" id="sc-alias-input" placeholder="Enter a name to save this contact..." maxlength="60" autocomplete="off" />
+      </div>
+      <div style="display:flex;gap:8px;margin-top:14px;">
+        <button type="button" class="btn-primary" id="sc-save-btn" style="flex:1;"><i class="fa-solid fa-check"></i> Save</button>
+        <button type="button" class="btn-glass hidden" id="sc-remove-btn" style="color:#fb7185;"><i class="fa-solid fa-trash"></i></button>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>
